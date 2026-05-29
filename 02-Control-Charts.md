@@ -50,6 +50,15 @@ Control charts adapt their calculations and operational intent based on the volu
 | **Mathematical Impact** | Within-subgroup variation ($\bar{R}$ or $\bar{s}$) may be artificially inflated, causing artificially wide limits. | Out-of-control points are expunged; limits contract to reflect purely common-cause variation. | Limits are statistically highly precise due to large sample numbers. |
 | **Operational Rule** | Calculated directly from raw baseline observations. | **Maximum 1 iteration** of point removal allowed to prevent data-dredging bias. | **Frozen.** Limits are fixed and locked. |
 
+```mermaid
+graph TD
+    A[Phase 1: Initial Study<br>Trial Control Limits] -->|Identify & Remove<br>Special Causes| B[Phase 2: Monitoring Stage<br>Revised/Monitoring Limits]
+    B -->|Achieve Statistical Control<br>Accumulate Stable Data| C[Phase 3: Ongoing Production<br>Fixed Control Limits]
+    style A fill:#f9f,stroke:#333,stroke-width:2px
+    style B fill:#bbf,stroke:#333,stroke-width:2px
+    style C fill:#bfb,stroke:#333,stroke-width:2px
+```
+
 ### 2.2 Deep Dive: The Engineering Logic Behind Fixed Limits
 
 > ### 🧠 Tutor Insight: Why Must We Freeze Ongoing Control Limits?
