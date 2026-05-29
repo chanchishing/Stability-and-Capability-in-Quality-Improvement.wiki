@@ -116,3 +116,22 @@ Dr. W. Edwards Deming and Joseph Juran emphasized that confusing common and spec
 
 * **Special Causes (Operator Responsibility):** Because special causes represent localized, non-random deviations from baseline operations, corrective action falls on the personnel closest to the process. Operators deploy an immediate **Reaction/Control Plan** to isolate, contain, and troubleshoot the assignable cause.
 * **Common Causes (Management Responsibility):** Because common causes are built directly into the process infrastructure (the machines selected, the methods engineered, the materials purchased), operators cannot eliminate them. Reducing this baseline noise requires systematic engineering redesign, technological upgrades, or capital reinvestment by management.
+
+```mermaid
+graph TD
+    %% Process Dominance Architecture
+    Root[Identify Source of Dominance] --> Choice{What is the dominant factor?}
+    
+    Choice -->|Run-to-Run Variances| Setup[Setup Dominant]
+    Choice -->|Tool Wear / Mechanical Play| Mach[Machine Dominant]
+    Choice -->|Human Skill Variance| Oper[Operator Dominant]
+    
+    Setup --> Setup_C[Countermeasures: <br>1. Setup verification limits <br>2. Error proofing Poka-Yoke <br>3. Hardcoded SOPs]
+    Mach --> Mach_C[Countermeasures: <br>1. Predictive maintenance <br>2. Tool-wear adjustment charts]
+    Oper --> Oper_C[Countermeasures: <br>1. Standardized training <br>2. Automation interfaces]
+
+    style Choice fill:#fafafa,stroke:#333
+    style Setup fill:#fffde7,stroke:#fbc02d
+    style Mach fill:#fffde7,stroke:#fbc02d
+    style Oper fill:#fffde7,stroke:#fbc02d
+```
