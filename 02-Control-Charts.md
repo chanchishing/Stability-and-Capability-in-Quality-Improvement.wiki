@@ -23,6 +23,8 @@ Invented by Dr. Walter Shewhart at Bell Laboratories in 1924, the primary statis
 | **Do Not React** | **Correct Action**<br>Leave process alone | **Type II Error ($\beta$)**<br>Fail to react / Missed assignment |
 | **React** | **Type I Error ($\alpha$)**<br>Over-adjusting / "Tweaking" a stable process | **Correct Action**<br>Investigate & Remediate (IIAA/IIPP) |
 
+### 1.3 Operational Response Frameworks (IIAA / IIPP)
+Eliminating a special cause does not *improve* a process; it merely restores it to its baseline capability. When special causes occur, process owners deploy structured frameworks:
 
 * **IIAA:** **I**nvestigate, **I**dentify, and take **A**ppropriate **A**ction.
 * **IIPP:** **I**nvestigate, **I**dentify, **P**revent (if the special cause yields a negative defect) or **P**ropagate (if the special cause yields a breakthrough improvement, integrating it permanently into the common-cause baseline).
