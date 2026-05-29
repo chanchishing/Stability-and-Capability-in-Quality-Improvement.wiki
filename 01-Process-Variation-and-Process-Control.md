@@ -63,31 +63,13 @@ Special cause variation represents sporadic, external shocks that disturb the ba
 * **Predictability:** Inherently unstable and unpredictable.
 * **System Status:** A process affected by both common and special causes is **Out of Statistical Control**.
 
+### Management Demarcation of Responsibility
+Dr. W. Edwards Deming and Joseph Juran emphasized that confusing common and special causes leads to severe system over-regulation (tampering). They established a strict division of labor:
 
-```mermaid
-graph LR
-    %% Variation Classification - Left-to-Right Flow with Vertical Stacking
-    A[Total Process Variation] --> B[Common Cause Variation]
-    A --> C[Special Cause Variation]
+* **Special Causes (Operator Responsibility):** Because special causes represent localized, non-random deviations from baseline operations, corrective action falls on the personnel closest to the process. Operators deploy an immediate **Reaction/Control Plan** to isolate, contain, and troubleshoot the assignable cause.
+* **Common Causes (Management Responsibility):** Because common causes are built directly into the process infrastructure (the machines selected, the methods engineered, the materials purchased), operators cannot eliminate them. Reducing this baseline noise requires systematic engineering redesign, technological upgrades, or capital reinvestment by management.
 
-    %% Invisible link to force Common Cause to stack directly above Special Cause
-    B -.-> C
 
-    %% Common Cause Sub-tree branches out to the right
-    B --> B1[Inherent Noise Floor]
-    B --> B2[Sum of Many Small Effects]
-    B --> B3[Process is Stable & Predictable]
-    B --> B4[Management Responsibility]
-
-    %% Special Cause Sub-tree branches out to the right
-    C --> C1[Sporadic Shifts / Drifts]
-    C --> C2[Identifiable Single Factors]
-    C --> C3[Process is Unstable & Unpredictable]
-    C --> C4[Operator Responsibility]
-
-    style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
-    style C fill:#ffebee,stroke:#c62828,stroke-width:2px
-```
 
 ```mermaid
 graph LR
@@ -118,12 +100,6 @@ graph LR
 > Bringing an out-of-control process back into statistical control by eliminating special causes **is not process improvement**. It is merely the elimination of sporadic noise, returning the system to its baseline capability. 
 > 
 > True process improvement occurs **only** when common cause variation is structurally reduced by modifying the underlying design of the system.
-
-### Management Demarcation of Responsibility
-Dr. W. Edwards Deming and Joseph Juran emphasized that confusing common and special causes leads to severe system over-regulation (tampering). They established a strict division of labor:
-
-* **Special Causes (Operator Responsibility):** Because special causes represent localized, non-random deviations from baseline operations, corrective action falls on the personnel closest to the process. Operators deploy an immediate **Reaction/Control Plan** to isolate, contain, and troubleshoot the assignable cause.
-* **Common Causes (Management Responsibility):** Because common causes are built directly into the process infrastructure (the machines selected, the methods engineered, the materials purchased), operators cannot eliminate them. Reducing this baseline noise requires systematic engineering redesign, technological upgrades, or capital reinvestment by management.
 
 
 ## 4. Conformance Criteria: Specification vs. Target
