@@ -50,12 +50,67 @@ Control charts adapt their calculations and operational intent based on the volu
 | **Mathematical Impact** | Within-subgroup variation ($\bar{R}$ or $\bar{s}$) may be artificially inflated, causing artificially wide limits. | Out-of-control points are expunged; limits contract to reflect purely common-cause variation. | Limits are statistically highly precise due to large sample numbers. |
 | **Operational Rule** | Calculated directly from raw baseline observations. | **Maximum 1 iteration** of point removal allowed to prevent data-dredging bias. | **Frozen.** Limits are fixed and locked. |
 
+### 2.2 Deep Dive: The Engineering Logic Behind Fixed Limits
+
 > ### 🧠 Tutor Insight: Why Must We Freeze Ongoing Control Limits?
 > A common operational error is setting automated SPC software to continuously recalculate control limits with every new incoming subgroup data point. This must be strictly avoided in practice to prevent **Trend Masking**.
 > 
 > If a process experiences a slow, creeping special-cause shift (e.g., tool wear, chemical degradation, or calibration drift), updating the limits continuously causes the Center Line and the Control Limits to slowly shift *along with the defect*. 
 > 
 > By freezing (fixing) the limits once statistical control is achieved, the chart preserves its objective historical "yardstick." This allows creeping drifts to rapidly trigger **Nelson Rule 3 (Trends)** or cross the fixed $UCL/LCL$, forcing an engineering intervention. Limits should only be unfrozen and recalculated if a permanent, intentional structural change is introduced to the system (e.g., equipment replacement or complete raw material overhaul).
+
+## 2.3 Statistical Determination of Subgroup Sample Size ($n$)
+
+Determining sample size is an economic and statistical optimization problem. Sampling too infrequently or using a sample size that is too small expands your **Type II Error ($\beta$)** rate, causing the system to miss real process shifts and run defective products. Sampling too frequently wastes operational capital.
+
+Continuous data possesses significantly higher statistical power than discrete attribute data. Consequently, continuous variable charts maintain highly sensitive power with small sample sizes ($1 \le n \le 10$), whereas attribute charts regularly require sample sizes in the hundreds or thousands ($n \ge 100$).
+
+### 2.3.1 The Sample Size Formula for Mean Charts
+To calculate the minimum sample size required to detect a continuous process mean shift of a specific magnitude, apply the following power equation:
+
+$$n = \left[ \frac{(Z_{\text{control limit}} + Z_{\beta}) \cdot \sigma}{\Delta} \right]^2$$
+
+Where:
+* $Z_{\text{control limit}}$: The standard normal $Z$-score for the control boundaries (set to $3.0$ for standard 3-sigma charts).
+* $Z_{\beta}$: The standard normal $Z$-score matching the alpha-level probability ($\beta$) of committing a Type II error (failing to detect a shift on a single sample draw).
+* $\sigma$: The estimated baseline process standard deviation.
+* $\Delta$: The explicit physical shift magnitude you want to catch.
+
+> ### ⚠️ Operational Rule: The Integer Constraint
+> Because you cannot collect a fractional physical measurement, any calculated decimal value for sample size $n$ must **always be rounded up to the nearest next integer**. 
+
+### 2.3.2 Step-by-Step Mathematical Derivation Example
+*Problem Statement:* Calculate the minimum sample size required if the process standard deviation $\sigma = 1.0$, you want to detect an explicit shift of $\Delta = 2$ units, and you must maintain no more than a $2.28\%$ chance ($\beta = 0.0228$) of missing this shift on a single random subgroup draw using a standard 3-sigma control chart.
+
+1.  **Identify the parameters:** $\sigma = 1.0$, $\Delta = 2$, $Z_{\text{control limit}} = 3$.
+2.  **Determine $Z_{\beta}$:** For a tail probability of $\beta = 0.0228$, the corresponding standard normal critical value is $Z = 2.0$.
+3.  **Execute calculation via derivation block:**
+
+$$
+\begin{alignat*}{4}
+&& n &= \left[ \frac{(Z_{\text{control limit}} + Z_{\beta}) \cdot \sigma}{\Delta} \right]^2 && \\
+&& &= \left[ \frac{(3 + 2) \cdot 1}{2} \right]^2 && \text{Substitute known parameters} \\
+&& &= \left[ \frac{5}{2} \right]^2 && \\
+&& &= [2.5]^2 && \\
+&& &= 6.25 && \\
+&& &\approx 7 && \text{Enforce Integer Constraint (Round Up)} \\
+\end{alignat*}
+$$
+
+
+```R
+# lolcat call that can be used
+
+library(LOLcat)
+
+sample.size.mean.z.onesample(
+  delta = target_shift,
+  var = calculated_variance,
+  alpha = control_chart_alpha,
+  beta = allowed_beta
+)
+```
+
 
 
 ## 3. The 7-Step Control Chart Implementation Process
