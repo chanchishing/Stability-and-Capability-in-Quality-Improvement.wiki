@@ -25,25 +25,6 @@ graph TD
     style SIPOC_Model fill:#f9f9f9,stroke:#333,stroke-width:2px;
 ```
 
-```mermaid
-graph TD
-    %% Variation Classification
-    A[Total Process Variation] --> B[Common Cause Variation]
-    A --> C[Special Cause Variation]
-
-    B --> B1[Inherent Noise floor]
-    B --> B2[Sum of Many Small Effects]
-    B --> B3[Process is Stable & Predictable]
-    B --> B4[Management Responsibility]
-
-    C --> C1[Sporadic Shifts / Drifts]
-    C --> C2[Identifiable Single Factors]
-    C --> C3[Process is Unstable & Unpredictable]
-    C --> C4[Operator Responsibility]
-
-    style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
-    style C fill:#ffebee,stroke:#c62828,stroke-width:2px
-```
 
 ## 2. Taxonomy of Process Variation (The 6Ms)
 No two outputs from a process are completely identical due to the omnipresence of variation. Total process variation is an aggregate function of the underlying system dynamics and its structural inputs. These sources of variability are systematically categorized using the **6Ms Framework**:
@@ -82,30 +63,6 @@ Special cause variation represents sporadic, external shocks that disturb the ba
 * **Predictability:** Inherently unstable and unpredictable.
 * **System Status:** A process affected by both common and special causes is **Out of Statistical Control**.
 
-```mermaid
-graph TD
-    %% Variation Classification - Vertically Stacked
-    A[Total Process Variation] --> B[Common Cause Variation]
-    A --> C[Special Cause Variation]
-
-    %% Invisible structural link to force vertical positioning of the main nodes
-    B -.-> C
-
-    %% Common Cause Sub-tree
-    B --> B1[Inherent Noise Floor]
-    B --> B2[Sum of Many Small Effects]
-    B --> B3[Process is Stable & Predictable]
-    B --> B4[Management Responsibility]
-
-    %% Special Cause Sub-tree
-    C --> C1[Sporadic Shifts / Drifts]
-    C --> C2[Identifiable Single Factors]
-    C --> C3[Process is Unstable & Unpredictable]
-    C --> C4[Operator Responsibility]
-
-    style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
-    style C fill:#ffebee,stroke:#c62828,stroke-width:2px
-```
 
 ```mermaid
 graph LR
