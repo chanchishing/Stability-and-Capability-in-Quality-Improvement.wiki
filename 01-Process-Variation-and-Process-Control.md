@@ -95,7 +95,8 @@ Statistical Process Control (SPC) divides all variation into two distinct operat
 
 ### Common Cause Variation (Chance Causes)
 Common cause variation represents the inherent, background noise floor of the system. It is created by the cumulative, simultaneous effect of countless minor, unmeasurable variables. 
-* **Statistical Behavior:** Over a short time horizon, consecutive items (e.g., $n = 150$) will exhibit a stable, reproducible distribution (typically modeled via a normal distribution $N(\mu, \sigma^2)$).
+* **Statistical Behavior:** Over a short time horizon, consecutive items (e.g., $n = 150$) will exhibit a stable, reproducible distribution (typically modeled via a normal distribution $N(\mu, \sigma^2) $).
+
 * **Predictability:** Stable and mathematically predictable within statistical limits over time.
 * **System Status:** A process driven *only* by common causes is in a state of **Statistical Control**.
 
