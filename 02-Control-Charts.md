@@ -29,7 +29,6 @@ Eliminating a special cause does not *improve* a process; it merely restores it 
 * **IIAA:** **I**nvestigate, **I**dentify, and take **A**ppropriate **A**ction.
 * **IIPP:** **I**nvestigate, **I**dentify, **P**revent (if the special cause yields a negative defect) or **P**ropagate (if the special cause yields a breakthrough improvement, integrating it permanently into the common-cause baseline).
 
----
 
 ## 2. Quantitative Lifecycle of Control Limits
 
