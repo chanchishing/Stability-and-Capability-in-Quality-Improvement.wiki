@@ -227,6 +227,19 @@ graph TD
     style A fill:#f96,stroke:#333,stroke-width:2px
 ```
 
+### 5.3 Reconciling Constants with the $3\sigma$ Standard
+
+A frequent point of confusion is why SPC literature states control limits are placed at $\pm 3\sigma$, yet calculations utilize constants like $A, A_2,$ or $A_3$. These constants are algebraically identical shortcuts that encapsulate the 3-sigma multiplier alongside sample-size adjustments and unbiasing factors.
+
+$$\text{Universal Standard: } UCL/LCL = \text{Center Line} \pm 3\sigma_{\bar{X}}$$
+
+| Constant | Dispersion Basis | What it Algebraically Replaces | Final Simplified Formula |
+| :---: | :--- | :--- | :--- |
+| **$A$** | Known Population Sigma ($\sigma$) | $$\frac{3}{\sqrt{n}}$$|$$UCL/LCL = \bar{\bar{X}} \pm A\sigma$$ |
+| **$A_2$** | Average Subgroup Range ($\bar{R}$) | $$\frac{3}{d_2\sqrt{n}}$$|$$UCL/LCL = \bar{\bar{X}} \pm A_2\bar{R}$$ |
+| **$A_3$** | Average Subgroup Std Dev ($\bar{s}$) | $$\frac{3}{c_4\sqrt{n}}$$|$$UCL/LCL = \bar{\bar{X}} \pm A_3\bar{s}$$ |
+
+As a result, writing $\bar{\bar{X}} + A_2\bar{R}$ is not a different standard; it is the exact computational execution of moving $+3$ standard errors away from the mean using sample data.
 
 
 ## 6. Algorithmic Process Assessment: The Nelson Rules
