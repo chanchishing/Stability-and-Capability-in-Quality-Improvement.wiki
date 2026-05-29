@@ -107,6 +107,31 @@ graph TD
     style C fill:#ffebee,stroke:#c62828,stroke-width:2px
 ```
 
+```mermaid
+graph LR
+    %% Variation Classification - Left-to-Right Flow with Vertical Stacking
+    A[Total Process Variation] --> B[Common Cause Variation]
+    A --> C[Special Cause Variation]
+
+    %% Invisible link to force Common Cause to stack directly above Special Cause
+    B -.-> C
+
+    %% Common Cause Sub-tree branches out to the right
+    B --> B1[Inherent Noise Floor]
+    B --> B2[Sum of Many Small Effects]
+    B --> B3[Process is Stable & Predictable]
+    B --> B4[Management Responsibility]
+
+    %% Special Cause Sub-tree branches out to the right
+    C --> C1[Sporadic Shifts / Drifts]
+    C --> C2[Identifiable Single Factors]
+    C --> C3[Process is Unstable & Unpredictable]
+    C --> C4[Operator Responsibility]
+
+    style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
+    style C fill:#ffebee,stroke:#c62828,stroke-width:2px
+```
+
 > ### ⚠️ Operational Misconception: "Control" vs. "Improvement"
 > Bringing an out-of-control process back into statistical control by eliminating special causes **is not process improvement**. It is merely the elimination of sporadic noise, returning the system to its baseline capability. 
 > 
