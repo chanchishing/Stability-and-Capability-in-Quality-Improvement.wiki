@@ -89,3 +89,29 @@ graph TD
     style Phase_2 fill:#e8f5e9,stroke:#81c784
     style Phase_3 fill:#e1f5fe,stroke:#4fc3f7
 ```
+
+## 3. Common vs. Special Cause Variation
+Statistical Process Control (SPC) divides all variation into two distinct operational classes based on predictability and system origin.
+
+### Common Cause Variation (Chance Causes)
+Common cause variation represents the inherent, background noise floor of the system. It is created by the cumulative, simultaneous effect of countless minor, unmeasurable variables. 
+* **Statistical Behavior:** Over a short time horizon, consecutive items (e.g., $n = 150$) will exhibit a stable, reproducible distribution (typically modeled via a normal distribution $N(\mu, \sigma^2)$).
+* **Predictability:** Stable and mathematically predictable within statistical limits over time.
+* **System Status:** A process driven *only* by common causes is in a state of **Statistical Control**.
+
+### Special Cause Variation (Assignable Causes)
+Special cause variation represents sporadic, external shocks that disturb the baseline process. They originate from specific, identifiable, and assignable factors.
+* **Statistical Behavior:** Special causes alter the underlying probability distribution, causing unpredictable shifts in location ($\mu$), dispersion ($\sigma$), or the functional shape of the distribution.
+* **Predictability:** Inherently unstable and unpredictable.
+* **System Status:** A process affected by both common and special causes is **Out of Statistical Control**.
+
+> ### ⚠️ Operational Misconception: "Control" vs. "Improvement"
+> Bringing an out-of-control process back into statistical control by eliminating special causes **is not process improvement**. It is merely the elimination of sporadic noise, returning the system to its baseline capability. 
+> 
+> True process improvement occurs **only** when common cause variation is structurally reduced by modifying the underlying design of the system.
+
+### Management Demarcation of Responsibility
+Dr. W. Edwards Deming and Joseph Juran emphasized that confusing common and special causes leads to severe system over-regulation (tampering). They established a strict division of labor:
+
+* **Special Causes (Operator Responsibility):** Because special causes represent localized, non-random deviations from baseline operations, corrective action falls on the personnel closest to the process. Operators deploy an immediate **Reaction/Control Plan** to isolate, contain, and troubleshoot the assignable cause.
+* **Common Causes (Management Responsibility):** Because common causes are built directly into the process infrastructure (the machines selected, the methods engineered, the materials purchased), operators cannot eliminate them. Reducing this baseline noise requires systematic engineering redesign, technological upgrades, or capital reinvestment by management.
