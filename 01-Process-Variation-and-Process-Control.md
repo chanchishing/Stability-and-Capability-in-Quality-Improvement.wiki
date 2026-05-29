@@ -117,24 +117,6 @@ Dr. W. Edwards Deming and Joseph Juran emphasized that confusing common and spec
 * **Special Causes (Operator Responsibility):** Because special causes represent localized, non-random deviations from baseline operations, corrective action falls on the personnel closest to the process. Operators deploy an immediate **Reaction/Control Plan** to isolate, contain, and troubleshoot the assignable cause.
 * **Common Causes (Management Responsibility):** Because common causes are built directly into the process infrastructure (the machines selected, the methods engineered, the materials purchased), operators cannot eliminate them. Reducing this baseline noise requires systematic engineering redesign, technological upgrades, or capital reinvestment by management.
 
-```mermaid
-graph TD
-    %% Process Dominance Architecture
-    Root[Identify Source of Dominance] --> Choice{What is the dominant factor?}
-    
-    Choice -->|Run-to-Run Variances| Setup[Setup Dominant]
-    Choice -->|Tool Wear / Mechanical Play| Mach[Machine Dominant]
-    Choice -->|Human Skill Variance| Oper[Operator Dominant]
-    
-    Setup --> Setup_C[Countermeasures: <br>1. Setup verification limits <br>2. Error proofing Poka-Yoke <br>3. Hardcoded SOPs]
-    Mach --> Mach_C[Countermeasures: <br>1. Predictive maintenance <br>2. Tool-wear adjustment charts]
-    Oper --> Oper_C[Countermeasures: <br>1. Standardized training <br>2. Automation interfaces]
-
-    style Choice fill:#fafafa,stroke:#333
-    style Setup fill:#fffde7,stroke:#fbc02d
-    style Mach fill:#fffde7,stroke:#fbc02d
-    style Oper fill:#fffde7,stroke:#fbc02d
-```
 
 ## 4. Conformance Criteria: Specification vs. Target
 A fundamental paradigm shift separates the old historical perspective of quality from modern engineering standards.
@@ -205,13 +187,7 @@ Where $Y$ is the output characteristic, and each $X_i$ represents an input varia
 * **Operator-Dominant:** Variation depends on individual human capability, physical technique, or manual alignment choices.
   * *Countermeasure:* Implement mistake-proofing (Poka-Yoke), automated fixtures, and standardized operator interface training.
 
----
 
-> ### 💡 Tutor Insight: Data Science & ML Connections
-> For data scientists and machine learning engineers, understanding process dominance is equivalent to performing **Feature Importance** and **Variance Decomposition**. 
-> 
-> * **Common Cause vs. Special Cause:** Common cause variation is the irreducible error ($\epsilon$) or baseline noise in your data pipeline. Special cause variation represents an actual **Concept Drift** or **Data Drift** where your feature space or structural function $f(X)$ shifts due to external factors.
-> * **Objective Functions:** The Taguchi Loss Function matches the behavior of the **Mean Squared Error (MSE)** loss function used to train regression models. It penalizes errors quadratically. Treating quality as "Conformance to Specification" is like evaluating an ML model purely on a crude binary accuracy metric, which hides the underlying distribution skew and prediction variance.
 
 ```mermaid
 graph TD
@@ -231,3 +207,9 @@ graph TD
     style Mach fill:#fffde7,stroke:#fbc02d
     style Oper fill:#fffde7,stroke:#fbc02d
 ```
+
+> ### 💡 Tutor Insight: Data Science & ML Connections
+> For data scientists and machine learning engineers, understanding process dominance is equivalent to performing **Feature Importance** and **Variance Decomposition**. 
+> 
+> * **Common Cause vs. Special Cause:** Common cause variation is the irreducible error ($\epsilon$) or baseline noise in your data pipeline. Special cause variation represents an actual **Concept Drift** or **Data Drift** where your feature space or structural function $f(X)$ shifts due to external factors.
+> * **Objective Functions:** The Taguchi Loss Function matches the behavior of the **Mean Squared Error (MSE)** loss function used to train regression models. It penalizes errors quadratically. Treating quality as "Conformance to Specification" is like evaluating an ML model purely on a crude binary accuracy metric, which hides the underlying distribution skew and prediction variance.
