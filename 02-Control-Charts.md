@@ -57,7 +57,6 @@ Control charts adapt their calculations and operational intent based on the volu
 > 
 > By freezing (fixing) the limits once statistical control is achieved, the chart preserves its objective historical "yardstick." This allows creeping drifts to rapidly trigger **Nelson Rule 3 (Trends)** or cross the fixed $UCL/LCL$, forcing an engineering intervention. Limits should only be unfrozen and recalculated if a permanent, intentional structural change is introduced to the system (e.g., equipment replacement or complete raw material overhaul).
 
----
 
 ## 3. The 7-Step Control Chart Implementation Process
 
@@ -70,8 +69,6 @@ Implementing a robust SPC framework requires a rigid, systematic multi-stage wor
 5.  **Generate the Chart:** Map center lines and control limits utilizing unbiasing constants.
 6.  **Assess the Process for Statistical Control:** Apply pattern recognition algorithms (e.g., Nelson Rules) to evaluate whether variation is purely common-cause.
 7.  **Assess Process Capability:** Determine how well the stable process fulfills external design tolerance limits. *Control is predictability; Capability is meeting specification limits.*
-
----
 
 ## 4. Rational Sub-grouping and the Process Stream Effect
 
@@ -100,7 +97,6 @@ Each station or nozzle must be sampled independently at its direct output and tr
 * **Mathematical Impact:** Within-subgroup variation drops to its true, organic common-cause baseline ($\bar{R}$ contracts). 
 * **Resulting Pattern:** Control limits narrow to their authentic scale, unlocking high mathematical sensitivity to detect real special-cause system shifts instantly.
 
----
 
 ## 5. Control Chart Selection Taxonomy
 
@@ -127,7 +123,6 @@ As sample size $n$ scales upward, $A_2$ and $A_3$ decrease, tightening the contr
 
 *Note on Attribute Tracking:* Binomial charts track units as binary (Defective vs. Non-Defective). Poisson charts track the raw frequency of discrete event occurrences per unit space/time (Defects)—capturing things you *can* count when they happen, but *cannot* count when they do not happen (e.g., counting the number of dents on a car door).
 
----
 
 ## 6. Algorithmic Process Assessment: The Nelson Rules
 
