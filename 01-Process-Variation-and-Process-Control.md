@@ -43,6 +43,7 @@ graph TD
 
     style B fill:#e1f5fe,stroke:#0288d1,stroke-width:2px
     style C fill:#ffebee,stroke:#c62828,stroke-width:2px
+```
 
 ## 2. Taxonomy of Process Variation (The 6Ms)
 No two outputs from a process are completely identical due to the omnipresence of variation. Total process variation is an aggregate function of the underlying system dynamics and its structural inputs. These sources of variability are systematically categorized using the **6Ms Framework**:
@@ -61,3 +62,30 @@ Variation manifests across different time Horizons, affecting how patterns must 
 * **Short-Term Effects:** Instantaneous, piece-to-piece variation (e.g., localized fixture placement differences, minor fluid pressure surges). This defines the baseline noise floor of the process.
 * **Long-Term Effects:** Continuous, systematic drifts that accumulate over hours, weeks, or months (e.g., progressive tooling wear, seasonal environmental adjustments).
 * **Irregular Effects:** Unpredictable, abrupt shocks to the system (e.g., sudden electrical power surges, catastrophic component failures).
+
+
+```mermaid
+graph TD
+    %% Control Evolution Matrix
+    subgraph Phase_1 [Phase 1: Product Control - Inspection Centric]
+        P1_In[Input] --> P1_Proc[Process] --> P1_Out[Output] --> P1_Insp{100% Inspection}
+        P1_Insp -->|Out of Spec| P1_Rect[Rectify / Scrap]
+        P1_Insp -->|In Spec| P1_Ship[Ship Product]
+    end
+
+    subgraph Phase_2 [Phase 2: Downstream Process Control]
+        P2_In[Input] --> P2_Proc[Process] --> P2_Out[Output] --> P2_Samp[Sample Output]
+        P2_Samp -->|Analyze Control Chart| P2_Chart{In Control?}
+        P2_Chart -->|No: Signal| P2_Adj[Adjust Process / Inputs]
+        P2_Chart -->|Yes| P2_Cont[Continue Production]
+    end
+
+    subgraph Phase_3 [Phase 3: Upstream Process Control - Advanced]
+        P3_In[Input Variables] --> P3_Mon{Sample Inputs / Process}
+        P3_Mon -->|Predictive Adjustments| P3_Proc[Process] --> P3_Out[As-Produced Quality]
+    end
+
+    style Phase_1 fill:#fff3e0,stroke:#ffb74d
+    style Phase_2 fill:#e8f5e9,stroke:#81c784
+    style Phase_3 fill:#e1f5fe,stroke:#4fc3f7
+```
