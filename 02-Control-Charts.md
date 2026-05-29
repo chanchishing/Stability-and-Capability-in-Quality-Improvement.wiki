@@ -208,6 +208,28 @@ As sample size $n$ scales upward, $A_2$ and $A_3$ decrease, tightening the contr
 
 *Note on Attribute Tracking:* Binomial charts track units as binary (Defective vs. Non-Defective). Poisson charts track the raw frequency of discrete event occurrences per unit space/time (Defects)—capturing things you *can* count when they happen, but *cannot* count when they do not happen (e.g., counting the number of dents on a car door).
 
+```mermaid
+graph TD
+    A[Identify Data Type] -->|Continuous Variables| B{Subgroup Size n}
+    A -->|Discrete Attributes| C{Metric Count Focus}
+    
+    B -->|n = 1| D[X / MR Chart]
+    B -->|1 < n < 8| E[X-bar / R Chart]
+    B -->|n >= 8| F[X-bar / S Chart]
+    
+    C -->|Defective Units / Binomial| G{Sample Size Constant?}
+    C -->|Defects per Unit / Poisson| H{Unit Volume Constant?}
+    
+    G -->|Yes| I[p or np Chart]
+    G -->|No| J[p Chart Only]
+    
+    H -->|Yes| K[c Chart]
+    H -->|No| L[u Chart]
+
+    style A fill:#f96,stroke:#333,stroke-width:2px
+```
+
+
 
 ## 6. Algorithmic Process Assessment: The Nelson Rules
 
@@ -259,7 +281,4 @@ The 8 standard Nelson rules execute simultaneously via rolling numerical array w
 
 > ### ⚠️ Data Science Trade-Off: Type I Error Inflation
 > While activating all 8 Nelson Rules concurrently provides maximum coverage, it dramatically inflates the global **Type I False Alarm Error ($\alpha$)** rate beyond the single-rule baseline of $0.27\%$. As a data scientist, you must configure automated SPC pipelines to activate *only* the specific rule sub-set that matches your physical process mechanics.
-
-
-
 
