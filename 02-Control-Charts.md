@@ -137,7 +137,22 @@ Modern engineering deployment replaces manual visual inspection with real-time a
 * **Zone B:** Between $\pm 1 \sigma_{\text{SE}}$ and $\pm 2 \sigma_{\text{SE}}$ of the center line.
 * **Zone A:** Between $\pm 2 \sigma_{\text{SE}}$ and $\pm 3 \sigma_{\text{SE}}$ of the center line.
 
-[ZONE_DIAGRAM_PLACEHOLDER]
+
+```text
+------------------------------- UCL (+3 Sigma)
+           ZONE A
+------------------------------- (+2 Sigma)
+           ZONE B
+------------------------------- (+1 Sigma)
+           ZONE C
+=============================== CL (Mean)
+           ZONE C
+------------------------------- (-1 Sigma)
+           ZONE B
+------------------------------- (-2 Sigma)
+           ZONE A
+------------------------------- LCL (-3 Sigma)
+```
 
 The 8 standard Nelson rules execute simultaneously via rolling numerical array windows:
 
