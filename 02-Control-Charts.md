@@ -1,5 +1,3 @@
-# Module 02: Control Charts — Foundations, Selection, and Analysis
-
 ## 1. Control Chart Anatomy and Foundations
 
 Control charts are time-series analytical tools engineered to detect through-time changes in a process. They provide an objective statistical baseline to differentiate between **Common Cause Variation** (inherent to the system) and **Special Cause Variation** (assignable to specific external disruptions).
