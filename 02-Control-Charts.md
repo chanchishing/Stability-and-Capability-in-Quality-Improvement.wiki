@@ -38,7 +38,7 @@ $$\text{Limits} = \text{Center Line} \pm 3 \cdot \sigma_{\bar{X}}$$
 
 This 3-sigma placement ensures that the probability of a false alarm (Type I error) under standard normal distribution assumptions is strictly capped at:
 
-$$P(\text{False Alarm}) = 1 - 0.9973 = 0.0027 \text{ (or } 0.27\%)$$
+$$P(\text{False Alarm}) = 1 - 0.9973 = 0.0027 \text{ (or } 0.27\\%)$$
 
 ### 2.1 The Three-Phase Evolution of Control Limits
 Control charts adapt their calculations and operational intent based on the volume of historical data available and the stability state of the underlying process.
