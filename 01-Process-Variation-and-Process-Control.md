@@ -212,3 +212,22 @@ Where $Y$ is the output characteristic, and each $X_i$ represents an input varia
 > 
 > * **Common Cause vs. Special Cause:** Common cause variation is the irreducible error ($\epsilon$) or baseline noise in your data pipeline. Special cause variation represents an actual **Concept Drift** or **Data Drift** where your feature space or structural function $f(X)$ shifts due to external factors.
 > * **Objective Functions:** The Taguchi Loss Function matches the behavior of the **Mean Squared Error (MSE)** loss function used to train regression models. It penalizes errors quadratically. Treating quality as "Conformance to Specification" is like evaluating an ML model purely on a crude binary accuracy metric, which hides the underlying distribution skew and prediction variance.
+
+```mermaid
+graph TD
+    %% Process Dominance Architecture
+    Root[Identify Source of Dominance] --> Choice{What is the dominant factor?}
+    
+    Choice -->|Run-to-Run Variances| Setup[Setup Dominant]
+    Choice -->|Tool Wear / Mechanical Play| Mach[Machine Dominant]
+    Choice -->|Human Skill Variance| Oper[Operator Dominant]
+    
+    Setup --> Setup_C[Countermeasures: <br>1. Setup verification limits <br>2. Error proofing Poka-Yoke <br>3. Hardcoded SOPs]
+    Mach --> Mach_C[Countermeasures: <br>1. Predictive maintenance <br>2. Tool-wear adjustment charts]
+    Oper --> Oper_C[Countermeasures: <br>1. Standardized training <br>2. Automation interfaces]
+
+    style Choice fill:#fafafa,stroke:#333
+    style Setup fill:#fffde7,stroke:#fbc02d
+    style Mach fill:#fffde7,stroke:#fbc02d
+    style Oper fill:#fffde7,stroke:#fbc02d
+```
