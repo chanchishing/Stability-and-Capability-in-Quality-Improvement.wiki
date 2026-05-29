@@ -90,6 +90,40 @@ graph TD
     style Phase_3 fill:#e1f5fe,stroke:#4fc3f7
 ```
 
+```mermaid
+graph TD
+    %% Control Evolution Matrix - Vertically Stacked
+
+    subgraph Phase_1 [Phase 1: Product Control - Inspection Centric]
+        P1_In[Input] --> P1_Proc[Process] --> P1_Out[Output] --> P1_Insp{100% Inspection}
+        P1_Insp -->|Out of Spec| P1_Rect[Rectify / Scrap]
+        P1_Insp -->|In Spec| P1_Ship[Ship Product]
+    end
+
+    %% Invisible structural link to force vertical flow
+    Phase_1 -.-> Phase_2
+
+    subgraph Phase_2 [Phase 2: Downstream Process Control]
+        P2_In[Input] --> P2_Proc[Process] --> P2_Out[Output] --> P2_Samp[Sample Output]
+        P2_Samp -->|Analyze Control Chart| P2_Chart{In Control?}
+        P2_Chart -->|No: Signal| P2_Adj[Adjust Process / Inputs]
+        P2_Chart -->|Yes| P2_Cont[Continue Production]
+    end
+
+    %% Invisible structural link to force vertical flow
+    Phase_2 -.-> Phase_3
+
+    subgraph Phase_3 [Phase 3: Upstream Process Control - Advanced]
+        P3_In[Input Variables] --> P3_Mon{Sample Inputs / Process}
+        P3_Mon -->|Predictive Adjustments| P3_Proc[Process] --> P3_Out[As-Produced Quality]
+    end
+
+    style Phase_1 fill:#fff3e0,stroke:#ffb74d
+    style Phase_2 fill:#e8f5e9,stroke:#81c784
+    style Phase_3 fill:#e1f5fe,stroke:#4fc3f7
+```
+
+
 ## 3. Common vs. Special Cause Variation
 Statistical Process Control (SPC) divides all variation into two distinct operational classes based on predictability and system origin.
 
@@ -168,6 +202,42 @@ This phase introduces statistical feedback loops by monitoring product character
 The most advanced operational phase, where quality is "built into the process upstream" by managing critical input variables directly.
 * **Mechanism:** Statistical monitoring and control charts are deployed directly on the **critical process input variables ($X$)** rather than waiting to find defects in the output ($Y$).
 * **Execution:** Governed by Advanced Quality Planning (AQP), using experimental design (DOE), automated control systems, error-proofing (Poka-Yoke), and standard operating procedures to arrest variation *before* it propagates to the finished product.
+
+```mermaid
+graph TD
+    %% Control Evolution Matrix - Vertically Stacked
+
+    subgraph Phase_1 [Phase 1: Product Control - Inspection Centric]
+        P1_In[Input] --> P1_Proc[Process] --> P1_Out[Output] --> P1_Insp{100% Inspection}
+        P1_Insp -->|Out of Spec| P1_Rect[Rectify / Scrap]
+        P1_Insp -->|In Spec| P1_Ship[Ship Product]
+    end
+
+    %% Invisible structural link to force vertical flow
+    Phase_1 -.-> Phase_2
+
+    subgraph Phase_2 [Phase 2: Downstream Process Control]
+        P2_In[Input] --> P2_Proc[Process] --> P2_Out[Output] --> P2_Samp[Sample Output]
+        P2_Samp -->|Analyze Control Chart| P2_Chart{In Control?}
+        P2_Chart -->|No: Signal| P2_Adj[Adjust Process / Inputs]
+        P2_Chart -->|Yes| P2_Cont[Continue Production]
+    end
+
+    %% Invisible structural link to force vertical flow
+    Phase_2 -.-> Phase_3
+
+    subgraph Phase_3 [Phase 3: Upstream Process Control - Advanced]
+        P3_In[Input Variables] --> P3_Mon{Sample Inputs / Process}
+        P3_Mon -->|Predictive Adjustments| P3_Proc[Process] --> P3_Out[As-Produced Quality]
+    end
+
+    style Phase_1 fill:#fff3e0,stroke:#ffb74d
+    style Phase_2 fill:#e8f5e9,stroke:#81c784
+    style Phase_3 fill:#e1f5fe,stroke:#4fc3f7
+```
+
+
+
 
 ## 6. Process Dominance & Modeling Strategy
 To engineer an effective control strategy, the underlying system function must be framed mathematically as:
