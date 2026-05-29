@@ -81,7 +81,7 @@ A **Rational Subgroup** is a sample slice configured such that independent speci
 ### 4.2 The Mechanics of the "Process Stream Effect"
 When a machine features multiple independent parallel elements (e.g., a 4-station filling line or 4 independent nozzles) operating downstream, mixing their output into a single unified subgroup breaks the assumptions of rational sub-grouping. 
 
-#### Method 1: Combined Streams (Flawed Configuration)
+#### The Wrong Method: Combined Streams (Flawed Configuration)
 If an engineer samples 4 units downstream where the station outputs merge, the subgroup range ($R$) or standard deviation ($s$) is forced to capture the systematic differences *between* the stations. 
 
 * **Mathematical Impact:** The within-subgroup variation becomes artificially exploded ($\bar{R} \uparrow$). 
@@ -91,7 +91,7 @@ If an engineer samples 4 units downstream where the station outputs merge, the s
     Because $\bar{R}$ is inflated, the $UCL$ and $LCL$ expand outward into a superficially wide "yardstick."
 * **Resulting Pattern:** When the subgroup means ($\bar{X}$) are plotted against these bloated limits, the points pack tightly around the center line. This triggers **Nelson Rule 7 (Hugging the Center Line)**, rendering the chart blind to actual process shifts and spiking the **Type II Error ($\beta$)** rate.
 
-#### Method 2: Stratified Streams (Rational Configuration)
+#### The Correct Method: Stratified Streams (Rational Configuration)
 Each station or nozzle must be sampled independently at its direct output and tracked on its own dedicated control chart. 
 
 * **Mathematical Impact:** Within-subgroup variation drops to its true, organic common-cause baseline ($\bar{R}$ contracts). 
