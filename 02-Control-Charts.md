@@ -134,6 +134,21 @@ Implementing a robust SPC framework requires a rigid, systematic multi-stage wor
 6.  **Assess the Process for Statistical Control:** Apply pattern recognition algorithms (e.g., Nelson Rules) to evaluate whether variation is purely common-cause.
 7.  **Assess Process Capability:** Determine how well the stable process fulfills external design tolerance limits. *Control is predictability; Capability is meeting specification limits.*
 
+```mermaid
+graph TD
+    A[Identify Variable / Requirement] --> B[Design Sampling & Rational Subgroup Plan]
+    B --> C[Select Optimal Chart Configuration]
+    C --> D[Execute Data Collection & Maintain Logs]
+    D --> E[Generate Center Lines & Scaled Limits]
+    E --> F[Algorithmic Assessment: Nelson Rules]
+    F --> G[Assess Process Capability Limits]
+    
+    style F fill:#f9f,stroke:#333,stroke-width:2px
+    style B fill:#bbf,stroke:#333,stroke-width:2px
+```
+
+
+
 ## 4. Rational Sub-grouping and the Process Stream Effect
 
 ### 4.1 Theory of Rational Subgroups
@@ -244,3 +259,7 @@ The 8 standard Nelson rules execute simultaneously via rolling numerical array w
 
 > ### ⚠️ Data Science Trade-Off: Type I Error Inflation
 > While activating all 8 Nelson Rules concurrently provides maximum coverage, it dramatically inflates the global **Type I False Alarm Error ($\alpha$)** rate beyond the single-rule baseline of $0.27\%$. As a data scientist, you must configure automated SPC pipelines to activate *only* the specific rule sub-set that matches your physical process mechanics.
+
+
+
+
