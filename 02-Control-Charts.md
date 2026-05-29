@@ -84,10 +84,16 @@ When a machine features multiple independent parallel elements (e.g., a 4-statio
 #### The Wrong Method: Combined Streams (Flawed Configuration)
 If an engineer samples 4 units downstream where the station outputs merge, the subgroup range ($R$) or standard deviation ($s$) is forced to capture the systematic differences *between* the stations. 
 
-* **Mathematical Impact:** The within-subgroup variation becomes artificially exploded ($\bar{R} \uparrow$). 
+* **Mathematical Impact:** The within-subgroup variation becomes artificially exploded.
+
+    $$\bar{R} \uparrow$$
+ 
 * **Control Limit Distortion:** In an $\bar{X}$ and $R$ chart, the control limits are derived via:
+
     $$UCL = \bar{\bar{X}} + A_2\bar{R}$$
+
     $$LCL = \bar{\bar{X}} - A_2\bar{R}$$
+
     Because $\bar{R}$ is inflated, the $UCL$ and $LCL$ expand outward into a superficially wide "yardstick."
 * **Resulting Pattern:** When the subgroup means ($\bar{X}$) are plotted against these bloated limits, the points pack tightly around the center line. This triggers **Nelson Rule 7 (Hugging the Center Line)**, rendering the chart blind to actual process shifts and spiking the **Type II Error ($\beta$)** rate.
 
