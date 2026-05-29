@@ -203,8 +203,8 @@ As sample size $n$ scales upward, $A_2$ and $A_3$ decrease, tightening the contr
 | **Variables** (Continuous) | Central Location & Sigma Spread | $n \ge 8$ | Gaussian (Normal) | **$\bar{X}$ and $S$** Chart |
 | **Attributes** (Discrete) | Proportion of Defective Units | Variable ($n \ne \text{constant}$) | Binomial | **$p$** Chart |
 | **Attributes** (Discrete) | Proportion/Count of Defectives | Constant ($n = \text{constant}$) | Binomial | **$p$ or $np$** Chart |
-| **Attributes** (Discrete) | Count of Defects per Unit Item | Constant ($n = \text{constant}$) | Poisson | **$c$** Chart |
-| **Attributes** (Discrete) | Average Defects per Unit Item | Variable ($n \ne \text{constant}$) | Poisson | **$u$** Chart |
+| **Attributes** (Discrete) | Count of Defects per Unit Item | Constant ($n = \text{constant}$) | Poisson | **$c$** Chart<br>(count)|
+| **Attributes** (Discrete) | Average Defects per Unit Item | Variable ($n \ne \text{constant}$) | Poisson | **$u$** Chart<br>(defects per unit) |
 
 *Note on Attribute Tracking:* Binomial charts track units as binary (Defective vs. Non-Defective). Poisson charts track the raw frequency of discrete event occurrences per unit space/time (Defects)—capturing things you *can* count when they happen, but *cannot* count when they do not happen (e.g., counting the number of dents on a car door).
 
@@ -282,3 +282,34 @@ The 8 standard Nelson rules execute simultaneously via rolling numerical array w
 > ### ⚠️ Data Science Trade-Off: Type I Error Inflation
 > While activating all 8 Nelson Rules concurrently provides maximum coverage, it dramatically inflates the global **Type I False Alarm Error ($\alpha$)** rate beyond the single-rule baseline of $0.27\%$. As a data scientist, you must configure automated SPC pipelines to activate *only* the specific rule sub-set that matches your physical process mechanics.
 
+## 6.1 Mapping Nelson Zones across Discrete Attribute Charts
+
+Even when deploying discrete attribute charts ($p$, $np$, $c$, or $u$), the layout of Zones A, B, and C for automated pattern recognition remains strictly anchored to standard error ($\sigma$) steps away from the Center Line ($CL$). 
+
+The critical differentiator is that instead of relying on unbiasing constants ($A_2$ or $A_3$) derived from continuous sample ranges, the standard error ($\sigma$) is computed natively from the parameters of the underlying probability distribution (Binomial or Poisson).
+
+### 6.1.1 Attribute Standard Error Calculation Matrix
+
+Once the respective standard error ($\sigma$) is established via these equations, boundaries are established using the exact same programmatic scale:
+* **Zone C:** $CL \pm 1\sigma$
+* **Zone B:** $CL \pm 2\sigma$
+* **Zone A:** $CL \pm 3\sigma$ (Equivalent to the $UCL$ and $LCL$)
+
+| Chart Type | Metric Tracked | Underlying Distribution | Center Line ($CL$) | Standard Error ($\sigma$) Formula |
+| :---: | :--- | :--- | :---: | :---: |
+| **$p$ Chart** | Proportion of Defective Units | Binomial | $\bar{p}$ | $\sigma_p = \sqrt{\frac{\bar{p}(1-\bar{p})}{n}}$ |
+| **$np$ Chart** | Absolute Count of Defective Units | Binomial | $n\bar{p}$ | $\sigma_{np} = \sqrt{n\bar{p}(1-\bar{p})}$ |
+| **$c$ Chart** | Absolute Count of Defect Events | Poisson | $\bar{c}$ | $\sigma_c = \sqrt{\bar{c}}$ |
+| **$u$ Chart** | Average Defect Events per Unit | Poisson | $\bar{u}$ | $\sigma_u = \sqrt{\frac{\bar{u}}{n}}$ |
+
+---
+
+### 6.1.2 Operational Risks & Optimization on Attribute Charts
+
+> ### ⚠️ Data Science Trap: Distributional Skewness & Variable Limits
+> While mapping $\pm 1\sigma, 2\sigma, 3\sigma$ steps is mathematically straightforward, implementing advanced Nelson trend-analysis rules on attribute data presents severe operational hazards:
+> 
+> 1. **The Asymmetry/Skewness Trap:** The Nelson Rules assume a perfectly symmetrical Gaussian curve. However, Binomial and Poisson distributions are heavily skewed—especially in high-quality environments where the defect average ($\bar{p}$ or $\bar{c}$) is close to zero. Because counts cannot drop below zero, the lower halves of Zones A, B, and C compress or clip completely ($LCL = 0$). This structural asymmetry spikes the false-alarm rate for rolling counts like **Rule 2 (Runs)** or **Rule 4 (Oscillation)**.
+> 2. **The Variable Subgroup Zigzag:** Notice that for $p$ and $u$ charts with variable sample sizes ($n$), the sample size resides in the denominator of the standard error formula. If your batch size shifts each day, your standard error shifts with it—causing the boundaries for Zones A, B, and C to **zigzag** dynamically over time. Running trend array calculations (such as Rule 3 or Rule 6) over unstable, fluctuating zones leads to erratic algorithmic behavior.
+> 
+> **Production Best Practice:** To maintain pipeline integrity and avoid severe false-alarm inflation, engineers typically **turn off Rules 2 through 8** on discrete attribute charts, configuring automated monitoring systems to alert **strictly on Rule 1 (Points exceeding control limits)**.
