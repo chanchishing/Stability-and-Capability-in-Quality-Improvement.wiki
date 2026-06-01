@@ -1,0 +1,155 @@
+# Lecture 3: Process Control for Variables — $\bar{X}$ & $R$ and $\bar{X}$ & $s$ Control Charts
+
+## 1. Introduction to Variables Control Charts
+Variables control charts are deployed exclusively for **continuous or quantitative data** (e.g., dimensions, weights, temperatures, electrical current) where quality characteristics can be measured on a continuous scale. 
+
+Unlike attributes charts, variables charts are implemented as pairs. Process control cannot be determined by location alone; it requires simultaneous tracking of both the process average and its internal variation.
+* **Location Chart (Top):** Monitors the central tendency or process mean ($\bar{X}$).
+* **Dispersion Chart (Bottom):** Measures process spread, variability, or dispersion ($R$ or $s$).
+
+### Core Advantages
+1. **High Information Content:** Continuous variables provide significantly more statistical power than binary attribute data (pass/fail).
+2. **Small Subgroup Sizes ($n$):** Due to high statistical efficiency, small sample sizes can detect process shifts quickly.
+3. **Diagnostic Capability:** Separating location shifts from dispersion changes provides immediate engineering insights for troubleshooting root causes.
+
+---
+
+## 2. Mathematical Foundations & Control Limit Derivations
+The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not arbitrary numbers; they are mathematically pre-baked combinations of the $\pm 3\sigma$ Shewhart limits and the theoretical parameters of the **random sampling distributions** of ranges and standard deviations derived from a standard normal distribution.
+
+### 2.1 Fundamental Statistical Constants
+* $d_2$: The expected value (mean) of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
+* $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
+* $c_4$: The bias-correction factor for sample standard deviations, ensuring that $E[s/c_4] = \sigma$.
+
+### 2.2 Derivation of $\bar{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
+The range ($R = X_{\max} - X_{\min}$) is highly efficient for small sample sizes but loses precision when $n \ge 8$ due to extreme-value vulnerability.
+
+#### Center Lines
+$$
+\begin{alignat*}{4}
+&&\bar{X}_i &= \frac{\sum_{j=1}^{n} X_{ij}}{n} && \text{Subgroup Average} \\
+&&R_i &= X_{i,\max} - X_{i,\min} && \text{Subgroup Range} \\
+&&\bar{\bar{X}} &= \frac{\sum_{i=1}^{k} \bar{X}_i}{k} && \text{Center Line (Location)} \\
+&&\bar{R} &= \frac{\sum_{i=1}^{k} R_i}{k} && \text{Center Line (Dispersion)} \\
+\end{alignat*}
+$$
+
+#### Estimating Process Standard Deviation ($\sigma$)
+$$
+\begin{alignat*}{4}
+&&E[R] &= d_2 \cdot \sigma && \\
+&&\hat{\sigma} &= \frac{\bar{R}}{d_2} && \\
+\end{alignat*}
+$$
+
+#### $\bar{X}$ Chart Limit Derivation (Origin of $A_2$)
+$$
+\begin{alignat*}{4}
+&&\text{Limits}_{\bar{X}} &= \bar{\bar{X}} \pm 3 \cdot \text{SE}(\bar{X}) && \\
+&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
+&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\bar{R}}{d_2 \sqrt{n}} && \because \hat{\sigma} = \frac{\bar{R}}{d_2} \\
+&& &= \bar{\bar{X}} \pm \left( \frac{3}{d_2 \sqrt{n}} \right) \bar{R} && \\
+&& &= \bar{\bar{X}} \pm A_2 \bar{R} && \text{where } A_2 = \frac{3}{d_2 \sqrt{n}} \\
+\end{alignat*}
+$$
+
+#### $R$ Chart Limit Derivation (Origin of $D_3$ and $D_4$)
+$$
+\begin{alignat*}{4}
+&&\text{Limits}_{R} &= E[R] \pm 3 \cdot \sigma_R && \\
+&& &= \bar{R} \pm 3 \cdot (d_3 \cdot \hat{\sigma}) && \because \sigma_R = d_3 \sigma \\
+&& &= \bar{R} \pm 3 \cdot d_3 \cdot \left(\frac{\bar{R}}{d_2}\right) && \because \hat{\sigma} = \frac{\bar{R}}{d_2} \\
+&& &= \left(1 \pm 3 \frac{d_3}{d_2}\right) \bar{R} && \\
+&&\text{UCL}_R &= \left(1 + 3 \frac{d_3}{d_2}\right) \bar{R} = D_4 \bar{R} && \text{where } D_4 = 1 + 3 \frac{d_3}{d_2} \\
+&&\text{LCL}_R &= \left(1 - 3 \frac{d_3}{d_2}\right) \bar{R} = D_3 \bar{R} && \text{where } D_3 = \max\left(0, 1 - 3 \frac{d_3}{d_2}\right) \\
+\end{alignat*}
+$$
+*Note: For small samples ($n < 7$), the lower limit $D_3$ evaluates mathematically to a negative value. Because a range cannot be negative, $\text{LCL}_R$ defaults to zero or is omitted entirely.*
+
+### 2.3 Derivation of $\bar{X}$ and $s$ Chart Limits (Large Subgroups: $n \ge 8$)
+When sample sizes increase, the range ignores valuable information from inner data points. The sample standard deviation ($s$) uses every measurement, stabilizing the chart against extreme outlier effects.
+
+#### Center Lines
+$$
+\begin{alignat*}{4}
+&&s_i &= \sqrt{\frac{\sum_{j=1}^{n}(X_{ij} - \bar{X}_i)^2}{n-1}} && \text{Subgroup Standard Deviation} \\
+&&\bar{s} &= \frac{\sum_{i=1}^{k} s_i}{k} && \text{Center Line (Dispersion)} \\
+\end{alignat*}
+$$
+
+#### Estimating Process Standard Deviation ($\sigma$)
+$$
+\begin{alignat*}{4}
+&&E[s] &= c_4 \cdot \sigma && \\
+&&\hat{\sigma} &= \frac{\bar{s}}{c_4} && \\
+\end{alignat*}
+$$
+
+#### $\bar{X}$ Chart Limit Derivation (Origin of $A_3$)
+$$
+\begin{alignat*}{4}
+&&\text{Limits}_{\bar{X}} &= \bar{\bar{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
+&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\bar{s}}{c_4 \sqrt{n}} && \because \hat{\sigma} = \frac{\bar{s}}{c_4} \\
+&& &= \bar{\bar{X}} \pm \left( \frac{3}{c_4 \sqrt{n}} \right) \bar{s} && \\
+&& &= \bar{\bar{X}} \pm A_3 \bar{s} && \text{where } A_3 = \frac{3}{c_4 \sqrt{n}} \\
+\end{alignat*}
+$$
+
+#### $s$ Chart Limit Derivation (Origin of $B_3$ and $B_4$)
+Using the statistical definition of the standard error of $s$ ($\sigma_s = \sigma \sqrt{1 - c_4^2}$):
+$$
+\begin{alignat*}{4}
+&&\text{Limits}_{s} &= E[s] \pm 3 \cdot \sigma_s && \\
+&& &= \bar{s} \pm 3 \cdot \hat{\sigma} \sqrt{1 - c_4^2} && \\
+&& &= \bar{s} \pm 3 \cdot \left(\frac{\bar{s}}{c_4}\right) \sqrt{1 - c_4^2} && \because \hat{\sigma} = \frac{\bar{s}}{c_4} \\
+&& &= \left(1 \pm \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} && \\
+&&\text{UCL}_s &= \left(1 + \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} = B_4 \bar{s} && \text{where } B_4 = 1 + \frac{3}{c_4}\sqrt{1 - c_4^2} \\
+&&\text{LCL}_s &= \left(1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} = B_3 \bar{s} && \text{where } B_3 = \max\left(0, 1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \\
+\end{alignat*}
+$$
+
+---
+
+## 3. Operational Workflow for Chart Evaluation
+To construct and implement variables control charts correctly, a structured procedural flow must be followed.
+
+### The Seven-Step Selection & Execution Process
+1. **Select the Characteristic:** Identify the specific quantitative continuous parameter critical to customer requirements (CTQ). Validate the measurement system.
+2. **Formulate the Sampling Plan:** Determine the subgroup size ($n$) and historical measurement interval ($k$ sub-groups). For $\bar{X}$-$R$, $1 < n < 8$. For $\bar{X}$-$s$, $n \ge 8$.
+3. **Collect Data & Arrange Order:** Ensure data sequence retains strict chronological time-ordering.
+4. **Execute Data Transformation:** Convert records from dependent single-column stacks into structured multi-column independent wide frames where each row represents a unique sample subgroup.
+5. **Calculate Core Statistics:** Compute subgroup means, ranges/standard deviations, and determine overall center lines ($\bar{\bar{X}}, \bar{R}, \bar{s}$).
+6. **Generate Control Limits:** Apply the corresponding pre-calculated chart constants to construct upper and lower boundaries.
+7. **Evaluate Process Control:** Apply statistical rulesets sequentially to isolate special-cause variation.
+
+---
+
+## 4. The Golden Rule of Control Chart Interpretation
+
+> **CRITICAL RULE:** The dispersion chart ($R$ or $s$) must ALWAYS be analyzed and brought into a state of statistical control before the location chart ($\bar{X}$) can be interpreted.
+
+### Theoretical Reason
+The calculation of the $\bar{X}$ chart’s control limits relies completely on the calculated average dispersion value ($\bar{R}$ or $\bar{s}$). 
+$$\text{Control Limits}_{\bar{X}} = \bar{\bar{X}} \pm A_2\bar{R}$$
+
+If the dispersion chart is out of control:
+1. The process variance is unstable, meaning the standard error is shifting unpredictably.
+2. Out-of-control extreme variation will artificially inflate the value of $\bar{R}$ or $\bar{s}$.
+3. This inflation mathematically widens the control limits on the $\bar{X}$ chart.
+4. Overly wide limits cause a high **Type II error rate** (missing actual process mean shifts because the limits are improperly broad), masking true out-of-control conditions on the location chart.
+
+---
+
+## 5. Tutor Insights & Advanced Deep Dives
+
+### 💡 Core Distinctions for Exams: Control Limits vs. Specification Limits
+* **Specification Limits (USL / LSL):** Determined externally by design engineers or customer requirements (e.g., $1.041 \pm 0.006$ inches). They dictate **Process Capability** and apply directly to **individual product units**.
+* **Control Limits (UCL / LCL):** Derived internally from real-world process data calculations. They dictate **Process Stability** and apply strictly to **subgroup statistics ($\bar{X}, R, s$)**.
+* *Warning:* Never plot specification limits on a variables control chart. Subgroup averages have a variance of $\sigma^2/n$, while individual units have a variance of $\sigma^2$. Comparing a subgroup average directly to individual product spec lines is a catastrophic statistical error.
+
+### 💡 Estimating True Sigma ($\sigma$) vs. Calculated Sample Standard Deviation ($s$)
+* $s$ represents the sample standard deviation calculated from a local snapshot of a single subgroup.
+* $\hat{\sigma}$ is the estimated standard deviation of the **entire continuous process distribution** through time. 
+* To perform future capability analysis, we must calculate $\hat{\sigma}$ from the long-term control chart itself using bias correction:
+$$\hat{\sigma} = \frac{\bar{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \frac{\bar{s}}{c_4}$$
