@@ -140,7 +140,7 @@ To construct and implement variables control charts correctly, a structured proc
 
 ### The Seven-Step Selection & Execution Process
 1. **Select the Characteristic:** Identify the specific quantitative continuous parameter critical to customer requirements (CTQ). Validate the measurement system.
-2. **Formulate the Sampling Plan:** Determine the subgroup size ($n$) and historical measurement interval ($k$ sub-groups). For $\overline{X}$-$R$, $1 < n < 8$. For $\overline{X}$-$s$, $n \ge 8$.
+2. **Formulate the Sampling Plan:** Determine the subgroup size ($n$) and historical measurement interval ($k$ sub-groups). For $1 < n < 8$, $\overline{X}$ and R-chart. For $n \ge 8$, $\overline{X}$ and $s$-chart.
 3. **Collect Data & Arrange Order:** Ensure data sequence retains strict chronological time-ordering.
 4. **Execute Data Transformation:** Convert records from dependent single-column stacks into structured multi-column independent wide frames where each row represents a unique sample subgroup.
 5. **Calculate Core Statistics:** Compute subgroup means, ranges/standard deviations, and determine overall center lines ($\overline{\overline{X}}, \overline{R}, \overline{s}$).
@@ -172,6 +172,25 @@ If the dispersion chart is out of control:
 2. Out-of-control extreme variation will artificially inflate the value of $\overline{R}$ or $\overline{s}$.
 3. This inflation mathematically widens the control limits on the $\overline{X}$ chart.
 4. Overly wide limits cause a high **Type II error rate** (missing actual process mean shifts because the limits are improperly broad), masking true out-of-control conditions on the location chart.
+
+```mermaid
+graph TD
+    Start[Analyze Control Charts] --> DispChart[Step 1: Evaluate Dispersion Chart R or s]
+    DispChart --> DispCheck{Any Rule 1-4 Violations Detected?}
+    
+    DispCheck -->|Yes: Out of Control| Inflation[Dispersion Limits Artificially Wide]
+    Inflation --> Blowback[X-bar Chart Control Limits Blown Up]
+    Blowback --> ActionRequired[STOP: Identify Special Causes / Re-calculate Limits]
+    
+    DispCheck -->|No: In Statistical Control| LocChart[Step 2: Evaluate Location Chart X-bar]
+    LocChart --> LocCheck{Any Rule 1-8 Violations Detected?}
+    
+    LocCheck -->|Yes: Out of Control| MeanShift[Process Mean Stochastically Unstable]
+    MeanShift --> ActionRequired
+    
+    LocCheck -->|No: In Statistical Control| Stable[Process is Thermodynamically Stable]
+    Stable --> CapStudy[Proceed to Next Phase: Process Capability Study]
+```
 
 
 ## 5. Tutor Insights & Advanced Deep Dives
