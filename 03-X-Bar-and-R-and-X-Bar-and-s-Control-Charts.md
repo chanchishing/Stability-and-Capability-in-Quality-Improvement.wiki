@@ -148,6 +148,17 @@ To construct and implement variables control charts correctly, a structured proc
 7. **Evaluate Process Control:** Apply statistical rulesets sequentially to isolate special-cause variation.
 
 
+```mermaid
+graph TD
+    Step1[1. Select Critical-to-Quality Characteristic] --> Step2[2. Establish Sampling Plan: Determine n and k]
+    Step2 --> Step3[3. Collect Chronological, Time-Ordered Samples]
+    Step3 --> Step4[4. Transform Data from Dependent to Independent Format]
+    Step4 --> Step5[5. Calculate Local Subgroup Statistics & Center Lines]
+    Step5 --> Step6[6. Apply Constants to Generate Control Limits]
+    Step6 --> Step7[7. Evaluate Dispersion Chart First, then Location Chart]
+```
+
+
 ## 4. The Golden Rule of Control Chart Interpretation
 
 > **CRITICAL RULE:** The dispersion chart ($R$ or $s$) must ALWAYS be analyzed and brought into a state of statistical control before the location chart ($\overline{X}$) can be interpreted.
