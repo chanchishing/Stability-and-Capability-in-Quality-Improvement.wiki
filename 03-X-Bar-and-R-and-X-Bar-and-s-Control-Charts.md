@@ -82,17 +82,17 @@ $$
 $$
 \begin{alignat*}{4}
 &&E[s] &= c_4 \cdot \sigma && \\
-&&\hat{\sigma} &= \frac{\bar{s}}{c_4} && \\
+&&\hat{\sigma} &= \frac{\overline{s}}{c_4} && \\
 \end{alignat*}
 $$
 
-#### $\bar{X}$ Chart Limit Derivation (Origin of $A_3$)
+#### $\overline{X}$ Chart Limit Derivation (Origin of $A_3$)
 $$
 \begin{alignat*}{4}
-&&\text{Limits}_{\bar{X}} &= \bar{\bar{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
-&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\bar{s}}{c_4 \sqrt{n}} && \because \hat{\sigma} = \frac{\bar{s}}{c_4} \\
-&& &= \bar{\bar{X}} \pm \left( \frac{3}{c_4 \sqrt{n}} \right) \bar{s} && \\
-&& &= \bar{\bar{X}} \pm A_3 \bar{s} && \text{where } A_3 = \frac{3}{c_4 \sqrt{n}} \\
+&&\text{Limits}_{\overline{X}} &= \overline{\overline{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
+&& &= \overline{\overline{X}} \pm 3 \cdot \frac{\overline{s}}{c_4 \sqrt{n}} && \because \hat{\sigma} = \frac{\overline{s}}{c_4} \\
+&& &= \overline{\overline{X}} \pm \left( \frac{3}{c_4 \sqrt{n}} \right) \overline{s} && \\
+&& &= \overline{\overline{X}} \pm A_3 \overline{s} && \text{where } A_3 = \frac{3}{c_4 \sqrt{n}} \\
 \end{alignat*}
 $$
 
