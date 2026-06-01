@@ -1,10 +1,10 @@
-# Lecture 3: Process Control for Variables — $\bar{X}$ & $R$ and $\bar{X}$ & $s$ Control Charts
+# $\overline{X}$ & $R$ and $\overline{X}$ & $s$ Control Charts
 
 ## 1. Introduction to Variables Control Charts
 Variables control charts are deployed exclusively for **continuous or quantitative data** (e.g., dimensions, weights, temperatures, electrical current) where quality characteristics can be measured on a continuous scale. 
 
 Unlike attributes charts, variables charts are implemented as pairs. Process control cannot be determined by location alone; it requires simultaneous tracking of both the process average and its internal variation.
-* **Location Chart (Top):** Monitors the central tendency or process mean ($\bar{X}$).
+* **Location Chart (Top):** Monitors the central tendency or process mean ($\overline{X}$).
 * **Dispersion Chart (Bottom):** Measures process spread, variability, or dispersion ($R$ or $s$).
 
 ### Core Advantages
@@ -22,15 +22,15 @@ The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not 
 * $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $c_4$: The bias-correction factor for sample standard deviations, ensuring that $E[s/c_4] = \sigma$.
 
-### 2.2 Derivation of $\bar{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
+### 2.2 Derivation of $\overline{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
 The range ($R = X_{\max} - X_{\min}$) is highly efficient for small sample sizes but loses precision when $n \ge 8$ due to extreme-value vulnerability.
 
 #### Center Lines
 $$
 \begin{alignat*}{4}
-&&\bar{X}_i &= \frac{\sum_{j=1}^{n} X_{ij}}{n} && \text{Subgroup Average} \\
+&&\overline{X}_i &= \frac{\sum_{j=1}^{n} X_{ij}}{n} && \text{Subgroup Average} \\
 &&R_i &= X_{i,\max} - X_{i,\min} && \text{Subgroup Range} \\
-&&\bar{\bar{X}} &= \frac{\sum_{i=1}^{k} \bar{X}_i}{k} && \text{Center Line (Location)} \\
+&&\overline{\overline{X}} &= \frac{\sum_{i=1}^{k} \overline{X}_i}{k} && \text{Center Line (Location)} \\
 &&\bar{R} &= \frac{\sum_{i=1}^{k} R_i}{k} && \text{Center Line (Dispersion)} \\
 \end{alignat*}
 $$
