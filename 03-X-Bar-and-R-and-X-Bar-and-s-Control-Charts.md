@@ -12,7 +12,6 @@ Unlike attributes charts, variables charts are implemented as pairs. Process con
 2. **Small Subgroup Sizes ($n$):** Due to high statistical efficiency, small sample sizes can detect process shifts quickly.
 3. **Diagnostic Capability:** Separating location shifts from dispersion changes provides immediate engineering insights for troubleshooting root causes.
 
----
 
 ## 2. Mathematical Foundations & Control Limit Derivations
 The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not arbitrary numbers; they are mathematically pre-baked combinations of the $\pm 3\sigma$ **Shewhart** limits and the theoretical parameters of the **random sampling distributions** of ranges and standard deviations derived from a standard normal distribution.
@@ -118,7 +117,6 @@ $$
 \end{alignat*}
 $$
 
----
 
 ## 3. Operational Workflow for Chart Evaluation
 To construct and implement variables control charts correctly, a structured procedural flow must be followed.
@@ -132,7 +130,6 @@ To construct and implement variables control charts correctly, a structured proc
 6. **Generate Control Limits:** Apply the corresponding pre-calculated chart constants to construct upper and lower boundaries.
 7. **Evaluate Process Control:** Apply statistical rulesets sequentially to isolate special-cause variation.
 
----
 
 ## 4. The Golden Rule of Control Chart Interpretation
 
@@ -148,7 +145,6 @@ If the dispersion chart is out of control:
 3. This inflation mathematically widens the control limits on the $\overline{X}$ chart.
 4. Overly wide limits cause a high **Type II error rate** (missing actual process mean shifts because the limits are improperly broad), masking true out-of-control conditions on the location chart.
 
----
 
 ## 5. Tutor Insights & Advanced Deep Dives
 
