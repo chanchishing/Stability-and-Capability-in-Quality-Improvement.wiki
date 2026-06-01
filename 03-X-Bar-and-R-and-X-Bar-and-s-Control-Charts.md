@@ -208,7 +208,7 @@ $$\hat{\sigma} = \frac{\overline{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \
 
 
 
-##Appendix - lolcat sample code of using X Bar and R and X Bar and s Control Charts
+## Appendix - lolcat sample code of using X Bar and R and X Bar and s Control Charts
 
 ```R
 # ==============================================================================
