@@ -208,7 +208,7 @@ $$\hat{\sigma} = \frac{\overline{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \
 
 
 
-## Appendix - lolcat sample code of using X Bar and R and X Bar and s Control Charts
+## Appendix A - lolcat sample code of using X Bar and R and X Bar and s Control Charts
 
 ```R
 # ==============================================================================
@@ -339,4 +339,60 @@ bar.s <- unique(xbar.s.eval$chart.2.center)
 # Extracting the estimation through explicit calculation in R
 sig.est <- bar.s / statistical.constants.c4(n = 8)
 cat(paste("\nCalculated Estimate for Process Long-Term Sigma:", round(sig.est, 5), "\n"))
+```
+
+
+## Appendix B - ASCII Art illustrion
+
+```
+=============================================================================
+             DATA RESTRICTION & TRANSFORMATION ARCHITECTURE
+=============================================================================
+
+RAW STACKED FORMAT (Dependent)           FLAT WIDE SUBGROUP FORMAT (Independent)
+(LOLcat input: xbar.s.raw)               (LOLcat output: xbar.s.clean)
+                                         
+   +----------+-----------+                 +--------+------------------------+
+   |  Sample  |  Measure  |                 | Subgrp |  Individual Measures   |
+   +----------+-----------+                 +--------+------------------------+
+   |    1     |   2.45    |                 |   G1   | [2.45, 2.51, ..., 2.38]| --> n=5 or n=8
+   |    1     |   2.51    |                 |   G2   | [2.33, 2.41, ..., 2.44]|
+   |    1     |   2.38    |  TRANSFORM      |   G3   | [2.60, 2.55, ..., 2.52]|
+   |    2     |   2.33    | --------------> |   ..   | [ ...   ...   ...  ...]|
+   |    2     |   2.41    |  (Transpose)    |   ..   | [ ...   ...   ...  ...]|
+   |    2     |   2.44    |                 |   k    | [2.44, 2.49, ..., 2.41]| --> k=26 or k=32
+   +----------+-----------+                 +--------+------------------------+
+        |          |                                     |           |
+        v          v                                     v           v
+   Identical   Individual                            Continuous   Calculated
+   Subgroup    Continuous                            Time-Row     Subgroup
+   Triggers    Data Point                            Sequence     Statistics
+                                                                  (X-bar, R, s)
+
+=============================================================================
+             VARIABLES CONTROL CHART DUAL-VIEW INTERPRETATION
+=============================================================================
+
+          [LOCATION TRACKING]
+          X-bar Chart (Means)
+          +-------------------------------------------------------+
+      UCL | - - - - - - - - - - - - - - - - - - - - - - - - - - - | = X-double-bar + (A2 * R-bar)
+          |       o           o                                   |
+       CL | -------\---------\-----------------------------------| = X-double-bar
+          |         o         o       o                           |
+      LCL | - - - - -\-------/-------\- - - - - - - - - - - - - - | = X-double-bar - (A2 * R-bar)
+          +-----------o-----o---------o---------------------------+
+                        \ /             \
+                         X               \  INFLUENCED BY VARIANCE STABILITY!
+                        / \               \
+          +------------o---o---------------+----------------------+
+      UCL | - - - - - / - - \ - - - - - - - \ - - - - - - - - - - | = D4 * R-bar
+          |          o       o               o                    |
+       CL | --------/---------\-------------/---------------------| = R-bar
+          |                                o                      |
+      LCL | - - - - - - - - - - - - - - - - - - - - - - - - - - - | = D3 * R-bar (or 0 if n < 7)
+          +-------------------------------------------------------+
+          R or s Chart (Dispersion)
+          [CRITICAL: MUST BE EVALUATED FIRST!]
+
 ```
