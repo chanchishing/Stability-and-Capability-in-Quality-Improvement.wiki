@@ -31,7 +31,7 @@ $$
 &&\overline{X}_i &= \frac{\sum_{j=1}^{n} X_{ij}}{n} && \text{Subgroup Average} \\
 &&R_i &= X_{i,\max} - X_{i,\min} && \text{Subgroup Range} \\
 &&\overline{\overline{X}} &= \frac{\sum_{i=1}^{k} \overline{X}_i}{k} && \text{Center Line (Location)} \\
-&&\bar{R} &= \frac{\sum_{i=1}^{k} R_i}{k} && \text{Center Line (Dispersion)} \\
+&&\overline{R} &= \frac{\sum_{i=1}^{k} R_i}{k} && \text{Center Line (Dispersion)} \\
 \end{alignat*}
 $$
 
@@ -39,18 +39,18 @@ $$
 $$
 \begin{alignat*}{4}
 &&E[R] &= d_2 \cdot \sigma && \\
-&&\hat{\sigma} &= \frac{\bar{R}}{d_2} && \\
+&&\hat{\sigma} &= \frac{\overline{R}}{d_2} && \\
 \end{alignat*}
 $$
 
-#### $\bar{X}$ Chart Limit Derivation (Origin of $A_2$)
+#### $\overline{X}$ Chart Limit Derivation (Origin of $A_2$)
 $$
 \begin{alignat*}{4}
-&&\text{Limits}_{\bar{X}} &= \bar{\bar{X}} \pm 3 \cdot \text{SE}(\bar{X}) && \\
-&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
-&& &= \bar{\bar{X}} \pm 3 \cdot \frac{\bar{R}}{d_2 \sqrt{n}} && \because \hat{\sigma} = \frac{\bar{R}}{d_2} \\
-&& &= \bar{\bar{X}} \pm \left( \frac{3}{d_2 \sqrt{n}} \right) \bar{R} && \\
-&& &= \bar{\bar{X}} \pm A_2 \bar{R} && \text{where } A_2 = \frac{3}{d_2 \sqrt{n}} \\
+&&\text{Limits}_{\overline{X}} &= \overline{\overline{X}} \pm 3 \cdot \text{SE}(\overline{X}) && \\
+&& &= \overline{\overline{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
+&& &= \overline{\overline{X}} \pm 3 \cdot \frac{\overline{R}}{d_2 \sqrt{n}} && \because \hat{\sigma} = \frac{\overline{R}}{d_2} \\
+&& &= \overline{\overline{X}} \pm \left( \frac{3}{d_2 \sqrt{n}} \right) \overline{R} && \\
+&& &= \overline{\overline{X}} \pm A_2 \overline{R} && \text{where } A_2 = \frac{3}{d_2 \sqrt{n}} \\
 \end{alignat*}
 $$
 
@@ -58,23 +58,23 @@ $$
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{R} &= E[R] \pm 3 \cdot \sigma_R && \\
-&& &= \bar{R} \pm 3 \cdot (d_3 \cdot \hat{\sigma}) && \because \sigma_R = d_3 \sigma \\
-&& &= \bar{R} \pm 3 \cdot d_3 \cdot \left(\frac{\bar{R}}{d_2}\right) && \because \hat{\sigma} = \frac{\bar{R}}{d_2} \\
-&& &= \left(1 \pm 3 \frac{d_3}{d_2}\right) \bar{R} && \\
-&&\text{UCL}_R &= \left(1 + 3 \frac{d_3}{d_2}\right) \bar{R} = D_4 \bar{R} && \text{where } D_4 = 1 + 3 \frac{d_3}{d_2} \\
-&&\text{LCL}_R &= \left(1 - 3 \frac{d_3}{d_2}\right) \bar{R} = D_3 \bar{R} && \text{where } D_3 = \max\left(0, 1 - 3 \frac{d_3}{d_2}\right) \\
+&& &= \overline{R} \pm 3 \cdot (d_3 \cdot \hat{\sigma}) && \because \sigma_R = d_3 \sigma \\
+&& &= \overline{R} \pm 3 \cdot d_3 \cdot \left(\frac{\overline{R}}{d_2}\right) && \because \hat{\sigma} = \frac{\overline{R}}{d_2} \\
+&& &= \left(1 \pm 3 \frac{d_3}{d_2}\right) \overline{R} && \\
+&&\text{UCL}_R &= \left(1 + 3 \frac{d_3}{d_2}\right) \overline{R} = D_4 \overline{R} && \text{where } D_4 = 1 + 3 \frac{d_3}{d_2} \\
+&&\text{LCL}_R &= \left(1 - 3 \frac{d_3}{d_2}\right) \overline{R} = D_3 \overline{R} && \text{where } D_3 = \max\left(0, 1 - 3 \frac{d_3}{d_2}\right) \\
 \end{alignat*}
 $$
 *Note: For small samples ($n < 7$), the lower limit $D_3$ evaluates mathematically to a negative value. Because a range cannot be negative, $\text{LCL}_R$ defaults to zero or is omitted entirely.*
 
-### 2.3 Derivation of $\bar{X}$ and $s$ Chart Limits (Large Subgroups: $n \ge 8$)
+### 2.3 Derivation of $\overline{X}$ and $s$ Chart Limits (Large Subgroups: $n \ge 8$)
 When sample sizes increase, the range ignores valuable information from inner data points. The sample standard deviation ($s$) uses every measurement, stabilizing the chart against extreme outlier effects.
 
 #### Center Lines
 $$
 \begin{alignat*}{4}
-&&s_i &= \sqrt{\frac{\sum_{j=1}^{n}(X_{ij} - \bar{X}_i)^2}{n-1}} && \text{Subgroup Standard Deviation} \\
-&&\bar{s} &= \frac{\sum_{i=1}^{k} s_i}{k} && \text{Center Line (Dispersion)} \\
+&&s_i &= \sqrt{\frac{\sum_{j=1}^{n}(X_{ij} - \overline{X}_i)^2}{n-1}} && \text{Subgroup Standard Deviation} \\
+&&\overline{s} &= \frac{\sum_{i=1}^{k} s_i}{k} && \text{Center Line (Dispersion)} \\
 \end{alignat*}
 $$
 
