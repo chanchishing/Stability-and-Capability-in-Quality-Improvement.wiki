@@ -101,11 +101,11 @@ Using the statistical definition of the standard error of $s$ ($\sigma_s = \sigm
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{s} &= E[s] \pm 3 \cdot \sigma_s && \\
-&& &= \bar{s} \pm 3 \cdot \hat{\sigma} \sqrt{1 - c_4^2} && \\
-&& &= \bar{s} \pm 3 \cdot \left(\frac{\bar{s}}{c_4}\right) \sqrt{1 - c_4^2} && \because \hat{\sigma} = \frac{\bar{s}}{c_4} \\
-&& &= \left(1 \pm \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} && \\
-&&\text{UCL}_s &= \left(1 + \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} = B_4 \bar{s} && \text{where } B_4 = 1 + \frac{3}{c_4}\sqrt{1 - c_4^2} \\
-&&\text{LCL}_s &= \left(1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \bar{s} = B_3 \bar{s} && \text{where } B_3 = \max\left(0, 1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \\
+&& &= \overline{s} \pm 3 \cdot \hat{\sigma} \sqrt{1 - c_4^2} && \\
+&& &= \overline{s} \pm 3 \cdot \left(\frac{\overline{s}}{c_4}\right) \sqrt{1 - c_4^2} && \because \hat{\sigma} = \frac{\overline{s}}{c_4} \\
+&& &= \left(1 \pm \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \overline{s} && \\
+&&\text{UCL}_s &= \left(1 + \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \overline{s} = B_4 \overline{s} && \text{where } B_4 = 1 + \frac{3}{c_4}\sqrt{1 - c_4^2} \\
+&&\text{LCL}_s &= \left(1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \overline{s} = B_3 \overline{s} && \text{where } B_3 = \max\left(0, 1 - \frac{3}{c_4}\sqrt{1 - c_4^2}\right) \\
 \end{alignat*}
 $$
 
@@ -116,10 +116,10 @@ To construct and implement variables control charts correctly, a structured proc
 
 ### The Seven-Step Selection & Execution Process
 1. **Select the Characteristic:** Identify the specific quantitative continuous parameter critical to customer requirements (CTQ). Validate the measurement system.
-2. **Formulate the Sampling Plan:** Determine the subgroup size ($n$) and historical measurement interval ($k$ sub-groups). For $\bar{X}$-$R$, $1 < n < 8$. For $\bar{X}$-$s$, $n \ge 8$.
+2. **Formulate the Sampling Plan:** Determine the subgroup size ($n$) and historical measurement interval ($k$ sub-groups). For $\overline{X}$-$R$, $1 < n < 8$. For $\overline{X}$-$s$, $n \ge 8$.
 3. **Collect Data & Arrange Order:** Ensure data sequence retains strict chronological time-ordering.
 4. **Execute Data Transformation:** Convert records from dependent single-column stacks into structured multi-column independent wide frames where each row represents a unique sample subgroup.
-5. **Calculate Core Statistics:** Compute subgroup means, ranges/standard deviations, and determine overall center lines ($\bar{\bar{X}}, \bar{R}, \bar{s}$).
+5. **Calculate Core Statistics:** Compute subgroup means, ranges/standard deviations, and determine overall center lines ($\overline{\overline{X}}, \overline{R}, \overline{s}$).
 6. **Generate Control Limits:** Apply the corresponding pre-calculated chart constants to construct upper and lower boundaries.
 7. **Evaluate Process Control:** Apply statistical rulesets sequentially to isolate special-cause variation.
 
@@ -127,16 +127,16 @@ To construct and implement variables control charts correctly, a structured proc
 
 ## 4. The Golden Rule of Control Chart Interpretation
 
-> **CRITICAL RULE:** The dispersion chart ($R$ or $s$) must ALWAYS be analyzed and brought into a state of statistical control before the location chart ($\bar{X}$) can be interpreted.
+> **CRITICAL RULE:** The dispersion chart ($R$ or $s$) must ALWAYS be analyzed and brought into a state of statistical control before the location chart ($\overline{X}$) can be interpreted.
 
 ### Theoretical Reason
-The calculation of the $\bar{X}$ chart’s control limits relies completely on the calculated average dispersion value ($\bar{R}$ or $\bar{s}$). 
-$$\text{Control Limits}_{\bar{X}} = \bar{\bar{X}} \pm A_2\bar{R}$$
+The calculation of the $\overline{X}$ chart’s control limits relies completely on the calculated average dispersion value ($\overline{R}$ or $\overline{s}$). 
+$$\text{Control Limits}_{\overline{X}} = \overline{\overline{X}} \pm A_2\overline{R}$$
 
 If the dispersion chart is out of control:
 1. The process variance is unstable, meaning the standard error is shifting unpredictably.
-2. Out-of-control extreme variation will artificially inflate the value of $\bar{R}$ or $\bar{s}$.
-3. This inflation mathematically widens the control limits on the $\bar{X}$ chart.
+2. Out-of-control extreme variation will artificially inflate the value of $\overline{R}$ or $\overline{s}$.
+3. This inflation mathematically widens the control limits on the $\overline{X}$ chart.
 4. Overly wide limits cause a high **Type II error rate** (missing actual process mean shifts because the limits are improperly broad), masking true out-of-control conditions on the location chart.
 
 ---
@@ -145,11 +145,11 @@ If the dispersion chart is out of control:
 
 ### 💡 Core Distinctions for Exams: Control Limits vs. Specification Limits
 * **Specification Limits (USL / LSL):** Determined externally by design engineers or customer requirements (e.g., $1.041 \pm 0.006$ inches). They dictate **Process Capability** and apply directly to **individual product units**.
-* **Control Limits (UCL / LCL):** Derived internally from real-world process data calculations. They dictate **Process Stability** and apply strictly to **subgroup statistics ($\bar{X}, R, s$)**.
+* **Control Limits (UCL / LCL):** Derived internally from real-world process data calculations. They dictate **Process Stability** and apply strictly to **subgroup statistics ($\overline{X}, R, s$)**.
 * *Warning:* Never plot specification limits on a variables control chart. Subgroup averages have a variance of $\sigma^2/n$, while individual units have a variance of $\sigma^2$. Comparing a subgroup average directly to individual product spec lines is a catastrophic statistical error.
 
 ### 💡 Estimating True Sigma ($\sigma$) vs. Calculated Sample Standard Deviation ($s$)
 * $s$ represents the sample standard deviation calculated from a local snapshot of a single subgroup.
 * $\hat{\sigma}$ is the estimated standard deviation of the **entire continuous process distribution** through time. 
 * To perform future capability analysis, we must calculate $\hat{\sigma}$ from the long-term control chart itself using bias correction:
-$$\hat{\sigma} = \frac{\bar{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \frac{\bar{s}}{c_4}$$
+$$\hat{\sigma} = \frac{\overline{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \frac{\overline{s}}{c_4}$$
