@@ -205,3 +205,138 @@ graph TD
 * $\hat{\sigma}$ is the estimated standard deviation of the **entire continuous process distribution** through time. 
 * To perform future capability analysis, we must calculate $\hat{\sigma}$ from the long-term control chart itself using bias correction:
 $$\hat{\sigma} = \frac{\overline{R}}{d_2} \quad \text{or} \quad \hat{\sigma} = \frac{\overline{s}}{c_4}$$
+
+
+
+##Appendix - lolcat sample code of using X Bar and R and X Bar and s Control Charts
+
+```R
+# ==============================================================================
+# Lecture 3: Variables Control Charts Implementation (X-bar/R & X-bar/s)
+# Package Requirement: LOLcat
+# ==============================================================================
+
+# Load necessary library
+library(LOLcat)
+
+# ------------------------------------------------------------------------------
+# SECTION 1: X-BAR AND RANGE (R) CHART WORKFLOW (Small Subgroups: 1 < n < 8)
+# ------------------------------------------------------------------------------
+
+# 1.1 Load and View Raw Subgroup Data
+# Assuming xbar.r.column is imported into your workspace.
+# Structure: Contains 'measure' (continuous metric) and 'sample' (subgroup indicator)
+head(xbar.r.column)
+
+# 1.2 Generate and Render the X-bar and R Charts
+# By default, LOLcat applies Rules 1-4 to both charts.
+spc.chart.variables.mean.and.meanrange(
+  data = xbar.r.column$measure,
+  sample = xbar.r.column$sample,
+  chart.1.title = "X-bar Chart: Outside Diameter",
+  chart.2.title = "R Chart: Outside Diameter"
+)
+
+# 1.3 Extract Explicit Chart Limits and Center Lines
+# Capture the extensive statistical output matrix into an evaluation object
+xbar.r.eval <- spc.chart.variables.mean.and.meanrange(
+  data = xbar.r.column$measure,
+  sample = xbar.r.column$sample
+)
+
+# Extract uniquely repeating values to isolate standalone boundaries
+lims.chart.1 <- unique(data.frame(
+  LCL = xbar.r.eval$chart.1.lcl,
+  CL  = xbar.r.eval$chart.1.center,
+  UCL = xbar.r.eval$chart.1.ucl
+))
+cat("--- X-bar Chart Limits ---\n")
+print(lims.chart.1)
+
+lims.chart.2 <- unique(data.frame(
+  LCL = xbar.r.eval$chart.2.lcl,
+  CL  = xbar.r.eval$chart.2.center,
+  UCL = xbar.r.eval$chart.2.ucl
+))
+cat("\n--- Range (R) Chart Limits ---\n")
+print(lims.chart.2)
+
+# 1.4 Overriding Default Rulesets (Testing Full Western Electric Rules 1-8)
+xbar.r.eval.allrules <- spc.chart.variables.mean.and.meanrange(
+  data = xbar.r.column$measure,
+  sample = xbar.r.column$sample,
+  chart.1.control.rules = spc.rulesets.all.rules(),  # Evaluates Rules 1-8
+  chart.2.control.rules = spc.rulesets.default()     # Evaluates Rules 1-4
+)
+
+# 1.5 Automated Control Violation Inspection
+# Logical test to verify if ANY special causes exist
+any.xbar.violation <- any(xbar.r.eval$chart.1.is.control.violation)
+any.r.violation    <- any(xbar.r.eval$chart.2.is.control.violation)
+
+cat(paste("Any X-bar Chart Violations:", any.xbar.violation, "\n"))
+cat(paste("Any Range Chart Violations:", any.r.violation, "\n"))
+
+# Detailed listing of which structural rules were tripped
+lapply(xbar.r.eval$chart.1.control.rules.violation, unique)
+lapply(xbar.r.eval$chart.2.control.rules.violation, unique)
+
+
+# ------------------------------------------------------------------------------
+# SECTION 2: X-BAR AND STANDARD DEVIATION (s) CHART WORKFLOW (Large Subgroups: n >= 8)
+# ------------------------------------------------------------------------------
+
+# 2.1 Importing and Restructuring Dependent Stacks
+# Load file with 32 subgroups of size n=8 (stacked structure)
+xbar.s.raw <- read.table("xbar-s.txt", header = TRUE)
+
+# Transpose structural layout from dependent format to independent flat format
+xbar.s.new <- transform.dependent.format.to.independent.format(xbar.s.raw)
+
+# Clean structural framing: Inject correct time-ordered sample numbers and sort
+xbar.s.new$Sample <- rep(1:32, each = 8)
+xbar.s.clean <- xbar.s.new[, !names(xbar.s.new) %in% c("cell")] # Drop historical cell tag
+xbar.s.clean <- xbar.s.clean[order(xbar.s.clean$Sample), ]
+
+# 2.2 Plotting X-bar and s Chart with Custom Axis Demarcations
+spc.chart.variables.mean.and.sigma(
+  data = xbar.s.clean$measure,
+  sample = xbar.s.clean$Sample,
+  chart.1.title = "Mean Chart (Plating Voids)",
+  chart.2.title = "S Chart (Plating Voids)",
+  chart.1.ylab  = "Amps",
+  chart.2.ylab  = "Standard Deviation"
+)
+
+# 2.3 Extracting Exact Control Limits for s-Chart Workflow
+xbar.s.eval <- spc.chart.variables.mean.and.sigma(
+  data = xbar.s.clean$measure,
+  sample = xbar.s.clean$Sample
+)
+
+lims.s.mean <- unique(data.frame(
+  LCL = xbar.s.eval$chart.1.lcl,
+  CL  = xbar.s.eval$chart.1.center,
+  UCL = xbar.s.eval$chart.1.ucl
+))
+cat("\n--- X-bar Chart Limits (from s-chart) ---\n")
+print(lims.s.mean)
+
+lims.s.disp <- unique(data.frame(
+  LCL = xbar.s.eval$chart.2.lcl,
+  CL  = xbar.s.eval$chart.2.center,
+  UCL = xbar.s.eval$chart.2.ucl
+))
+cat("\n--- Standard Deviation (s) Chart Limits ---\n")
+print(lims.s.disp)
+
+# 2.4 Process Optimization: Long-Term Sigma Estimation (Bias-Corrected)
+# Calculation formula: hat(sigma) = bar(s) / c4
+# Pull the unique center line value from the dispersion evaluation track
+bar.s <- unique(xbar.s.eval$chart.2.center)
+
+# Subgroup size n=8 matches a specific theoretical c4 constant
+# Extracting the estimation through explicit calculation in R
+sig.est <- bar.s / statistical.constants.c4(n = 8)
+cat(paste("\nCalculated Estimate for Process Long-Term Sigma:", round(sig.est, 5), "\n"))
+```
