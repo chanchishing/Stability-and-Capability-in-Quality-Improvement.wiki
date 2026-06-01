@@ -26,6 +26,7 @@ The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not 
 The range ($R = X_{\max} - X_{\min}$) is highly efficient for small sample sizes but loses precision when $n \ge 8$ due to extreme-value vulnerability.
 
 #### Center Lines
+
 $$
 \begin{alignat*}{4}
 &&\overline{X}_i &= \frac{\sum_{j=1}^{n} X_{ij}}{n} && \text{Subgroup Average} \\
@@ -36,6 +37,7 @@ $$
 $$
 
 #### Estimating Process Standard Deviation ($\sigma$)
+
 $$
 \begin{alignat*}{4}
 &&E[R] &= d_2 \cdot \sigma && \\
@@ -44,6 +46,7 @@ $$
 $$
 
 #### $\overline{X}$ Chart Limit Derivation (Origin of $A_2$)
+
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{\overline{X}} &= \overline{\overline{X}} \pm 3 \cdot \text{SE}(\overline{X}) && \\
@@ -55,6 +58,7 @@ $$
 $$
 
 #### $R$ Chart Limit Derivation (Origin of $D_3$ and $D_4$)
+
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{R} &= E[R] \pm 3 \cdot \sigma_R && \\
@@ -65,12 +69,14 @@ $$
 &&\text{LCL}_R &= \left(1 - 3 \frac{d_3}{d_2}\right) \overline{R} = D_3 \overline{R} && \text{where } D_3 = \max\left(0, 1 - 3 \frac{d_3}{d_2}\right) \\
 \end{alignat*}
 $$
+
 *Note: For small samples ($n < 7$), the lower limit $D_3$ evaluates mathematically to a negative value. Because a range cannot be negative, $\text{LCL}_R$ defaults to zero or is omitted entirely.*
 
 ### 2.3 Derivation of $\overline{X}$ and $s$ Chart Limits (Large Subgroups: $n \ge 8$)
 When sample sizes increase, the range ignores valuable information from inner data points. The sample standard deviation ($s$) uses every measurement, stabilizing the chart against extreme outlier effects.
 
 #### Center Lines
+
 $$
 \begin{alignat*}{4}
 &&s_i &= \sqrt{\frac{\sum_{j=1}^{n}(X_{ij} - \overline{X}_i)^2}{n-1}} && \text{Subgroup Standard Deviation} \\
@@ -79,6 +85,7 @@ $$
 $$
 
 #### Estimating Process Standard Deviation ($\sigma$)
+
 $$
 \begin{alignat*}{4}
 &&E[s] &= c_4 \cdot \sigma && \\
@@ -87,6 +94,7 @@ $$
 $$
 
 #### $\overline{X}$ Chart Limit Derivation (Origin of $A_3$)
+
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{\overline{X}} &= \overline{\overline{X}} \pm 3 \cdot \frac{\hat{\sigma}}{\sqrt{n}} && \\
@@ -98,6 +106,7 @@ $$
 
 #### $s$ Chart Limit Derivation (Origin of $B_3$ and $B_4$)
 Using the statistical definition of the standard error of $s$ ($\sigma_s = \sigma \sqrt{1 - c_4^2}$):
+
 $$
 \begin{alignat*}{4}
 &&\text{Limits}_{s} &= E[s] \pm 3 \cdot \sigma_s && \\
