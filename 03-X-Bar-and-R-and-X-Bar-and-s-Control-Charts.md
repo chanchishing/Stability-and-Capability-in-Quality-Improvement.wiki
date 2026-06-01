@@ -16,6 +16,23 @@ Unlike attributes charts, variables charts are implemented as pairs. Process con
 ## 2. Mathematical Foundations & Control Limit Derivations
 The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not arbitrary numbers; they are mathematically pre-baked combinations of the $\pm 3\sigma$ **Shewhart** limits and the theoretical parameters of the **random sampling distributions** of ranges and standard deviations derived from a standard normal distribution.
 
+```mermaid
+graph TD
+    A[Start: Identify Characteristic Data Type] --> B{Is data continuous/variable or attribute?}
+    B -->|Attribute Data| C[Stop: Use Attribute Charts p, np, c, u]
+    B -->|Continuous Data| D{What is the subgroup size n?}
+    
+    D -->|n = 1| E[Stop: Use Individual & Moving Range iMR Chart]
+    D -->|1 < n < 8| F[Select: X-bar and R Chart]
+    D -->|n >= 8| G[Select: X-bar and s Chart]
+    
+    F --> H[Measure Location via Subgroup Average]
+    F --> I[Measure Dispersion via Subgroup Range Max-Min]
+    
+    G --> J[Measure Location via Subgroup Average]
+    G --> K[Measure Dispersion via Subgroup Standard Deviation]
+```
+
 ### 2.1 Fundamental Statistical Constants
 * $d_2$: The expected value (mean) of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
