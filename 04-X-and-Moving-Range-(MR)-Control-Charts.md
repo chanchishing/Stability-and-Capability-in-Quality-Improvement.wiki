@@ -17,8 +17,6 @@ Despite its flexibility, the $X$ and $MR$ chart is frequently misused due to a f
 * **Severe Vulnerability to Non-Normality:** For $\overline{X}$ charts, sample means rapidly converge to normality even if the underlying distribution is highly skewed. For $X$ charts, **you are plotting the raw population distribution itself**. If the underlying distribution is highly skewed (e.g., exponential distribution of cycle times or particle contamination counts), forcing standard $\pm3\sigma$ symmetric limits will truncate tails, generate invalid limits (such as a negative $LCL$ for non-negative metrics), and trigger an unacceptable rate of **Type I errors (false alarms)**.
 * **Autocorrelation (The "Tight Limit" Trap):** When successive data points are sequentially dependent over time (e.g., chemical concentrations or temperatures sampled too frequently), the difference between consecutive values ($|X_t - X_{t-1}|$) becomes artificially tiny. Because control limits are functions of these differences, autocorrelation results in compressed control limits. Normal process variation will then cross these tight thresholds routinely, producing systemic false alarms. This must be resolved by adjusting the sampling frequency to allow the process to de-correlate.
 
----
-
 ## 2. Mathematical Mechanics & Formulas
 
 ### 2.1 The Moving Range Vector
@@ -37,7 +35,6 @@ $$\mu_{MR} = \overline{MR} = \frac{\sum_{t=2}^{k} MR_t}{k-1}$$
 
 > **Critical Interpretation Rule:** Because successive moving range values share a common individual data point ($MR_2$ uses $X_2$ and $X_1$; $MR_3$ uses $X_3$ and $X_2$), they are mathematically dependent and highly correlated. Therefore, **standard run, trend, and zone rules (e.g., Western Electric or Nelson rules) must never be applied to the $MR$ chart.** An out-of-control condition on the $MR$ chart is explicitly defined *only* as a point crossing past a control limit. Standard run rules remain fully valid on the individuals ($X$) chart.
 
----
 
 ## 3. The Four Methods for Control Limit Calculation
 
@@ -96,15 +93,14 @@ When the underlying population distribution fails normality testing (e.g., an ex
 * **$UCL_X$** is set exactly to the $(1 - \frac{\alpha}{2}) = 0.99865$ percentile of the verified distribution.
 * **$LCL_X$** is set exactly to the $\frac{\alpha}{2} = 0.00135$ percentile of the verified distribution.
 
----
-
 ## 4. Capability Indices vs. Performance Measures
 
 Evaluating an $X$ and $MR$ architecture requires calculating two fundamentally distinct categories of process variation: short-term (inherent) variation and long-term (total) variation. 
 
 ### 4.1 Short-Term Inherent Variance ($\hat{\sigma}_{ST}$)
+
 > ### ⚠️ Mandatory Operational Prerequisite
-> The calculation of short-term inherent variance ($\hat{\sigma}_{ST}$) and Potential Process Capability ($C_p$) **is strictly valid only if the process is in a state of statistical control**. The baseline $X$ and $MR$ charts must be audited and verified free of special-cause variation (outside-of-limits points or valid run-rule violations on the $X$ chart). If the process is unstable or out of control, the process is unpredictable, $\hat{\sigma}_{ST}$ becomes an unstable estimator, and calculating $C_p$ is a mathematical error.
+> The calculation of short-term inherent variance ($\hat{\sigma}_{ST}$) and Potential Process Capability ($C_p$) **is strictly valid only if the process is in a state of statistical control**. The baseline $X$ and $MR$ charts must be audited and verified free of special-cause variation (outside-of-limits points or valid run-rule violations on the $X$ chart). If the process is unstable or out of control, the process is unpredictable, $\hat{\sigma}{ST}$ becomes an unstable estimator, and calculating $C_p$ is a mathematical error.
 
 Estimated strictly from the moving range chart *after* verifying statistical control, this filters out long-term trends, cycles, or mean shifts to isolate the fundamental, intrinsic capability of the machinery or chemical system:
 
@@ -130,10 +126,6 @@ C_p = \frac{USL - LSL}{6\hat{\sigma}_{ST}} = \frac{USL - LSL}{6\left(\frac{\over
 \textbf{Condition:} \text{Strictly requires Statistical Control.} & \textbf{Condition:} \text{Valid in any process state.} \\
 \end{array}$$
 
-
-
----
-
 ### 4.4 Interpreting the Capability Diagnostic "Gap"
 
 In industrial data science workflows, $C_p$ and $P_p$ must be evaluated side-by-side to determine the root engineering cause of poor quality:
@@ -145,38 +137,6 @@ In industrial data science workflows, $C_p$ and $P_p$ must be evaluated side-by-
 * **Scenario B: $C_p \approx P_p$ but both are $< 1.0$ (The Systemic Capability Problem)**
   * *Diagnostic:* The process is running in excellent statistical control, meaning it is highly stable and predictable over time ($P_p$ matches $C_p$). However, the machine's natural, internal physical footprint ($6\hat{\sigma}_{ST}$) is wider than the customer's allowable service limits ($USL - LSL$). This mirrors the **Chrome Plating Case Study** ($C_p = 0.874$, $P_p = 0.731$).
   * *Engineering Action:* Standard control-chart monitoring will not solve this problem. The process will systematically produce scrap until you physically modify, upgrade, or replace the machinery to compress its baseline common-cause variation.
-
-
-
-
-
-
-## 4. Capability Indices vs. Performance Measures
-
-Evaluating an $X$ and $MR$ architecture requires calculating two distinct categories of variation: short-term (inherent) variation and long-term (total) variation.
-
-### 4.1 Short-Term Inherent Variance ($\hat{\sigma}_{ST}$)
-Estimated strictly from the moving range chart, this filters out long-term trends or mean shifts to isolate the fundamental, intrinsic capability of the system:
-
-$$\hat{\sigma}_{ST} = \frac{\overline{MR}}{d_2}$$
-
-### 4.2 Long-Term Total Variance ($\hat{\sigma}_{LT}$)
-Calculated using the standard sample standard deviation ($s$) across all individual points, this captures all historical sources of variation, including special causes, drifts, and shifts:
-
-$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \overline{X})^2}{k-1}}$$
-
-### 4.3 Matrix Formulations for $C_p$ and $P_p$
-
-$$\begin{array}{c|c}
-\textbf{Potential Process Capability } (C_p) & \textbf{Process Performance Measure } (P_p) \\
-\hline \\
-C_p = \frac{USL - LSL}{6\hat{\sigma}_{ST}} = \frac{USL - LSL}{6\left(\frac{\overline{MR}}{d_2}\right)} & P_p = \frac{USL - LSL}{6\hat{\sigma}_{LT}} = \frac{USL - LSL}{6s} \\ \\
-\hline
-\end{array}$$
-
-> **Tutor Insight:** The numerical delta between $C_p$ and $P_p$ serves as a mathematical diagnostic tool. If $P_p \ll C_p$, it indicates that the process is highly unstable and penalised by severe special-cause shifts over time. If $C_p = P_p$, the process is in perfect statistical control, meaning total variation consists entirely of inherent white noise. If $C_p < 1.0$, the process is fundamentally incapable of meeting engineering tolerances, even if all special causes are eliminated; the physical system itself must be re-engineered to reduce inherent variation.
-
----
 
 ## 5. Advanced Variations: Setup-Dominant vs. Machine-Dominant Systems
 
