@@ -100,6 +100,59 @@ When the underlying population distribution fails normality testing (e.g., an ex
 
 ## 4. Capability Indices vs. Performance Measures
 
+Evaluating an $X$ and $MR$ architecture requires calculating two fundamentally distinct categories of process variation: short-term (inherent) variation and long-term (total) variation. 
+
+### 4.1 Short-Term Inherent Variance ($\hat{\sigma}_{ST}$)
+> ### ⚠️ Mandatory Operational Prerequisite
+> The calculation of short-term inherent variance ($\hat{\sigma}_{ST}$) and Potential Process Capability ($C_p$) **is strictly valid only if the process is in a state of statistical control**. The baseline $X$ and $MR$ charts must be audited and verified free of special-cause variation (outside-of-limits points or valid run-rule violations on the $X$ chart). If the process is unstable or out of control, the process is unpredictable, $\hat{\sigma}_{ST}$ becomes an unstable estimator, and calculating $C_p$ is a mathematical error.
+
+Estimated strictly from the moving range chart *after* verifying statistical control, this filters out long-term trends, cycles, or mean shifts to isolate the fundamental, intrinsic capability of the machinery or chemical system:
+
+$$\hat{\sigma}_{ST} = \frac{\overline{MR}}{d_2}$$
+
+Where $d_2 = 1.12838$ for a standard moving range span of $n=2$.
+
+### 4.2 Long-Term Total Variance ($\hat{\sigma}_{LT}$)
+Calculated using the standard sample standard deviation ($s$) across all individual points, this captures **all** historical sources of variation that occurred over time. This includes both common-cause white noise and any uncorrected special causes, tool wear, or operator shifts. Unlike $\hat{\sigma}_{ST}$, this metric can always be calculated regardless of process stability:
+
+$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \bar{X})^2}{k-1}}$$
+
+### 4.3 Matrix Formulations for $C_p$ and $P_p$
+
+$$\begin{array}{c|c}
+\textbf{Potential Process Capability } (C_p) & \textbf{Process Performance Measure } (P_p) \\
+\hline \\
+\text{"Can the process meet specifications under ideal, } & \text{"What did the process actually deliver to the } \\
+\text{perfectly stable operating conditions?"} & \text{customer over a historical period?"} \\
+\hline \\
+C_p = \frac{USL - LSL}{6\hat{\sigma}_{ST}} = \frac{USL - LSL}{6\left(\frac{\overline{MR}}{d_2}\right)} & P_p = \frac{USL - LSL}{6\hat{\sigma}_{LT}} = \frac{USL - LSL}{6s} \\ \\
+\hline
+\textbf{Condition:} \text{Strictly requires Statistical Control.} & \textbf{Condition:} \text{Valid in any process state.} \\
+\end{array}$$
+
+
+
+---
+
+### 4.4 Interpreting the Capability Diagnostic "Gap"
+
+In industrial data science workflows, $C_p$ and $P_p$ must be evaluated side-by-side to determine the root engineering cause of poor quality:
+
+* **Scenario A: $C_p > 1.0$ but $P_p \ll C_p$ (The Stability Problem)**
+  * *Diagnostic:* The machine possesses the inherent precision to hit the customer's limits ($C_p$ is high), but the actual execution over time is poor ($P_p$ is low). This mathematical gap explicitly signals that the process **lacks statistical control**. 
+  * *Engineering Action:* Do not buy new machinery. Focus on operational controls: stabilize standard operating procedures (SOPs), eliminate shift-to-shift setup variation, or isolate environmental disturbances.
+
+* **Scenario B: $C_p \approx P_p$ but both are $< 1.0$ (The Systemic Capability Problem)**
+  * *Diagnostic:* The process is running in excellent statistical control, meaning it is highly stable and predictable over time ($P_p$ matches $C_p$). However, the machine's natural, internal physical footprint ($6\hat{\sigma}_{ST}$) is wider than the customer's allowable service limits ($USL - LSL$). This mirrors the **Chrome Plating Case Study** ($C_p = 0.874$, $P_p = 0.731$).
+  * *Engineering Action:* Standard control-chart monitoring will not solve this problem. The process will systematically produce scrap until you physically modify, upgrade, or replace the machinery to compress its baseline common-cause variation.
+
+
+
+
+
+
+## 4. Capability Indices vs. Performance Measures
+
 Evaluating an $X$ and $MR$ architecture requires calculating two distinct categories of variation: short-term (inherent) variation and long-term (total) variation.
 
 ### 4.1 Short-Term Inherent Variance ($\hat{\sigma}_{ST}$)
