@@ -63,9 +63,20 @@ graph TD
 ```
 
 ### 2.1 Fundamental Statistical Constants
+
+The lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
+
 * $d_2$: The expected value (mean) of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $c_4$: The bias-correction factor for sample standard deviations, ensuring that $E[s/c_4] = \sigma$.
+
+| Target Chart Type | Constant | Distribution Source | Application & Intuition |
+| :--- | :---: | :--- | :--- |
+| **$R$ (Range)** | **$d_2$** | Sample Range ($R$) | Represents the expected average distance between the maximum and minimum values in a standard normal sample. Used to calculate process variation: $\hat{\sigma} = \bar{R}/d_2$. |
+| **$R$ (Range)** | **$d_3$** | Sample Range ($R$) | Represents the expected standard error (spread) of the range distribution itself. Used to build the dispersion limits for the $R$ chart. |
+| **$s$ (Standard Deviation)** | **$c_4$** | Sample Standard Deviation ($s$) | Accounts for the systematic underestimation of variation in small sample snapshots. Used to calculate the unbiased process standard deviation: $\hat{\sigma} = \bar{s}/c_4$. |
+
+
 
 ### 2.2 Derivation of $\overline{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
 The range ($R = X_{\max} - X_{\min}$) is highly efficient for small sample sizes but loses precision when $n \ge 8$ due to extreme-value vulnerability.
