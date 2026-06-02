@@ -16,24 +16,6 @@ Unlike attributes charts, variables charts are implemented as pairs. Process con
 ## 2. Mathematical Foundations & Control Limit Derivations
 The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not arbitrary numbers; they are mathematically pre-baked combinations of the $\pm 3\sigma$ **Shewhart** limits and the theoretical parameters of the **random sampling distributions** of ranges and standard deviations derived from a standard normal distribution.
 
-## 2. Control Limit Multiplier Table (Uppercase)
-
-For uppercase constants, the subscripts serve as **operational instructions**. The letters tell you which chart target you are calculating lines for (**$A$** for Average, **$D$** for Range/Difference, **$B$** for Standard Deviation), and the subscripts tell you which raw data metric to look up and whether you are drawing an Upper or Lower limit. 
-
-This table is explicitly sorted by **Chart Type** to align chronologically with your lecture notes: **$\bar{X}$ (Average) charts first, followed by $R$ (Range) charts, and concluding with $s$ (Standard Deviation) charts.**
-
-| Target Chart Type | Constant | Letter Family Meaning | Subscript Meaning / Action | Operational Formula & Application |
-| :--- | :---: | :--- | :--- | :--- |
-| **$\bar{X}$ (Average)** | **$A_2$** | **$A$:** Average Chart | **2:** Powered by Sample Range ($\bar{R}$) | Multiply by $\bar{R}$ to get the symmetrical limit spread for an $\bar{X}$ chart:<br>$\text{Limits} = \bar{\bar{X}} \pm A_2\bar{R}$ |
-| **$\bar{X}$ (Average)** | **$A_3$** | **$A$:** Average Chart | **3:** Powered by Sample Std. Dev. ($\bar{s}$) | Multiply by $\bar{s}$ to get the symmetrical limit spread for an $\bar{X}$ chart:<br>$\text{Limits} = \bar{\bar{X}} \pm A_3\bar{s}$ |
-| **$R$ (Range)** | **$D_3$** | **$D$:** Dispersion / Range | **3:** Lower Control Limit ($LCL$) | Calculates the lower boundary for the range chart:<br>$\text{LCL}_R = D_3\bar{R}$ *(Defaults to 0 if $n < 7$)* |
-| **$R$ (Range)** | **$D_4$** | **$D$:** Dispersion / Range | **4:** Upper Control Limit ($UCL$) | Calculates the upper boundary for the range chart:<br>$\text{UCL}_R = D_4\bar{R}$ |
-| **$s$ (Standard Deviation)** | **$B_3$** | **$B$:** Standard Deviation | **3:** Lower Control Limit ($LCL$) | Calculates the lower boundary for the standard deviation chart:<br>$\text{LCL}_s = B_3\bar{s}$ |
-| **$s$ (Standard Deviation)** | **$B_4$** | **$B$:** Standard Deviation | **4:** Upper Control Limit ($UCL$) | Calculates the upper boundary for the standard deviation chart:<br>$\text{UCL}_s = B_4\bar{s}$ |
-
-
-
-
 ```mermaid
 graph TD
     A[Start: Identify Characteristic Data Type] --> B{Is data continuous/variable or attribute?}
