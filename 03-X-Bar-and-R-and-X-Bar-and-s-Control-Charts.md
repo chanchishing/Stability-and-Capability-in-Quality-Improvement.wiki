@@ -51,9 +51,9 @@ graph TD
     G --> K[Measure Dispersion via Subgroup Standard Deviation]
 ```
 
-### 2.1 Fundamental Statistical Constants (note:in lowercase)
+### 2.1 Fundamental Statistical Constants (Lowercase)
 
-The lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
+The fundamental Statistical Constants are in lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
 
 * $d_2$: The expected value (mean) of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
@@ -65,6 +65,19 @@ The lowercase constants, the subscripts serve as **historical distribution prope
 | **$R$ (Range)** | **$d_3$** | Sample Range ($R$) | Represents the expected standard error (spread) of the range distribution itself. Used to build the dispersion limits for the $R$ chart. |
 | **$s$ (Standard Deviation)** | **$c_4$** | Sample Standard Deviation ($s$) | Accounts for the systematic underestimation of variation in small sample snapshots. Used to calculate the unbiased process standard deviation: $\hat{\sigma} = \bar{s}/c_4$. |
 
+
+### 2.2 Control Limit Multiplier (Uppercase)
+
+The Control Limit Multiplier are in uppercase, the subscripts serve as **operational instructions**. The letters tell you which chart target you are calculating lines for (**$A$** for Average, **$D$** for Range/Difference, **$B$** for Standard Deviation), and the subscripts tell you which raw data metric to look up and whether you are drawing an Upper or Lower limit. 
+
+| Target Chart Type | Constant | Letter Family Meaning | Subscript Meaning / Action | Operational Formula & Application |
+| :--- | :---: | :--- | :--- | :--- |
+| **$\bar{X}$ (Average)** | **$A_2$** | **$A$:** Average Chart | **2:** Powered by Sample Range ($\bar{R}$) | Multiply by $\bar{R}$ to get the symmetrical limit spread for an $\bar{X}$ chart:<br>$\text{Limits} = \bar{\bar{X}} \pm A_2\bar{R}$ |
+| **$\bar{X}$ (Average)** | **$A_3$** | **$A$:** Average Chart | **3:** Powered by Sample Std. Dev. ($\bar{s}$) | Multiply by $\bar{s}$ to get the symmetrical limit spread for an $\bar{X}$ chart:<br>$\text{Limits} = \bar{\bar{X}} \pm A_3\bar{s}$ |
+| **$R$ (Range)** | **$D_3$** | **$D$:** Dispersion / Range | **3:** Lower Control Limit ($LCL$) | Calculates the lower boundary for the range chart:<br>$\text{LCL}_R = D_3\bar{R}$ *(Defaults to 0 if $n < 7$)* |
+| **$R$ (Range)** | **$D_4$** | **$D$:** Dispersion / Range | **4:** Upper Control Limit ($UCL$) | Calculates the upper boundary for the range chart:<br>$\text{UCL}_R = D_4\bar{R}$ |
+| **$s$ (Standard Deviation)** | **$B_3$** | **$B$:** Standard Deviation | **3:** Lower Control Limit ($LCL$) | Calculates the lower boundary for the standard deviation chart:<br>$\text{LCL}_s = B_3\bar{s}$ |
+| **$s$ (Standard Deviation)** | **$B_4$** | **$B$:** Standard Deviation | **4:** Upper Control Limit ($UCL$) | Calculates the upper boundary for the standard deviation chart:<br>$\text{UCL}_s = B_4\bar{s}$ |
 
 
 ### 2.3 Derivation of $\overline{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
