@@ -16,17 +16,6 @@ Unlike attributes charts, variables charts are implemented as pairs. Process con
 ## 2. Mathematical Foundations & Control Limit Derivations
 The control limit multiplier constants ($A_2, A_3, D_3, D_4, B_3, B_4$) are not arbitrary numbers; they are mathematically pre-baked combinations of the $\pm 3\sigma$ **Shewhart** limits and the theoretical parameters of the **random sampling distributions** of ranges and standard deviations derived from a standard normal distribution.
 
-
-## 1. Fundamental Statistical Parameter Table (Lowercase)
-
-For lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
-
-| Target Chart Type | Constant | Distribution Source | Subscript Meaning | Application & Intuition |
-| :--- | :---: | :--- | :--- | :--- |
-| **$R$ (Range)** | **$d_2$** | Sample Range ($R$) | **2:** Distribution Mean (Expected Value) | Represents the expected average distance between the maximum and minimum values in a standard normal sample. Used to calculate process variation: $\hat{\sigma} = \bar{R}/d_2$. |
-| **$R$ (Range)** | **$d_3$** | Sample Range ($R$) | **3:** Distribution Standard Deviation | Represents the expected standard error (spread) of the range distribution itself. Used to build the dispersion limits for the $R$ chart. |
-| **$s$ (Standard Deviation)** | **$c_4$** | Sample Standard Deviation ($s$) | **4:** Distribution Mean (Expected Value) | Accounts for the systematic underestimation of variation in small sample snapshots. Used to calculate the unbiased process standard deviation: $\hat{\sigma} = \bar{s}/c_4$. |
-
 ## 2. Control Limit Multiplier Table (Uppercase)
 
 For uppercase constants, the subscripts serve as **operational instructions**. The letters tell you which chart target you are calculating lines for (**$A$** for Average, **$D$** for Range/Difference, **$B$** for Standard Deviation), and the subscripts tell you which raw data metric to look up and whether you are drawing an Upper or Lower limit. 
