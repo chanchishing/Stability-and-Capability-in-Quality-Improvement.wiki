@@ -1,7 +1,7 @@
 # Individuals ($X$) and Moving Range ($MR$) Control Charts
 
 ## 1. Foundational Theory & Operational Context
-When the sample size per inspection interval is strictly $n = 1$, standard subgrouping charts ($\bar{X}$ & $R$, $\bar{X}$ & $s$) cannot be deployed. The **Individuals ($X$) and Moving Range ($MR$) chart** (or $I-MR$ chart) evaluates process stability by analyzing sequential, individual data points over time. 
+When the sample size per inspection interval is strictly $n = 1$, standard subgrouping charts ($\overline{X}$ & $R$, $\overline{X}$ & $s$) cannot be deployed. The **Individuals ($X$) and Moving Range ($MR$) chart** (or $I-MR$ chart) evaluates process stability by analyzing sequential, individual data points over time. 
 
 ### 1.1 Production Environments Requiring $n = 1$
 * **Highly Homogeneous / Slow-Changing Processes:** In chemical processing, distillation, or large fluid-mixing operations (e.g., a chrome plating bath), measurements taken close together exhibit near-identical values. Subgrouping sequentially produced items would capture only measurement system error rather than true process variation.
@@ -14,7 +14,7 @@ Despite its flexibility, the $X$ and $MR$ chart is frequently misused due to a f
 * **Poor Sensitivity to Mean Shifts:** Because the chart plots individual items ($n=1$), it lacks the variance-reducing protection of the **Central Limit Theorem (CLT)**. The standard error of the plotted statistic is the full population standard deviation ($\sigma$) rather than $\sigma / \sqrt{n}$. 
 > **Tutor Insight:** If a process mean shifts by exactly $3\sigma$, the new distribution mean rests directly on the historical $UCL$ or $LCL$. Since a normal distribution is symmetrical, the probability of detecting this massive $3\sigma$ shift on the immediate next sample point is exactly $50\%$. Smaller shifts (e.g., $1\sigma$ or $1.5\sigma$) can remain undetected for extended periods unless supplementary run rules are applied.
 
-* **Severe Vulnerability to Non-Normality:** For $\bar{X}$ charts, sample means rapidly converge to normality even if the underlying distribution is highly skewed. For $X$ charts, **you are plotting the raw population distribution itself**. If the underlying distribution is highly skewed (e.g., exponential distribution of cycle times or particle contamination counts), forcing standard $\pm3\sigma$ symmetric limits will truncate tails, generate invalid limits (such as a negative $LCL$ for non-negative metrics), and trigger an unacceptable rate of **Type I errors (false alarms)**.
+* **Severe Vulnerability to Non-Normality:** For $\overline{X}$ charts, sample means rapidly converge to normality even if the underlying distribution is highly skewed. For $X$ charts, **you are plotting the raw population distribution itself**. If the underlying distribution is highly skewed (e.g., exponential distribution of cycle times or particle contamination counts), forcing standard $\pm3\sigma$ symmetric limits will truncate tails, generate invalid limits (such as a negative $LCL$ for non-negative metrics), and trigger an unacceptable rate of **Type I errors (false alarms)**.
 * **Autocorrelation (The "Tight Limit" Trap):** When successive data points are sequentially dependent over time (e.g., chemical concentrations or temperatures sampled too frequently), the difference between consecutive values ($|X_t - X_{t-1}|$) becomes artificially tiny. Because control limits are functions of these differences, autocorrelation results in compressed control limits. Normal process variation will then cross these tight thresholds routinely, producing systemic false alarms. This must be resolved by adjusting the sampling frequency to allow the process to de-correlate.
 
 ---
@@ -31,7 +31,7 @@ For a sample size of $k$ individuals, the resulting moving range vector contains
 ### 2.2 Centerline Calculations
 The centerlines for both charts represent the baseline arithmetic means of their respective vectors:
 
-$$\mu_X = \bar{X} = \frac{\sum_{t=1}^{k} X_t}{k}$$
+$$\mu_X = \overline{X} = \frac{\sum_{t=1}^{k} X_t}{k}$$
 
 $$\mu_{MR} = \overline{MR} = \frac{\sum_{t=2}^{k} MR_t}{k-1}$$
 
@@ -50,7 +50,7 @@ $$\hat{\sigma} = \frac{\overline{MR}}{d_2}$$
 
 Substituting this into the standard $3\sigma$ individuals chart formulation:
 
-$$UCL_X, LCL_X = \bar{X} \pm 3\left(\frac{\overline{MR}}{d_2}\right) = \bar{X} \pm \left(\frac{3}{d_2}\right)\overline{MR}$$
+$$UCL_X, LCL_X = \overline{X} \pm 3\left(\frac{\overline{MR}}{d_2}\right) = \overline{X} \pm \left(\frac{3}{d_2}\right)\overline{MR}$$
 
 Defining the control chart factor $E_2 = \frac{3}{d_2}$:
 
@@ -58,8 +58,8 @@ $$E_2 = \frac{3}{1.128379} \approx 2.6587$$
 
 The final control limits are structured as follows:
 
-$$UCL_X = \bar{X} + 2.6587 \cdot \overline{MR}$$
-$$LCL_X = \bar{X} - 2.6587 \cdot \overline{MR}$$
+$$UCL_X = \overline{X} + 2.6587 \cdot \overline{MR}$$
+$$LCL_X = \overline{X} - 2.6587 \cdot \overline{MR}$$
 
 For the $MR$ chart, limits are established using constants $D_3$ and $D_4$ (for $n=2$, $D_3 = 0$ and $D_4 = 3.267$):
 
@@ -67,26 +67,26 @@ $$UCL_{MR} = D_4 \cdot \overline{MR} = 3.267 \cdot \overline{MR}$$
 $$LCL_{MR} = D_3 \cdot \overline{MR} = 0$$
 
 > **Deep Dive (Custom $A$-Sigma Limit Scalings):** If an operator requires an arbitrary sigma limit (such as $2\sigma$ limits to increase detection sensitivity), the $E_2$ constant must be explicitly scaled down. The general derivation for an $A$-sigma limit is:
-> $$\text{Limits} = \bar{X} \pm \left( \frac{A}{3} \times E_2 \right) \cdot \overline{MR}$$
-> For $2\sigma$ limits, this evaluates to: $\bar{X} \pm \left( \frac{2}{3} \times 2.6587 \right) \cdot \overline{MR} = \bar{X} \pm 1.7725 \cdot \overline{MR}$.
+> $$\text{Limits} = \overline{X} \pm \left( \frac{A}{3} \times E_2 \right) \cdot \overline{MR}$$
+> For $2\sigma$ limits, this evaluates to: $\overline{X} \pm \left( \frac{2}{3} \times 2.6587 \right) \cdot \overline{MR} = \overline{X} \pm 1.7725 \cdot \overline{MR}$.
 
 ### Method 2: The Sample Standard Deviation Method
 If a process is verified to be fully stable and strictly normal during the baseline phase, the sample standard deviation ($s$) can be computed directly from the individuals to establish limits, bypassing the moving range completely:
 
-$$UCL_X = \bar{X} + 3s$$
-$$LCL_X = \bar{X} - 3s$$
+$$UCL_X = \overline{X} + 3s$$
+$$LCL_X = \overline{X} - 3s$$
 
 Where $s$ is the total historical sample standard deviation:
 
-$$s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \bar{X})^2}{k-1}}$$
+$$s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \overline{X})^2}{k-1}}$$
 
 ### Method 3: The Robust Median Moving Range Method ($\widetilde{MR}$)
 When a baseline process contains extreme outliers or out-of-control conditions, the arithmetic average moving range ($\overline{MR}$) becomes artificially inflated. Because $\overline{MR}$ drives the width of the individuals chart, an inflated range expands $UCL_X$ and $LCL_X$, producing "fat" limits that mask true process shifts.
 
 To insulate the chart from this contamination, swap the average moving range for the **Median Moving Range ($\widetilde{MR}$)**. This robust estimator provides clean limits even in the presence of historical outliers.
 
-$$UCL_X = \bar{X} + \frac{3}{d_2 \text{ (median adjustment)}} \cdot \widetilde{MR}$$
-$$LCL_X = \bar{X} - \frac{3}{d_2 \text{ (median adjustment)}} \cdot \widetilde{MR}$$
+$$UCL_X = \overline{X} + \frac{3}{d_2 \text{ (median adjustment)}} \cdot \widetilde{MR}$$
+$$LCL_X = \overline{X} - \frac{3}{d_2 \text{ (median adjustment)}} \cdot \widetilde{MR}$$
 
 $$UCL_{MR} = D_4 \text{ (median adjustment)} \cdot \widetilde{MR}$$
 
@@ -110,7 +110,7 @@ $$\hat{\sigma}_{ST} = \frac{\overline{MR}}{d_2}$$
 ### 4.2 Long-Term Total Variance ($\hat{\sigma}_{LT}$)
 Calculated using the standard sample standard deviation ($s$) across all individual points, this captures all historical sources of variation, including special causes, drifts, and shifts:
 
-$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \bar{X})^2}{k-1}}$$
+$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \overline{X})^2}{k-1}}$$
 
 ### 4.3 Matrix Formulations for $C_p$ and $P_p$
 
@@ -132,15 +132,15 @@ Standard variables charts break down completely when a process exhibits stratifi
 ### 5.1 Setup-Dominant Processes (Hierarchical Cascading)
 In setup-dominant environments (e.g., tool adjustments or production run changeovers), the variation *within* a specific run ($\sigma_{\text{within}}$) is extremely small, but the variation *between* subsequent setups ($\sigma_{\text{between}}$) is quite large due to minor setting variations.
 
-* **The Pathology:** A standard $\bar{X}$ chart calculates limits using within-run ranges. This creates compressed, narrow control limits. Consequently, normal, expected setup changes constantly fall outside the limits, generating a false out-of-control diagnostic pattern.
-* **The Solution (Three-Chart Architecture):** 1. Aggregate the within-run measurements into subgroup means ($\bar{X}$) using `aggregate()`.
+* **The Pathology:** A standard $\overline{X}$ chart calculates limits using within-run ranges. This creates compressed, narrow control limits. Consequently, normal, expected setup changes constantly fall outside the limits, generating a false out-of-control diagnostic pattern.
+* **The Solution (Three-Chart Architecture):** 1. Aggregate the within-run measurements into subgroup means ($\overline{X}$) using `aggregate()`.
   2. Plot these group means as **individual points** on an $X$ and $MR$ chart to monitor setup-to-setup targeting stability.
   3. Deploy a separate standard Range ($R$) chart to monitor stability *within* each run.
 
 ### 5.2 Machine-Dominant / Multi-Stream Processes (The "Hugging" Trap)
 When a machine operates multiple streams simultaneously (e.g., a six-spindle molding or cutting machine), each stream has its own independent target mean but shares a common standard deviation.
 
-* **The Pathology:** If an operator constructs a subgroup by taking one sample from each of the six spindles simultaneously ($n=6$), the subgroup range ($R$) captures the large targeting differences *between the spindles*. This inflates $\bar{R}$, widening the control limits on the $\bar{X}$ chart. The plotted points then cluster tightly around the centerline, a phenomenon known as **"hugging the centerline."** This strips the chart of its diagnostic utility and masks out-of-control conditions on individual streams.
+* **The Pathology:** If an operator constructs a subgroup by taking one sample from each of the six spindles simultaneously ($n=6$), the subgroup range ($R$) captures the large targeting differences *between the spindles*. This inflates $\overline{R}$, widening the control limits on the $\overline{X}$ chart. The plotted points then cluster tightly around the centerline, a phenomenon known as **"hugging the centerline."** This strips the chart of its diagnostic utility and masks out-of-control conditions on individual streams.
 * **The Solution (Multi-Stream Architecture):**
   1. Generate an overall macro-level $X$ and $MR$ chart using the extracted parameter means to monitor long-term run-to-run variation.
   2. Generate a macro-level $X$ and $MR$ chart of the parameter ranges to ensure the spread between streams remains stable.
