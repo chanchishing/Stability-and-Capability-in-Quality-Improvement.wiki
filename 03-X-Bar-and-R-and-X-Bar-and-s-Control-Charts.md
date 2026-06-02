@@ -35,7 +35,7 @@ graph TD
 
 ### 2.1 Fundamental Statistical Constants (Lowercase)
 
-The fundamental Statistical Constants are in lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
+The Shewhart Statistical Constants written in lowercase represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$, the subscripts serve as **historical distribution property labels**.  They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
 
 * $d_2$: The expected value (mean) of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
 * $d_3$: The standard deviation of the relative range of a sample of size $n$ from a normal population with $\sigma = 1$.
@@ -50,7 +50,7 @@ The fundamental Statistical Constants are in lowercase constants, the subscripts
 
 ### 2.2 Control Limit Multiplier (Uppercase)
 
-The Control Limit Multiplier are in uppercase, the subscripts serve as **operational instructions**. The letters tell you which chart target you are calculating lines for (**$A$** for Average, **$D$** for Range/Difference, **$B$** for Standard Deviation), and the subscripts tell you which raw data metric to look up and whether you are drawing an Upper or Lower limit. 
+The Shewhart Control Limit Multiplier are in uppercase, the subscripts serve as **operational instructions**. The letters tell you which chart target you are calculating lines for (**$A$** for Average, **$D$** for Range/Difference, **$B$** for Standard Deviation), and the subscripts tell you which raw data metric to look up and whether you are drawing an Upper or Lower limit. 
 
 | Target Chart Type | Constant | Letter Family Meaning | Subscript Meaning / Action | Operational Formula & Application |
 | :--- | :---: | :--- | :--- | :--- |
