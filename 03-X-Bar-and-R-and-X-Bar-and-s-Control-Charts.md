@@ -51,7 +51,7 @@ graph TD
     G --> K[Measure Dispersion via Subgroup Standard Deviation]
 ```
 
-### 2.1 Fundamental Statistical Constants
+### 2.1 Fundamental Statistical Constants (note:in lowercase)
 
 The lowercase constants, the subscripts serve as **historical distribution property labels**. These represent theoretical parameters derived directly from a standard normal distribution $N(0,1)$ for a given sample size $n$. They are used to strip away sample bias and estimate the true long-term process standard deviation ($\sigma$).
 
@@ -67,7 +67,7 @@ The lowercase constants, the subscripts serve as **historical distribution prope
 
 
 
-### 2.2 Derivation of $\overline{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
+### 2.3 Derivation of $\overline{X}$ and $R$ Chart Limits (Small Subgroups: $1 < n < 8$)
 The range ($R = X_{\max} - X_{\min}$) is highly efficient for small sample sizes but loses precision when $n \ge 8$ due to extreme-value vulnerability.
 
 #### Center Lines
