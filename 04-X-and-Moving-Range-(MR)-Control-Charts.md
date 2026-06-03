@@ -111,7 +111,7 @@ Where $d_2 = 1.12838$ for a standard moving range span of $n=2$.
 ### 4.2 Long-Term Total Variance ($\hat{\sigma}_{LT}$)
 Calculated using the standard sample standard deviation ($s$) across all individual points, this captures **all** historical sources of variation that occurred over time. This includes both common-cause white noise and any uncorrected special causes, tool wear, or operator shifts. Unlike $\hat{\sigma}_{ST}$, this metric can always be calculated regardless of process stability:
 
-$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \bar{X})^2}{k-1}}$$
+$$\hat{\sigma}_{LT} = s = \sqrt{\frac{\sum_{t=1}^{k}(X_t - \overline{X})^2}{k-1}}$$
 
 ### 4.3 Matrix Formulations for $C_p$ and $P_p$
 
@@ -150,16 +150,16 @@ In a setup-dominant production environment (e.g., an automated injection molding
 2. **Between-Setup Variation ($\sigma_{\text{between}}$):** The variation introduced every time production is halted for a changeover (e.g., a technician unbolts a steel mold, swaps a die, or updates machine settings). Due to physical limitations in human setup replication, each tool change introduces a minor target mean shift.
 
 #### The Boundary Pathology: The "Tight Limit Trap"
-If an engineer attempts to monitor this environment using a standard $\bar{X}$ and $R$ chart by sampling back-to-back parts within a run:
+If an engineer attempts to monitor this environment using a standard $\overline{X}$ and $R$ chart by sampling back-to-back parts within a run:
 * The subgroup range ($R$) only captures the tiny **within-run** variation.
-* The average range ($\bar{R}$) becomes artificially compressed.
-* Because the control chart calculates its boundaries using $\bar{R}$ ($\bar{X} \pm A_2\bar{R}$), **the control limits on the $\bar{X}$ chart become incredibly tight.**
+* The average range ($\overline{R}$) becomes artificially compressed.
+* Because the control chart calculates its boundaries using $\overline{R}$ ($\overline{X} \pm A_2\overline{R}$), **the control limits on the $\overline{X}$ chart become incredibly tight.**
 * When a normal, perfectly safe setup change occurs, the minor mean shift will routinely shoot past these tight boundaries. The chart will generate systemic **Type I errors (False Alarms)**, screaming that the process is out of control when the parts are actually well within engineering specifications.
 
 #### The Solution: The Three-Chart Hierarchical Architecture
 To decouple these two distinct layers of variance and eliminate false changeover alarms, the data must be mathematically aggregated and split across three distinct control charts. 
 
-First, collapse the raw piece-to-piece measurements from each setup run into a single subgroup average ($\bar{X}$) using data aggregation commands (e.g., R's `aggregate()`). Then, deploy the following dashboard layout:
+First, collapse the raw piece-to-piece measurements from each setup run into a single subgroup average ($\overline{X}$) using data aggregation commands (e.g., R's `aggregate()`). Then, deploy the following dashboard layout:
 
 ```text
 # ====================================================================
@@ -174,13 +174,13 @@ THE RUN TRACKING TIER (Monitors Inherent Machine Run-Time)
 Chart 3: [ Standard Within-Setup Range (R) Chart ]
 ```
 
-##### Chart 1: The Individuals Chart of the Averages ($X_{\bar{X}}$)
-* **Plotted Statistic:** The calculated mathematical average ($\bar{X}$) of each separate setup run, treated as a single individual data point ($n=1$).
-* **Limit Derivation:** Control limits are calculated from the Moving Range of these setup averages ($MR_{\bar{X}}$). This forces the limits to widen appropriately to accommodate natural setup changeover variation.
+##### Chart 1: The Individuals Chart of the Averages ($X_{\overline{X}}$)
+* **Plotted Statistic:** The calculated mathematical average ($\overline{X}$) of each separate setup run, treated as a single individual data point ($n=1$).
+* **Limit Derivation:** Control limits are calculated from the Moving Range of these setup averages ($MR_{\overline{X}}$). This forces the limits to widen appropriately to accommodate natural setup changeover variation.
 * **Engineering Objective:** Monitors **Setup-to-Setup Targeting**. It answers: *"Are our technicians executing tool changeovers consistently, or are our setup targets drifting too far apart over time?"*
 
-##### Chart 2: The Moving Range Chart of the Averages ($MR_{\bar{X}}$)
-* **Plotted Statistic:** The absolute sequential difference between the mean of the current setup and the mean of the preceding setup ($|\bar{X}_t - \bar{X}_{t-1}|$).
+##### Chart 2: The Moving Range Chart of the Averages ($MR_{\overline{X}}$)
+* **Plotted Statistic:** The absolute sequential difference between the mean of the current setup and the mean of the preceding setup ($|\overline{X}_t - \overline{X}_{t-1}|$).
 * **Engineering Objective:** Monitors **Setup Shift Consistency**. It answers: *"Is the step-change variation between sequential changeovers stable, or did a technician introduce an erratic, destabilizing adjustment during the last setup?"*
 
 ##### Chart 3: The Standard Within-Setup Range Chart ($R$)
