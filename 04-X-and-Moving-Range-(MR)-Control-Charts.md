@@ -224,7 +224,6 @@ To maintain full visibility over the process without losing the ability to catch
 #### 4. Statistical Diagnostics: The ANOVA Indicator
 When within-run output variation (due to fixed spindle targets) is structurally larger than the between-run average variation, running a **Random Effects ANOVA** on the dataset will yield **characteristically low $F$-ratios**. This low $F$-ratio mathematically flags that your subgrouping strategy is masking structural internal offsets, confirming that the multi-chart individuals approach is required.
 
----
 
 #### 5. Operational Diagnosis Cheat Sheet
 
@@ -235,15 +234,6 @@ By decoupling the data into this specific multi-chart matrix, engineers can imme
   * *Action:* Halt operations immediately and service only the flagged spindle head.
 
 
-
-### 5.2 Machine-Dominant / Multi-Stream Processes (The "Hugging" Trap)
-When a machine operates multiple streams simultaneously (e.g., a six-spindle molding or cutting machine), each stream has its own independent target mean but shares a common standard deviation.
-
-* **The Pathology:** If an operator constructs a subgroup by taking one sample from each of the six spindles simultaneously ($n=6$), the subgroup range ($R$) captures the large targeting differences *between the spindles*. This inflates $\overline{R}$, widening the control limits on the $\overline{X}$ chart. The plotted points then cluster tightly around the centerline, a phenomenon known as **"hugging the centerline."** This strips the chart of its diagnostic utility and masks out-of-control conditions on individual streams.
-* **The Solution (Multi-Stream Architecture):**
-  1. Generate an overall macro-level $X$ and $MR$ chart using the extracted parameter means to monitor long-term run-to-run variation.
-  2. Generate a macro-level $X$ and $MR$ chart of the parameter ranges to ensure the spread between streams remains stable.
-  3. Transpose the data frame using `transform.dependent.format.to.independent.format()` and deploy **six distinct, dedicated $X$ and $MR$ charts**—one for each individual spindle stream—ensuring localized aberrations are detected instantly.
 
 ### 5.3 Diagnostic Fingerprint via Random Effects ANOVA
 To determine whether a process is setup-dominant or machine-dominant before deploying these advanced architectures, execute a Random Effects ANOVA using the `aov()` command, treating the subgrouping factor as a random effect:
