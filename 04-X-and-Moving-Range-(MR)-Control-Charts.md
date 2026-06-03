@@ -180,7 +180,8 @@ Chart 3: [ Standard Within-Setup Range (R) Chart ]
 * **Engineering Objective:** Monitors **Setup-to-Setup Targeting**. It answers: *"Are our technicians executing tool changeovers consistently, or are our setup targets drifting too far apart over time?"*
 
 ##### Chart 2: The Moving Range Chart of the Averages ($MR_{\overline{X}}$)
-* **Plotted Statistic:** The absolute sequential difference between the mean of the current setup and the mean of the preceding setup ($|\overline{X}_t - \overline{X}_{t-1}|$).
+* **Plotted Statistic:** The absolute sequential difference between the mean of the current setup and the mean of the preceding setup ($|\overline{X}\_t - \overline{X}_{t-1}|$).
+
 * **Engineering Objective:** Monitors **Setup Shift Consistency**. It answers: *"Is the step-change variation between sequential changeovers stable, or did a technician introduce an erratic, destabilizing adjustment during the last setup?"*
 
 ##### Chart 3: The Standard Within-Setup Range Chart ($R$)
