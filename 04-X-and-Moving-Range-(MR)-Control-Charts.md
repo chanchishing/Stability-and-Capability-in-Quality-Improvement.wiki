@@ -221,17 +221,9 @@ To prove this pathology exists before building charts, run an initial data analy
 #### 3. The Multi-Chart Resolution Architecture
 To maintain full visibility over the process without losing the ability to catch an out-of-control condition on a single spindle, you must deploy a multi-tiered dashboard consisting of an overall summary model paired with individual stream trackers.
 
-#### 4. Statistical Diagnostics: The ANOVA Indicator
-When within-run output variation (due to fixed spindle targets) is structurally larger than the between-run average variation, running a **Random Effects ANOVA** on the dataset will yield **characteristically low $F$-ratios**. This low $F$-ratio mathematically flags that your subgrouping strategy is masking structural internal offsets, confirming that the multi-chart individuals approach is required.
-
-
-#### 5. Operational Diagnosis Cheat Sheet
+#### 4. Operational Diagnosis Cheat Sheet
 
 By decoupling the data into this specific multi-chart matrix, engineers can immediately isolate root causes based on which chart generates a signal:
-
-* **Alarm on Chart 1 or Chart 2 Only:** The global run metrics or overall within-run variability are unstable, pointing to macro environmental or raw material input shifts.
-* **Alarm on Charts 3 through 8:** A specific, isolated spindle stream has failed or drifted off its target.
-  * *Action:* Halt operations immediately and service only the flagged spindle head.
 
 ```text
 Dashboard Architecture
@@ -244,6 +236,16 @@ Chart 2: [ X-MR Chart of Ranges ]  ──> Tracks how within-run spread changes 
 THE STREAM TIER (Monitors Individual Equipment Performance)
 Charts 3-8: [ 6 Separate Individuals Charts ] ──> One dedicated X-MR chart per spindle
 ```
+
+
+* **Alarm on Chart 1 or Chart 2 Only:** The global run metrics or overall within-run variability are unstable, pointing to macro environmental or raw material input shifts.
+* **Alarm on Charts 3 through 8:** A specific, isolated spindle stream has failed or drifted off its target.
+  * *Action:* Halt operations immediately and service only the flagged spindle head.
+
+
+#### 5. Statistical Diagnostics: The ANOVA Indicator
+When within-run output variation (due to fixed spindle targets) is structurally larger than the between-run average variation, running a **Random Effects ANOVA** on the dataset will yield **characteristically low $F$-ratios**. This low $F$-ratio mathematically flags that your subgrouping strategy is masking structural internal offsets, confirming that the multi-chart individuals approach is required.
+
 
 ### 5.3 Diagnostic Fingerprint via Random Effects ANOVA
 To determine whether a process is setup-dominant or machine-dominant before deploying these advanced architectures, execute a Random Effects ANOVA using the `aov()` command, treating the subgrouping factor as a random effect:
