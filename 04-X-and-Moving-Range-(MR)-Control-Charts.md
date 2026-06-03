@@ -243,18 +243,20 @@ Charts 3-8: [ 6 Separate Individuals Charts ] ──> One dedicated X-MR chart p
   * *Action:* Halt operations immediately and service only the flagged spindle head.
 
 
-#### 5. Statistical Diagnostics: The ANOVA Indicator
-When within-run output variation (due to fixed spindle targets) is structurally larger than the between-run average variation, running a **Random Effects ANOVA** on the dataset will yield **characteristically low $F$-ratios**. This low $F$-ratio mathematically flags that your subgrouping strategy is masking structural internal offsets, confirming that the multi-chart individuals approach is required.
+#### 5. Statistical Diagnostics: The ANOVA Variance Test
 
+To mathematically validate if your process is suffering from this stream-separation defect, run a **Random Effects ANOVA**. This executes an **$F$-test** to evaluate the relationship between two distinct variances across the process timeline:
 
-### 5.3 Diagnostic Fingerprint via Random Effects ANOVA
-To determine whether a process is setup-dominant or machine-dominant before deploying these advanced architectures, execute a Random Effects ANOVA using the `aov()` command, treating the subgrouping factor as a random effect:
+* **Between-Run Variance (Numerator):** Measures variation across **different points in time** (e.g., hour-to-hour or day-to-day macro shifts). This captures how the entire machine system drifts as it heats up or encounters raw material changes.
+* **Within-Run Variance (Denominator):** Measures variation at the **exact same point in time** (e.g., a single snapshot cycle). In this pathology, this value is heavily bloated because it captures the fixed, structural target offsets between the physical spindles.
 
-$$F = \frac{\text{MS}_{\text{Between Groups}}}{\text{MS}_{\text{Within Groups}}}$$
+The ANOVA framework calculates a variance-ratio against the **$F$-distribution** using the following structure:
 
-$$\begin{array}{l|l|l}
-\textbf{Process State} & \textbf{F-Ratio Signature} & \textbf{Chart Boundary Pathology} \\
-\hline
-\text{Setup-Dominant} & \text{Extremely Large } F \text{ Ratio} & \text{Limits too narrow; false alarms} \\
-\text{Machine-Dominant (Multi-Stream)} & \text{Atypically Low } F \text{ Ratio } (F < 1) & \text{Limits inflated; hugging centerline} \\
-\end{array}$$
+$$F = \frac{\text{Between-Run Variance (Across Time)}}{\text{Within-Run Variance (Same Snapshot)}}$$
+
+##### The Diagnostic Interpretation
+* **Standard Process:** In a healthy process, time-based drifts cause the numerator to grow, yielding an $F$-ratio greater than 1 ($F > 1.0$), which moves into the right-hand tail of the $F$-distribution.
+* **The Spindle Anomaly:** Because the mismatched spindle targets drastically inflate the denominator (Within-Run Variance) while the overall machine remains stable over time (Small Between-Run Variance), the fraction flips. This yields a **characteristically low $F$-ratio collapsing toward 0**.
+
+> ### 💡 Statistical Rule of Thumb
+> An unusually low $F$-ratio serves as an immediate mathematical red flag. It proves that your current rational subgrouping strategy is broken because the within-subgroup variation has been contaminated by fixed internal offsets. This statistical signature confirms that you must abandon traditional averaging and deploy the multi-chart individuals approach.
