@@ -233,7 +233,19 @@ By decoupling the data into this specific multi-chart matrix, engineers can imme
 * **Alarm on Charts 3 through 8:** A specific, isolated spindle stream has failed or drifted off its target.
   * *Action:* Halt operations immediately and service only the flagged spindle head.
 
+```text
+Block 2: Standalone ASCII Text Block (Dashboard Architecture)
+====================================================================
+THE RUN TIER (Monitors Global Run Stability via spc.out Object)
+Chart 1: [ X-MR Chart of Means ]   ──> Tracks overall run-to-run mean variation
+Chart 2: [ X-MR Chart of Ranges ]  ──> Tracks how within-run spread changes over time
 
+====================================================================
+THE STREAM TIER (Monitors Individual Equipment Performance)
+Charts 3-8: [ 6 Separate Individuals Charts ] ──> One dedicated X-MR chart per spindle
+
+Block 3: Pure R Code Block (Workflow Execution Script)
+```
 
 ### 5.3 Diagnostic Fingerprint via Random Effects ANOVA
 To determine whether a process is setup-dominant or machine-dominant before deploying these advanced architectures, execute a Random Effects ANOVA using the `aov()` command, treating the subgrouping factor as a random effect:
