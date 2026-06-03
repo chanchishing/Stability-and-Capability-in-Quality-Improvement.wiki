@@ -198,6 +198,44 @@ By decoupling the data into this specific three-chart matrix, engineers can imme
 * **Alarm on Chart 3 Only:** The setup changeover was executed perfectly, but the machine itself is physically breaking down or destabilizing mid-run.
   * *Action:* Check for loose components, mechanical wear, fluid leaks, or tool wear.
 
+
+### 5.2 Multiple-Stream Processes with Differing Targets (Spindle-Dominant Variance)
+
+When a machine-dominant process operates with multiple parallel streams running simultaneously (e.g., a molding or cutting block with 6 independent spindles), a distinct statistical pathology occurs if each stream is set to a slightly different target mean, even if they share an identical standard deviation.
+
+#### 1. The Boundary Pathology: "Hugging the Centerline"
+If an engineer attempts to monitor this environment by treating the 6 spindles as a single subgroup ($n=6$) on a standard $\bar{X}$ and $R$ chart:
+* The subgroup range ($R$) does not measure pure random noise; instead, it captures the permanent, structural distance between the highest-targeted spindle and the lowest-targeted spindle.
+* This structurally inflates the average range ($\overline{MR}$), driving the control limits to become exceptionally wide.
+* Because the limits are artificially bloated by these fixed spindle-to-spindle offsets, the true run-to-run variation appears minuscule by comparison. Consequently, the plotted points compress tightly and **hug the centerline**, rendering the chart completely blind to individual stream failures.
+
+
+
+#### 2. Distribution Diagnostics
+To prove this pathology exists before building charts, run an initial data analysis:
+* **The Global Dataset:** Running a global histogram or normality test on all combined spindle data will show a **multimodal distribution** that fails kurtosis testing. It is non-normal because it aggregates distinct process streams.
+* **The Isolated Streams:** Running a within-stream diagnostic shows that each individual spindle’s data is perfectly **normally distributed** around its own isolated target.
+
+
+
+#### 3. The Multi-Chart Resolution Architecture
+To maintain full visibility over the process without losing the ability to catch an out-of-control condition on a single spindle, you must deploy a multi-tiered dashboard consisting of an overall summary model paired with individual stream trackers.
+
+#### 4. Statistical Diagnostics: The ANOVA Indicator
+When within-run output variation (due to fixed spindle targets) is structurally larger than the between-run average variation, running a **Random Effects ANOVA** on the dataset will yield **characteristically low $F$-ratios**. This low $F$-ratio mathematically flags that your subgrouping strategy is masking structural internal offsets, confirming that the multi-chart individuals approach is required.
+
+---
+
+#### 5. Operational Diagnosis Cheat Sheet
+
+By decoupling the data into this specific multi-chart matrix, engineers can immediately isolate root causes based on which chart generates a signal:
+
+* **Alarm on Chart 1 or Chart 2 Only:** The global run metrics or overall within-run variability are unstable, pointing to macro environmental or raw material input shifts.
+* **Alarm on Charts 3 through 8:** A specific, isolated spindle stream has failed or drifted off its target.
+  * *Action:* Halt operations immediately and service only the flagged spindle head.
+
+
+
 ### 5.2 Machine-Dominant / Multi-Stream Processes (The "Hugging" Trap)
 When a machine operates multiple streams simultaneously (e.g., a six-spindle molding or cutting machine), each stream has its own independent target mean but shares a common standard deviation.
 
