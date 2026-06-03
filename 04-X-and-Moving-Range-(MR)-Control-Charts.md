@@ -243,8 +243,6 @@ Chart 2: [ X-MR Chart of Ranges ]  ──> Tracks how within-run spread changes 
 ====================================================================
 THE STREAM TIER (Monitors Individual Equipment Performance)
 Charts 3-8: [ 6 Separate Individuals Charts ] ──> One dedicated X-MR chart per spindle
-
-Block 3: Pure R Code Block (Workflow Execution Script)
 ```
 
 ### 5.3 Diagnostic Fingerprint via Random Effects ANOVA
