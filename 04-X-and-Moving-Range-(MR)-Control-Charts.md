@@ -229,8 +229,8 @@ By decoupling the data into this specific multi-chart matrix, engineers can imme
 Dashboard Architecture
 ====================================================================
 THE RUN TIER (Monitors Global Run Stability via spc.out Object)
-Chart 1: [ X-MR Chart of Means ]   ──> Tracks overall run-to-run mean variation
-Chart 2: [ X-MR Chart of Ranges ]  ──> Tracks how within-run spread changes over time
+Chart 1: [ X-MR Chart of Means of Spindles ]   ──> Tracks overall run-to-run mean variation
+Chart 2: [ X-MR Chart of Ranges of Means of Spindles ]  ──> Tracks how within-run spread changes over time
 
 ====================================================================
 THE STREAM TIER (Monitors Individual Equipment Performance)
