@@ -142,13 +142,61 @@ In industrial data science workflows, $C_p$ and $P_p$ must be evaluated side-by-
 
 Standard variables charts break down completely when a process exhibits stratified, multi-layered variation. The $X$ and $MR$ framework can be adapted to isolate these distinct operational layers.
 
-### 5.1 Setup-Dominant Processes (Hierarchical Cascading)
-In setup-dominant environments (e.g., tool adjustments or production run changeovers), the variation *within* a specific run ($\sigma_{\text{within}}$) is extremely small, but the variation *between* subsequent setups ($\sigma_{\text{between}}$) is quite large due to minor setting variations.
+### 5.1 Setup-Dominant Processes (Hierarchical Cascading Architecture)
 
-* **The Pathology:** A standard $\overline{X}$ chart calculates limits using within-run ranges. This creates compressed, narrow control limits. Consequently, normal, expected setup changes constantly fall outside the limits, generating a false out-of-control diagnostic pattern.
-* **The Solution (Three-Chart Architecture):** 1. Aggregate the within-run measurements into subgroup means ($\overline{X}$) using `aggregate()`.
-  2. Plot these group means as **individual points** on an $X$ and $MR$ chart to monitor setup-to-setup targeting stability.
-  3. Deploy a separate standard Range ($R$) chart to monitor stability *within* each run.
+In a setup-dominant production environment (e.g., an automated injection molding press manufacturing smartphone cases, or a CNC milling operation), process variation is structurally split into two completely independent layers:
+
+1. **Within-Run Variation ($\sigma_{\text{within}}$):** The piece-to-piece variation occurring *during* an active production run. Because the machine's internal parameters (temperature, pressure, feed rate) stay highly consistent mid-run, this variation is exceptionally small.
+2. **Between-Setup Variation ($\sigma_{\text{between}}$):** The variation introduced every time production is halted for a changeover (e.g., a technician unbolts a steel mold, swaps a die, or updates machine settings). Due to physical limitations in human setup replication, each tool change introduces a minor target mean shift.
+
+#### The Boundary Pathology: The "Tight Limit Trap"
+If an engineer attempts to monitor this environment using a standard $\bar{X}$ and $R$ chart by sampling back-to-back parts within a run:
+* The subgroup range ($R$) only captures the tiny **within-run** variation.
+* The average range ($\bar{R}$) becomes artificially compressed.
+* Because the control chart calculates its boundaries using $\bar{R}$ ($\bar{X} \pm A_2\bar{R}$), **the control limits on the $\bar{X}$ chart become incredibly tight.**
+* When a normal, perfectly safe setup change occurs, the minor mean shift will routinely shoot past these tight boundaries. The chart will generate systemic **Type I errors (False Alarms)**, screaming that the process is out of control when the parts are actually well within engineering specifications.
+
+#### The Solution: The Three-Chart Hierarchical Architecture
+To decouple these two distinct layers of variance and eliminate false changeover alarms, the data must be mathematically aggregated and split across three distinct control charts. 
+
+First, collapse the raw piece-to-piece measurements from each setup run into a single subgroup average ($\bar{X}$) using data aggregation commands (e.g., R's `aggregate()`). Then, deploy the following dashboard layout:
+
+```text
+# ====================================================================
+THE SETUP TRACKING TIER (Monitors Technician Changeovers)
+
+Chart 1: [ Individuals (X) Chart of the Setup Means ]
+Chart 2: [ Moving Range (MR) Chart of the Setup Means ]
+
+# ====================================================================
+THE RUN TRACKING TIER (Monitors Inherent Machine Run-Time)
+
+Chart 3: [ Standard Within-Setup Range (R) Chart ]
+```
+
+##### Chart 1: The Individuals Chart of the Averages ($X_{\bar{X}}$)
+* **Plotted Statistic:** The calculated mathematical average ($\bar{X}$) of each separate setup run, treated as a single individual data point ($n=1$).
+* **Limit Derivation:** Control limits are calculated from the Moving Range of these setup averages ($MR_{\bar{X}}$). This forces the limits to widen appropriately to accommodate natural setup changeover variation.
+* **Engineering Objective:** Monitors **Setup-to-Setup Targeting**. It answers: *"Are our technicians executing tool changeovers consistently, or are our setup targets drifting too far apart over time?"*
+
+##### Chart 2: The Moving Range Chart of the Averages ($MR_{\bar{X}}$)
+* **Plotted Statistic:** The absolute sequential difference between the mean of the current setup and the mean of the preceding setup ($|\bar{X}_t - \bar{X}_{t-1}|$).
+* **Engineering Objective:** Monitors **Setup Shift Consistency**. It answers: *"Is the step-change variation between sequential changeovers stable, or did a technician introduce an erratic, destabilizing adjustment during the last setup?"*
+
+##### Chart 3: The Standard Within-Setup Range Chart ($R$)
+* **Plotted Statistic:** The traditional range ($X_{\text{max}} - X_{\text{min}}$) computed strictly from individual parts sampled *inside* a single operational run.
+* **Engineering Objective:** Monitors **Inherent Machine Stability**. It answers: *"Once a setup is locked in, is the machine remaining stable during the run, or is it suffering from mid-run physical degradation, component wear, or heat spikes?"*
+
+---
+
+#### Operational Diagnosis Cheat Sheet
+
+By decoupling the data into this specific three-chart matrix, engineers can immediately isolate root causes based on which chart generates a signal:
+
+* **Alarm on Chart 1 or Chart 2 Only:** The machine run is stable, but a setup technician failed to calibrate the tool changeover properly. 
+  * *Action:* Halt operations and recalibrate the setup parameters. 
+* **Alarm on Chart 3 Only:** The setup changeover was executed perfectly, but the machine itself is physically breaking down or destabilizing mid-run.
+  * *Action:* Check for loose components, mechanical wear, fluid leaks, or tool wear.
 
 ### 5.2 Machine-Dominant / Multi-Stream Processes (The "Hugging" Trap)
 When a machine operates multiple streams simultaneously (e.g., a six-spindle molding or cutting machine), each stream has its own independent target mean but shares a common standard deviation.
