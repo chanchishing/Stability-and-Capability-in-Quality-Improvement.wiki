@@ -187,7 +187,6 @@ Chart 3: [ Standard Within-Setup Range (R) Chart ]
 * **Plotted Statistic:** The traditional range ($X_{\text{max}} - X_{\text{min}}$) computed strictly from individual parts sampled *inside* a single operational run.
 * **Engineering Objective:** Monitors **Inherent Machine Stability**. It answers: *"Once a setup is locked in, is the machine remaining stable during the run, or is it suffering from mid-run physical degradation, component wear, or heat spikes?"*
 
----
 
 #### Operational Diagnosis Cheat Sheet
 
