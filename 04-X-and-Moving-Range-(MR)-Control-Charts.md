@@ -234,7 +234,7 @@ By decoupling the data into this specific multi-chart matrix, engineers can imme
   * *Action:* Halt operations immediately and service only the flagged spindle head.
 
 ```text
-Block 2: Standalone ASCII Text Block (Dashboard Architecture)
+Dashboard Architecture
 ====================================================================
 THE RUN TIER (Monitors Global Run Stability via spc.out Object)
 Chart 1: [ X-MR Chart of Means ]   ──> Tracks overall run-to-run mean variation
