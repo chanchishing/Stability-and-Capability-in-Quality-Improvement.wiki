@@ -147,3 +147,39 @@ Standard individuals charts utilize the process mean ($\bar{X}$) as the center l
 [cite_start]Because the food distributor delivery dataset exhibits only mild positive skewness, the moving range ($MR$) chart limits do not require specialized non-parametric adjustments and remain identical to standard Shewhart formulations[cite: 30, 79]. [cite_start]The chart is generated using the generic function `spc.chart.variables.individual.and.moving-range`, manually overriding the default calculated limits with our derived asymmetric parameters[cite: 80, 81].
 
 > **Tutor Insight:** > In industrial deployments, never plot log-transformed data directly on an operator-facing dashboard. Operators will find metrics like " $ln(\text{Temperature}) = 3.73$" unintelligible when checking physical assets. Always execute the calculations in the log-space, back-transform the limits to raw values (e.g., $41.7^\circ\text{F}$), and plot the raw data within those asymmetric bounds. Shifting the center line to the median is a highly practical optimization: it allows factory personnel to continue using classic run rules without altering their standard operating procedures.
+
+
+```R
+# Load necessary libraries
+library(lolcat)
+
+# Prerequisite from Section 2: delivery_data$lntemp contains log-transformed values
+# 1. Compute Parametric Natural Tolerance in Transformed Space
+delivery.ln <- natural.tolerance.normal(delivery_data$lntemp)
+
+# 2. Extract Transformed Limits from the Output Object
+transformed_lnpl <- delivery.ln$lower.limit
+transformed_unpl <- delivery.ln$upper.limit
+
+# 3. Execute Inverse Pipeline via Exponential Function (e^x)
+lnpl_raw <- exp(transformed_lnpl)
+unpl_raw <- exp(transformed_unpl)
+
+# 4. Calculate True Asymmetric Raw Natural Tolerance Width
+nt_raw <- unpl_raw - lnpl_raw
+cat("Raw Process Lower Natural Process Limit (LNPL):", lnpl_raw, "\n")
+cat("Raw Process Upper Natural Process Limit (UNPL):", unpl_raw, "\n")
+cat("Raw Process Overall Natural Tolerance (NT):", nt_raw, "\n")
+
+# 5. Extract Raw Location Parameter (Median)
+median_raw <- median(delivery_data$temperature, na.rm = TRUE)
+
+# 6. Construct Customized Individuals and Moving Range Chart
+# Overriding standard Shewhart limits with back-transformed asymmetric boundaries
+spc.chart.variables.individual.and.moving-range(
+  individuals = delivery_data$temperature,
+  chart.1.center = median_raw,
+  chart.1.lcl = lnpl_raw,
+  chart.1.ucl = unpl_raw
+)
+```
