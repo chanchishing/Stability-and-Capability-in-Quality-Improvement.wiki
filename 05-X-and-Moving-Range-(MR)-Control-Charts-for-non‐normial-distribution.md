@@ -27,7 +27,24 @@ The testing architecture executes through `lolcat::summary.continuous` under the
 
 > **Tutor Insight:** > In Phase I control chart setup, skipping the normality diagnostic for an individuals ($X$) chart is a critical industry error. For a standard Shewhart chart, if data is positively skewed, the lower control limit will often drop below zero (which might be physically impossible for metrics like time or temperature), while the upper tail will constantly trigger false alarms. Always run the normality test pipeline first to justify your choice of chart architecture.
 
-*(See the accompanying Mermaid diagram for the visual representation of this diagnostic workflow).*
+
+```mermaid
+graph TD
+    A[Start: Collect Phase I Individuals Data] --> B{Sample Size n?}
+    B -->|n < 25| C[Execute Anderson-Darling & Shapiro-Wilk Tests]
+    B -->|n >= 25| D[Execute Moment Tests: Skewness & Kurtosis]
+    C --> E{p-value < 0.05?}
+    D --> F{Either p-value < 0.05?}
+    E -->|No| G[Accept Normality: Use Standard Shewhart X & MR Chart]
+    F -->|No| G
+    E -->|Yes| H[Reject Normality: Analyze Distribution Shape]
+    F -->|Yes| H
+    H --> I{Shape Diagnostics}
+    I -->|Slightly Positively Skewed & Mesokurtic| J[Approach 1: Apply Lognormal Transformation]
+    I -->|Highly Skewed / Pure Cycle Time| K[Approach 2: Apply Parametric Modeling e.g., Exponential]
+    I -->|Complex / Multimodal / Extreme Tail| L[Approach 3: Fit Empirical Families Johnson, Weibull, Gamma]
+```
+
 
 ## Section 2: The Lognormal Transformation Strategy
 
