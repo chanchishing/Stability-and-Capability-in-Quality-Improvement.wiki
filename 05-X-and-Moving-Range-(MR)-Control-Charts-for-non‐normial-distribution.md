@@ -63,6 +63,7 @@ graph TD
 [cite_start]If the dataset contains negative values—which frequently occurs when working with interval scale data or data measured relative to a baseline reference point—or zero values, direct transformation will trigger a mathematical error (`NaN` in R)[cite: 50, 51, 53]. [cite_start]To resolve this, a translation constant must be added to every observation prior to transformation to shift the entire dataset into the strictly positive domain[cite: 51, 52, 53].
 
 The mathematical mapping is derived as follows:
+
 $$
 \begin{alignat*}{4}
 && X_{\text{shifted}, i} &= X_i + 2 \cdot |\min(X)| && \text{Translate data to prevent non-positive values} \\
