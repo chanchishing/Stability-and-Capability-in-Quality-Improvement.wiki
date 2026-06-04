@@ -183,3 +183,53 @@ spc.chart.variables.individual.and.moving-range(
   chart.1.ucl = unpl_raw
 )
 ```
+
+## Section 4: Alternative Parametric Modeling: The Exponential Distribution
+
+### Physical Context and Case Study Architecture
+[cite_start]In many continuous industrial and business settings, data distributions are inherently and structurally skewed due to physical boundaries[cite: 90, 91]. [cite_start]For instance, measurements tracked in time durations, cycle lengths, or failure rates cannot fall below zero or a specific operational floor, causing a heavy clustering of data points near the lower boundary and an elongated tail stretching to the right[cite: 91, 108, 191]. 
+
+Consider the **Request for Proposal (RFP) Cycle Time Case Study**:
+* [cite_start]**Process Nature**: A top-tier brand marketing agency tracks the complete turnaround time required to process and answer incoming client RFPs[cite: 92, 93, 94, 95].
+* [cite_start]**Operational Constraints**: The agency faces a rigid contract boundary where proposals must be fully processed and submitted within an Upper Specification Limit ($USL$) of 48 hours, or the business opportunity is automatically forfeited[cite: 96]. [cite_start]The internal, optimized target for the workflow is 36 hours[cite: 97, 111].
+* [cite_start]**Data Auditing**: Operational tracking records the total completion time (in hours) for a historical sequence of $n = 75$ processed RFP responses, saved under the file `RFP_Response_Time.dat`[cite: 98, 99].
+
+### Diagnostic Framework for Exponentiality
+[cite_start]When establishing Phase I control chart structures for this type of dataset, assuming normality is a critical operational error[cite: 99]. [cite_start]Because the sample size $n = 75$ exceeds the small-sample threshold ($n \ge 25$), the data is pushed through the Moment Tests diagnostic framework[cite: 21, 100]. [cite_start]The process fails both the skewness and kurtosis tests, mathematically establishing that the parent population is highly non-normal and heavily right-skewed[cite: 100, 101].
+
+[cite_start]Applying a standard symmetric Shewhart individuals ($X$) chart to this heavily skewed distribution introduces severe operational errors[cite: 99]:
+* [cite_start]**False Alarms**: The long right-hand tail naturally extends far beyond standard symmetric $3\sigma$ upper boundaries, generating frequent false out-of-control alarms at the top of the chart[cite: 9, 107].
+* [cite_start]**Insensitivity**: The lower tail of the skewed distribution curves asymptotically away from zero, causing plotted data points to heavily cluster and avoid the area near the calculated lower control limit ($LCL$)[cite: 9, 107].
+
+[cite_start]To formally validate an alternative continuous parametric model, the dataset is evaluated using the Shapiro-Wilk test for exponentiality, which is statistically optimized for sample sizes $n \le 100$[cite: 102]. [cite_start]A resulting $p$-value greater than or equal to $0.05$ (such as the case study's $p$-value of $0.9287$) fails to reject the null hypothesis of exponentiality, confirming that the process matches an exponential distribution profile[cite: 103, 118].
+
+### Mathematical Modeling of the Threshold Parameter ($\Omega$)
+[cite_start]A standard exponential distribution profile assumes that the process boundary initiates exactly at zero[cite: 128]. [cite_start]However, physical workflows often possess an absolute baseline floor below which completion is mechanically impossible[cite: 109, 124]. [cite_start]This baseline is defined as the threshold parameter, or location-shifted parameter, Omicron ($\Omega$)[cite: 124, 154]. 
+
+[cite_start]In the agency's process, descriptive statistics generated via `lolcat::summary.continuous` (with `stat.min = TRUE`) reveal a structural minimum floor of $\Omega = 6.76$ hours[cite: 108, 109, 116]. [cite_start]This minimum must be explicitly incorporated into the probability density function ($PDF$) calculations to avoid corrupting the estimated control boundaries[cite: 109]. 
+
+The mathematical framework modeling the continuous Probability Density Function of the location-shifted Exponential Low distribution is derived as follows:
+
+$$
+f(x) = \lambda e^{-\lambda(x - \Omega)}, \quad \text{for } x \ge \Omega
+$$
+
+The structural relationship linking the empirical process mean ($\mu$), the scale parameter ($\lambda$), and the threshold parameter ($\Omega$) is defined as:
+
+$$
+\begin{alignat*}{4}
+&& \mu &= \Omega + \frac{1}{\lambda} && \text{Definition of the mean for a location-shifted exponential profile} \\
+&& \mu - \Omega &= \frac{1}{\lambda} && \text{Subtract the threshold to isolate the average distance above the floor} \\
+&& \lambda &= \frac{1}{\mu - \Omega} && \text{Isolate the process rate parameter } \lambda \\
+\end{alignat*}
+$$
+
+### Probability-Based Natural Tolerance Limits
+[cite_start]Because the distribution is inherently asymmetric, standard symmetric $\pm 3\sigma$ calculations cannot be used to locate control limits[cite: 153, 189]. [cite_start]Instead, we must calculate the exact probability boundaries that isolate the center $99.73\%$ of the distribution, mirroring the coverage of standard Shewhart limits[cite: 122, 123]. [cite_start]This positions exactly $0.135\%$ of the total probability density into the lower tail and $0.135\%$ into the upper tail[cite: 133]:
+
+* [cite_start]**Lower Natural Process Limit ($LNPL_{\text{raw}}$)**: The $0.135\text{th}$ percentile of the fitted Exponential Low distribution[cite: 133].
+* **Upper Natural Process Limit ($UNPL_{\text{raw}}$)**: The $99.865\text{th}$ percentile of the fitted Exponential Low distribution[cite: 133].
+
+[cite_start]These exact limits are isolated via `lolcat::natural.tolerance.exp.low`, passing the raw data vector alongside the designated empirical minimum parameter ($\Omega$)[cite: 126, 131]. [cite_start]Alternatively, direct limit extraction can be automated via `spc.chart.variable.individual.and.movingrange.exponential.low`, which handles the mathematical distribution modeling to calculate the asymmetric limits for the individuals chart[cite: 138, 140].
+
+> **Tutor Insight:** > In real-world data science engineering, fitting an alternative parametric model like the Exponential Low distribution is far superior to blind data transformations when the physical nature of the process explains the skewness. Cycle times, ticketing queues, and response delays are physically bounded by a minimum execution speed ($\Omega$). Modeling this explicitly allows you to build highly accurate, asymmetric individuals limits that eliminate false alarms on long tails while respecting the true physical operational floor.
