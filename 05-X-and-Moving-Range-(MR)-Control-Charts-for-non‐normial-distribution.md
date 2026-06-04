@@ -75,4 +75,38 @@ $$
 > **Deep Dive:**
 > Shifting the distribution by $2 \cdot |\min(X)|$ ensures that even the minimum value becomes strictly positive ($|\min(X)| > 0$). This padding prevents the transformed minimum from crowding too close to zero, which could introduce artificial negative skewness into the log-transformed space.
 
-*(See the accompanying R script block for the precise automation of this transformation, handling, and re-verification).*
+```R
+# Load necessary libraries
+library(lolcat)
+
+# 1. Load Raw Delivery Data
+# delivery_data <- read.table("delivery.dat", header = TRUE)
+# For demonstration, assuming a vector of temperatures named delivery_data$temperature
+
+# 2. Baseline Normality Evaluation
+raw_summary <- summary.continuous(delivery_data$temperature, stat.min = TRUE)
+print(raw_summary)
+
+# 3. Handle Potential Negative/Zero Values and Apply Natural Log Transformation
+min_val <- min(delivery_data$temperature, na.rm = TRUE)
+
+if (min_val <= 0) {
+  # Add the optimized translation constant if non-positive values are present
+  delivery_data$shifted_temp <- delivery_data$temperature + (2 * abs(min_val))
+  delivery_data$lntemp <- log(delivery_data$shifted_temp) # base e natural log
+} else {
+  # Apply direct natural logarithm transformation for purely positive data
+  delivery_data$lntemp <- log(delivery_data$temperature)
+}
+
+# 4. Post-Transformation Normality Re-Verification
+transformed_summary <- summary.continuous(delivery_data$lntemp, stat.min = TRUE)
+print(transformed_summary)
+
+# 5. Visual Validation (Histogram with Normal Overlay)
+hist(delivery_data$lntemp, prob = TRUE, 
+     main = "Histogram of Log-Transformed Temperature Data",
+     xlab = "ln(Temperature)", col = "lightblue")
+curve(dnorm(x, mean = mean(delivery_data$lntemp), sd = sd(delivery_data$lntemp)), 
+      add = TRUE, col = "darkred", lwd = 2)
+```
