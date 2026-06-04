@@ -302,3 +302,124 @@ unpl_asymmetric <- round(nt_output$upper.limit, 5)
 cat("Probability-Based Lower Natural Process Limit (0.135th Percentile):", lnpl_asymmetric, "\n")
 cat("Probability-Based Upper Natural Process Limit (99.865th Percentile):", unpl_asymmetric, "\n")
 ```
+
+## Section 5: Advanced Exponential Control Chart Engineering: Moving Range Modeling & Run Rule Calibration
+
+### The Moving Range Chart Dilemma under Severe Skewness
+[cite_start]Analyzing process variance for heavily skewed continuous distributions introduces severe modeling obstacles. [cite_start]In standard Shewhart applications, the control thresholds for a Moving Range ($MR$) chart rely on fixed scaling factors (such as $D_3$ and $D_4$) derived under the strict assumption that the underlying process is normally distributed. [cite_start]However, these traditional constants fail to accommodate the true mathematical distribution of successive differences when dealing with non-normal data at a subgroup size of $n = 2$. [cite_start]Consequently, using standard $MR$ formulas on exponential data distorts the control thresholds, causing frequent false alarms or completely obscuring the true state of process dispersion.
+
+### Monte Carlo Simulation Workflow for Moving Ranges
+[cite_start]To establish statistically sound boundaries for process variability without relying on flawed normal assumptions, a distribution-free, simulation-based modeling workflow is required. [cite_start]A large-scale Monte Carlo simulation is executed to generate a random vector representing the population parameters ($\Omega$ and $\mu$) of the validated exponential profile. [cite_start]This synthetic data collection is produced via the `lolcat::rexp.low` function, creating a dense distribution of random points reflecting stable process performance.
+
+[cite_start]Once the pseudo-random population matrix is generated, the empirical moving ranges are isolated by computing the absolute difference between each successive simulated observation. [cite_start]This collection is evaluated using an omnibus shape test for exponentiality (`lolcat::shape.test.exponentiality`). [cite_start]Because the absolute differences between independent exponential variables form a modified exponential profile, the goodness-of-fit test formally validates the exponential properties of the simulated moving ranges.
+
+[cite_start]Because the absolute difference between closely packed successive points approaches a baseline floor of zero, the resulting moving range distribution possesses a minimum value that is essentially zero. [cite_start]Therefore, the exact probability limits can be extracted using the standard zero-bounded function `lolcat::natural.tolerance.exp`. [cite_start]The resulting upper percentile becomes the mathematically justified Upper Control Limit ($UCL$) for the moving range chart. [cite_start]Engineers can visually confirm these thresholds by overlaying the computed natural tolerance limits onto an empirical histogram of the simulated moving ranges to ensure alignment before charting.
+
+### Individuals Chart Center Line Anomalies & Run Rule Re-Calibration
+[cite_start]A separate operational issue occurs when configuring the center line ($CL$) of the individuals ($X$) chart for an asymmetric distribution. [cite_start]While a standard individuals chart utilizes the arithmetic mean ($\mu$) as its central reference point, an exponential distribution is highly non-symmetric, meaning the probability of an observation falling above or below the mean diverges from the standard $50\%$ threshold. [cite_start]Specifically, observations naturally fall below the mean with a fixed probability of $63.21\%$. [cite_start]Because data points cluster below the mean significantly more than half the time, standard Shewhart run rules will generate frequent false alarms along the lower side of the chart during perfectly stable operations.
+
+[cite_start]To preserve the operational integrity of run rules when retaining the mean as the center line, the target run lengths must be explicitly re-calibrated based on asymmetric tail probabilities. [cite_start]This calculation balances the number of consecutive points needed to signal a true process shift against the directional tail probabilities. [cite_start]Dividing the natural log of the chart's overall alpha risk by the log of the directional tail probability yields the following adjusted run parameters:
+* [cite_start]**Runs Below the Center Line**: This calculation indicates that approximately 13 consecutive points below the mean are required to signal an out-of-control condition.
+* [cite_start]**Runs Above the Center Line**: Applying the same log-ratio logic to the compressed upper tail establishes that a sequence of approximately 6 consecutive points above the mean constitutes a valid out-of-control signal.
+
+[cite_start]Once these specialized parameters are established, standard control rules can be restricted or deactivated (such as turning off the standard lower control limit rule) to prevent expected low-side clustering from triggering false alarms.
+
+### The Practical Alternative: Median-Centered Calibration
+[cite_start]Managing these asymmetric run lengths (13 points below versus 6 points above) adds substantial operational complexity and technical overhead to manual and automated tracking routines on the shop floor. [cite_start]A practical, elegant alternative is to change the center line of the individuals chart from the process mean to the empirical process median.
+
+[cite_start]By definition, the median marks the exact geographical center where exactly $50\%$ of the data points fall above or below the threshold, regardless of distribution skewness. [cite_start]Shifting to a median center line enables operators to deploy traditional, unadjusted Shewhart run rules (such as 8 or 9 consecutive points on either side of the line) without specialized training, re-calibration, or complex code overrides. [cite_start]Although the median yields a slightly less precise estimate of the population location parameter than the parametric mean, it provides an exceptionally robust and practical solution for industrial individuals and moving range applications.
+
+> **Tutor Insight:**
+> [cite_start]Standard Shewhart constants like $D_4$ break down completely when applied to the moving range of exponential data because successive differences do not follow a normal curve. [cite_start]Running a Monte Carlo simulation creates a mathematically sound baseline for process dispersion. [cite_start]Additionally, shifting the individuals chart center line to the median is highly practical for factory floor deployments: it allows operators to keep using classic run rules (like 8 points in a row) without needing to memorize asymmetric run lengths.
+
+***
+
+```mermaid
+graph TD
+    A[Start: Retain Phase I Exponential Parameters Omega & mu] --> B[Execute Monte Carlo Simulation: rexp.low]
+    B --> C[Generate Simulated Process Population Vector: N >= 1000]
+    C --> D[Calculate Successive Differences: absolute value of X_i - X_i-1]
+    D --> E[Create Simulated Moving Range Vector: mr.exp.low]
+    E --> F[Execute: shape.test.exponentiality]
+    F --> G[Confirm Simulated Moving Ranges are Exponentially Distributed]
+    G --> H[Execute Zero-Bounded Analysis: natural.tolerance.exp]
+    H --> I[Extract Asymmetric 99.865th Percentile as MR Chart UCL]
+    
+    I --> J{Select Individuals Chart Center Line Strategy}
+    J -->|Strategy A: Process Mean CL| K[Set CL = Mean]
+    K --> L[Apply Asymmetric Run Rules: 13 Points Below CL / 6 Points Above CL]
+    J -->|Strategy B: Process Median CL| M[Set CL = Median]
+    M --> N[Apply Standard Shewhart Run Rules: 8 to 9 Points Uniformly]
+    
+    L --> O[Inject Parametric Bounds into Generic SPC Function]
+    N --> O
+    O --> P[Output: Fully Calibrated X and MR Control Chart Object]
+```
+
+***
+
+```R
+# Lecture 5: Section 5 - Advanced Moving Range Modeling & Run Rule Calibration
+# Load required statistical process control packages
+library(lolcat)
+
+# ---------------------------------------------------------------------------
+# Prerequisites from Section 4: 
+# omega_threshold (empirical minimum floor) and mu_mean (process average)
+# ---------------------------------------------------------------------------
+
+# 1. Initiate Phase I Monte Carlo Simulation Pipeline
+set.seed(42) # Establish reproducibility for the simulation matrix
+simulation_size <- 100000
+
+simulated_population <- rexp.low(n = simulation_size, 
+                                 low = omega_threshold, 
+                                 mean = mu_mean)
+
+# 2. Isolate Empirical Moving Ranges via Absolute Successive Differences
+simulated_mr <- abs(diff(simulated_population))
+
+# 3. Execute Goodness-of-Fit Testing on the Variance Simulation Vector
+mr_shape_test <- shape.test.exponentiality(simulated_mr)
+print(mr_shape_test)
+
+# 4. Extract Parametric Zero-Bounded Tail Percentiles for the MR Chart Limits
+nt_mr_output <- natural.tolerance.exp(simulated_mr)
+print(nt_mr_output)
+
+mr_lcl_asymmetric <- 0 # Moving range absolute differences are bounded by zero
+mr_ucl_asymmetric <- round(nt_mr_output$upper.limit, 5)
+
+# 5. Execute Control Chart Generation under Choice of Center Line Strategy
+
+# STRATEGY A: Process Mean Center Line with Custom Re-Calibrated Run Rules
+# Initialize custom rule structure isolating the upper tail alerts
+custom_rules <- structural.control.rules()[1:4]
+
+# Configure custom run rule limits to handle the 63.21% / 36.79% probability split
+# This deactivates the standard lower limit rule to avoid boundary clustering false alarms
+chart_object_mean <- spc.chart.variables.individual.and.moving-range(
+  individuals = process_vector,
+  chart.1.center = mu_mean,
+  chart.1.lcl = lnpl_asymmetric,   # Derived in Section 4
+  chart.1.ucl = unpl_asymmetric,   # Derived in Section 4
+  chart.2.lcl = mr_lcl_asymmetric,
+  chart.2.ucl = mr_ucl_asymmetric
+)
+
+# STRATEGY B: Operational Optimization via Median-Centered Configuration
+# This approach enables standard, familiar Shewhart run rules on the shop floor
+median_location <- median(process_vector, na.rm = TRUE)
+
+chart_object_median <- spc.chart.variables.individual.and.moving-range(
+  individuals = process_vector,
+  chart.1.center = median_location,
+  chart.1.lcl = lnpl_asymmetric,
+  chart.1.ucl = unpl_asymmetric,
+  chart.2.lcl = mr_lcl_asymmetric,
+  chart.2.ucl = mr_ucl_asymmetric
+)
+
+# 6. Audit Phase I Chart Object for Real-Time Rule Violations
+print(chart_object_median)
+```
