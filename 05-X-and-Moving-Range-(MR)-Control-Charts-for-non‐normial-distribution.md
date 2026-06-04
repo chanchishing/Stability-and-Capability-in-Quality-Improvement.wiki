@@ -1,4 +1,4 @@
-## Section 1: Foundations of Non-Normal Individuals ($X$) Control Charts
+## 1: Foundations of Non-Normal Individuals ($X$) Control Charts
 
 ### The Breakdown of the Central Limit Theorem
 [cite_start]When tracking individual observations ($n = 1$), statistical process control loses the protective mathematical insulation provided by the Central Limit Theorem[cite: 6]. [cite_start]Instead of plotting subgroup averages—which converge toward normality regardless of the parent population's shape—the individuals ($X$) chart plots the raw distribution of the population itself[cite: 6]. [cite_start]Consequently, if the parent population is non-normal, assuming standard normal distribution limits will severely distort the chart's performance[cite: 5, 8].
@@ -46,7 +46,7 @@ graph TD
 ```
 
 
-## Section 2: The Lognormal Transformation Strategy
+## 2: The Lognormal Transformation Strategy
 
 ### Application Criteria & Case Study Context
 [cite_start]The lognormal transformation is mathematically optimized for processes that yield a **moderately positively skewed, mesokurtic distribution**[cite: 30, 34]. [cite_start]Under these conditions, the data displays a right-hand tail, but its peakedness (kurtosis) passes the moment test, confirming it matches a normal-like profile once the skewness is flattened[cite: 31, 33, 34]. 
@@ -112,7 +112,7 @@ curve(dnorm(x, mean = mean(delivery_data$lntemp), sd = sd(delivery_data$lntemp))
       add = TRUE, col = "darkred", lwd = 2)
 ```
 
-## Section 3: Natural Tolerance Calculation & Back-Transformation Mechanics
+## 3: Natural Tolerance Calculation & Back-Transformation Mechanics
 
 ### Limits Determination in the Transformed Domain
 [cite_start]Once the data has been transformed into a normal state ($Y_i = \ln(X_i) $), standard parametric natural tolerance limits can be reliably computed[cite: 36, 38]. [cite_start]In statistical process control, the natural boundaries of a process are established at $\pm 3\sigma$ from the mean, encompassing $99.73\%$ of the distribution[cite: 58, 65]. 
@@ -184,7 +184,7 @@ spc.chart.variables.individual.and.moving-range(
 )
 ```
 
-## Section 4: Alternative Parametric Modeling: The Exponential Distribution
+## 4: Alternative Parametric Modeling: The Exponential Distribution
 
 ### Physical Context of Exponentially Bounded Processes
 [cite_start]In industrial data engineering, many continuous processes are structurally and physically bounded by a hard baseline floor below which observations cannot mechanically fall[cite: 297, 299, 316]. [cite_start]Examples include transactional queue durations, workflow processing cycles, equipment cycle times, and time-to-failure tracking[cite: 221, 297, 299]. [cite_start]These processes exhibit a high concentration of data points packed tightly against the lower physical boundary, with an elongated, trailing decay extending out to the right[cite: 309, 315].
@@ -303,7 +303,7 @@ cat("Probability-Based Lower Natural Process Limit (0.135th Percentile):", lnpl_
 cat("Probability-Based Upper Natural Process Limit (99.865th Percentile):", unpl_asymmetric, "\n")
 ```
 
-## Section 5: Advanced Exponential Control Chart Engineering: Moving Range Modeling & Run Rule Calibration
+## 5: Advanced Exponential Control Chart Engineering: Moving Range Modeling & Run Rule Calibration
 
 ### The Moving Range Chart Dilemma under Severe Skewness
 [cite_start]Analyzing process variance for heavily skewed continuous distributions introduces severe modeling obstacles. [cite_start]In standard Shewhart applications, the control thresholds for a Moving Range ($MR$) chart rely on fixed scaling factors (such as $D_3$ and $D_4$) derived under the strict assumption that the underlying process is normally distributed. [cite_start]However, these traditional constants fail to accommodate the true mathematical distribution of successive differences when dealing with non-normal data at a subgroup size of $n = 2$. [cite_start]Consequently, using standard $MR$ formulas on exponential data distorts the control thresholds, causing frequent false alarms or completely obscuring the true state of process dispersion.
