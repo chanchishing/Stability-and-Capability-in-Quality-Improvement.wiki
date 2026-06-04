@@ -233,3 +233,19 @@ $$
 [cite_start]These exact limits are isolated via `lolcat::natural.tolerance.exp.low`, passing the raw data vector alongside the designated empirical minimum parameter ($\Omega$)[cite: 126, 131]. [cite_start]Alternatively, direct limit extraction can be automated via `spc.chart.variable.individual.and.movingrange.exponential.low`, which handles the mathematical distribution modeling to calculate the asymmetric limits for the individuals chart[cite: 138, 140].
 
 > **Tutor Insight:** > In real-world data science engineering, fitting an alternative parametric model like the Exponential Low distribution is far superior to blind data transformations when the physical nature of the process explains the skewness. Cycle times, ticketing queues, and response delays are physically bounded by a minimum execution speed ($\Omega$). Modeling this explicitly allows you to build highly accurate, asymmetric individuals limits that eliminate false alarms on long tails while respecting the true physical operational floor.
+
+
+```mermaid
+graph TD
+    A[Start: Import RFP_Response_Time.dat] --> B[Execute: summary.continuous with stat.min = TRUE]
+    B --> C[Evaluate Moment Tests: Confirm Normality Rejection n = 75]
+    C --> D[Extract Parameters: Mean mu & Minimum Floor Omega = 6.76]
+    D --> E[Execute: Shapiro-Wilk Test for Exponentiality]
+    E -->|p-value >= 0.05| F[Confirm Exponential Low Distribution Model]
+    E -->|p-value < 0.05| G[Reject: Shift to Johnson/Weibull Curve Fitting]
+    F --> H[Plot Probability Density: hist with freq = FALSE]
+    H --> I[Overlay Fit: add.distribution.curve.exp.low]
+    I --> J[Execute: natural.tolerance.exp.low]
+    J --> K[Extract Asymmetric Bounded Tail Percentiles: 0.135% & 99.865%]
+    K --> L[Output: Exact Probability-Based Individuals Control Limits]
+```
