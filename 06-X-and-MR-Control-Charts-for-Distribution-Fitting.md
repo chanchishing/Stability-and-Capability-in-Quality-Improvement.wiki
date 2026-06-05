@@ -71,3 +71,45 @@ hist(map_data$Z_Axis, breaks = 10, col = "lightgray", freq = TRUE,
      main = "Process Frequency Histogram: MAP Sensor Z-Axis",
      xlab = "Coded Z-Axis Dimension")
 ```
+
+## 2. Goodness-of-Fit (GoF) Framework for Continuous Distributions
+
+### 2.1 Single Distribution Modeling (The Exponential Baseline)
+[cite_start]To establish a analytical baseline for non-normal process adjustment, a goodness-of-fit test is performed on a single distribution model[cite: 25, 27]. [cite_start]The initial candidate evaluated for the MAP sensor dataset is the Exponential distribution[cite: 26]. [cite_start]Parametric modeling is executed using the `fitdistrplus` package via its core `fitdist` function[cite: 28]. [cite_start]This function requires two primary arguments: the target empirical vector and a character string defining the target parametric family[cite: 29, 30].
+
+[cite_start]The fitting engine applies the Maximum Likelihood Estimation (MLE) method to determine the distribution parameters[cite: 37]. For the Exponential distribution, MLE optimizes the single rate parameter $\lambda$, where:
+$$
+\lambda = \frac{1}{\mu}
+$$
+[cite_start]This rate parameter represents the reciprocal of the process mean[cite: 38]. [cite_start]The resulting model object is stored systematically as `fit.exp`[cite: 36].
+
+### 2.2 Mathematical and Graphic GoF Evaluators
+
+#### 2.2.1 Statistical Mechanics: Chi-Square, Anderson-Darling, and AIC
+[cite_start]Evaluating the accuracy of a fitted distribution requires computing formal goodness-of-fit statistics[cite: 39]. [cite_start]These metrics are extracted using specialized functions to isolate specific test behaviors[cite: 42]:
+
+* [cite_start]**Chi-Square ($\chi^2$) Distributional Test**: This test categorizes continuous data into bins and tracks departures from expected values, outputting a formal $p$-value[cite: 43]. [cite_start]This $p$-value indicates whether the null hypothesis—that the data follows the specified distribution—can be rejected[cite: 44].
+* [cite_start]**Anderson-Darling (AD) Test**: This test assesses discrepancies across the entire distribution but places heavy mathematical weight on the tail regions[cite: 45]. [cite_start]In this software configuration, rather than providing a continuous $p$-value, it outputs a binary determination of "rejected" or "not rejected" at standard significance thresholds[cite: 45, 46].
+* [cite_start]**Akaike Information Criterion (AIC)**: This information-theoretic metric penalizes model complexity against goodness-of-fit[cite: 47]. [cite_start]The absolute value has no inherent meaning; instead, a lower relative AIC score indicates a superior parametric fit with minimized information loss[cite: 47, 48].
+
+#### 2.2.2 Graphical Diagnostics
+[cite_start]Statistical tests must be verified visually using graphical diagnostics[cite: 49]. [cite_start]Four standard distribution plots are generated to analyze different aspects of the fit[cite: 49, 52, 53, 54]:
+
+* [cite_start]**Cumulative Distribution Function (CDF) Comparison**: This plot superimposes the theoretical continuous CDF curve against the empirical step-function points[cite: 49]. [cite_start]Closer alignment between the empirical points and the theoretical curve indicates a stronger parametric fit[cite: 51].
+* [cite_start]**Probability Density Function (PDF) Comparison**: This diagnostic superimposes the theoretical continuous density curve over the empirical process histogram to check for alignment in skewness and peak density[cite: 52].
+* [cite_start]**Quantile-Quantile (Q-Q) Plot**: This plot pairs theoretical quantiles calculated from the fitted distribution against the actual sorted empirical quantiles[cite: 53]. [cite_start]Deviations from the reference line highlight localized fitting failures[cite: 53, 55].
+* [cite_start]**Probability-Probability (P-P) Plot**: This plot maps empirical probabilities against theoretical cumulative probabilities[cite: 54]. [cite_start]It is highly sensitive to fitting discrepancies in the central portion of the distribution[cite: 54, 55].
+
+> **Tutor Insight:** In industrial Statistical Process Control (SPC), the selection of a Goodness-of-Fit metric depends heavily on the operational objective. While the Chi-Square test evaluates global structural alignment and the P-P plot monitors the central process mean, quality control engineers prioritize the Anderson-Darling test and Q-Q plots. Control chart limits are calculated from extreme tail percentiles (e.g., the $0.135^{\text{th}}$ and $99.865^{\text{th}}$ percentiles). A distribution that fits the central peak well but fails in the tails will introduce significant error into your control limits, leading to frequent false alarms or missed out-of-control signals.
+
+### 2.3 Multi-Distribution Comparative Analysis (Weibull, Gamma, and Log-Normal)
+[cite_start]Because manufacturing variations often display positive skewness, alternative continuous families must be tested simultaneously to identify the optimal model[cite: 57, 61]. [cite_start]The evaluation is expanded to include the Gamma, Weibull, and Log-Normal families, all of which are available in base R's `stats` package[cite: 32, 33, 59, 60]. 
+
+[cite_start]Each distribution is fitted via MLE, and their respective outputs are assigned to separate objects: `fit.W` for Weibull, `fit.G` for Gamma, and `fit.LN` for Log-Normal[cite: 64, 65]. [cite_start]To streamline evaluation, these objects are aggregated into a single list using the collection function `c()` to compute combined summary statistics[cite: 66, 67, 70, 71].
+
+The combined statistical analysis reveals clear performance differences across the models:
+* [cite_start]The Chi-Square $p$-values show that all four candidates are mathematically viable models[cite: 74].
+* [cite_start]The Anderson-Darling test rejects the Exponential baseline[cite: 75]. [cite_start]The Log-Normal computation is omitted due to mathematical boundary constraints, while the Gamma and Weibull families are successfully "not rejected"[cite: 75].
+* [cite_start]Comparing the Akaike Information Criterion scores reveals that the Gamma distribution achieves the lowest value, identifying it as the mathematically superior model[cite: 76, 77, 78].
+
+[cite_start]Visual confirmation across the multiple models supports these statistical findings[cite: 78, 79]. [cite_start]In the aggregated plots, the empirical data points are plotted alongside color-coded curves: a solid red line for Exponential, green dashes for Weibull, small dark blue dashes for Gamma, and an aqua dash pattern for Log-Normal[cite: 83, 84, 85]. [cite_start]The multi-model Q-Q and P-P plots confirm that both the Weibull and Gamma distributions follow the empirical data closely, with the Gamma distribution showing the most accurate fit in the critical tail regions[cite: 86, 91].
