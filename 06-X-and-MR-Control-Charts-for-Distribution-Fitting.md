@@ -18,3 +18,56 @@
 > **Tutor Insight:** Applying standard Shewhart $3\sigma$ control limits to heavily skewed data creates severe operational challenges. [cite_start]Because Shewhart charts assume an underlying symmetric normal distribution, a positively skewed distribution pushes the actual process tail beyond the theoretical $UCL$, triggering false alarms (inflated Type I error)[cite: 9]. [cite_start]Conversely, the calculated $LCL$ can drop below zero or into a physically impossible zone, rendering it useless for detecting process improvements or systematic shifts (inflated Type II error)[cite: 10]. [cite_start]Inversion of the cumulative distribution function (CDF) from a fitted parametric family represents the statistically rigorous method to correct these control limit distortions[cite: 15, 127].
 
 [cite_start]While exploratory testing indicates that this specific dataset can pass an exponential goodness-of-fit threshold, evaluating a broader selection of alternative skewed distributions (such as Gamma, Weibull, and Log-Normal) provides the necessary foundation for robust, long-term process optimization[cite: 13, 23].
+
+```mermaid
+graph TB
+    A[Collect 50 Lots of MAP Sensor Z-Axis Data] --> B[Generate Initial Shewhart X & MR Chart]
+    B --> C[Analyze Control Chart Architecture]
+    C --> D{Data Points Out of Control & Avoiding LCL?}
+    D -- Yes --> E[Execute Normality & Histograms Diagnostics]
+    D -- No --> F[Maintain Standard Shewhart Limits]
+    E --> G{Data Normally Distributed?}
+    G -- Yes --> F
+    G -- No --> H[Attempt Mathematical Transformations]
+    H --> I{Transformation Successful?}
+    I -- Yes --> J[Construct Standard Charts on Transformed Data]
+    I -- No --> K[Initiate Parameter-Driven Distribution Fitting]
+    K --> L[Evaluate Parametric Families: Exponential, Gamma, Weibull, Log-Normal, Johnson]
+```
+
+```R
+# Initialization and Diagnostic Phase for Non-Normal Process Data
+
+# 1. Package Installation and Environmental Setup
+# fitdistrplus: Used for parametric distribution fitting and estimation
+# SuppDists: Supplemental distributions, specifically providing the Johnson family
+install.packages("fitdistrplus")
+install.packages("SuppDists")
+
+library(fitdistrplus)
+library(SuppDists)
+
+# 2. Data Ingestion
+# Read the MAP sensor z-axis dimensional values (50 consecutive production lots)
+map_data <- read.table("mapsensor.dat", header = FALSE)
+colnames(map_data) <- c("Z_Axis")
+
+# Verify data structure and point count
+print(str(map_data))
+print(length(map_data$Z_Axis))
+
+# 3. Initial Baseline Visualizations (Not Recommended as a Primary Step)
+# Constructing a preliminary chart provides a baseline visual of data behavior
+plot(map_data$Z_Axis, type = "b", main = "Initial X Chart Baseline", 
+     xlab = "Consecutive Production Lots", ylab = "Z-Axis Value (Thousandths of an inch)")
+
+# 4. Diagnostic Phase: Shape and Normality Analysis
+# Calculate core descriptive statistics to evaluate Skewness and Kurtosis
+summary_stats <- summary(map_data$Z_Axis)
+print(summary_stats)
+
+# Generate a frequency histogram to examine empirical distribution shape
+hist(map_data$Z_Axis, breaks = 10, col = "lightgray", freq = TRUE,
+     main = "Process Frequency Histogram: MAP Sensor Z-Axis",
+     xlab = "Coded Z-Axis Dimension")
+```
