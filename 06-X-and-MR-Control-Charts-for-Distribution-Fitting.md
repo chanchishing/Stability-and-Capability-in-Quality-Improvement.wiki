@@ -225,9 +225,11 @@ ppcomp(ft = model_list,
 [cite_start]The Johnson system of distributions represents a highly versatile empirical framework capable of modeling a wide array of non-normal continuous data structures[cite: 277]. [cite_start]Rather than deriving a probability density function from underlying physical principles, the Johnson system operates by applying a monotonic transformation to map a non-normal process variable $X$ directly to a standard normal variable $Z \sim N(0, 1)$[cite: 278]. 
 
 The general architectural equation for the Johnson transformation is expressed as:
+
 $$
 Z = \gamma + \delta \cdot f\left(\frac{X - \xi}{\lambda}\right)
 $$
+
 Where:
 * [cite_start]$\gamma$ is the first shape parameter[cite: 282].
 * [cite_start]$\delta$ is the second shape parameter ($\delta > 0$)[cite: 282].
