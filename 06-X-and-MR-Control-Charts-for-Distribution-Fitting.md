@@ -115,3 +115,10 @@ The combined statistical analysis reveals clear performance differences across t
 * [cite_start]Comparing the Akaike Information Criterion scores reveals that the Gamma distribution achieves the lowest value, identifying it as the mathematically superior model[cite: 76, 77, 78].
 
 [cite_start]Visual confirmation across the multiple models supports these statistical findings[cite: 78, 79]. [cite_start]In the aggregated plots, the empirical data points are plotted alongside color-coded curves: a solid red line for Exponential, green dashes for Weibull, small dark blue dashes for Gamma, and an aqua dash pattern for Log-Normal[cite: 83, 84, 85]. [cite_start]The multi-model Q-Q and P-P plots confirm that both the Weibull and Gamma distributions follow the empirical data closely, with the Gamma distribution showing the most accurate fit in the critical tail regions[cite: 86, 91].
+
+
+| Layer | Diagnostic Tool | Evaluation Objective | Operational Metric |
+| :--- | :--- | :--- | :--- |
+| **1. Relative Superiority** | AIC | [cite_start]Ranks the candidate models against each other to find the most parsimonious fit[cite: 48, 77]. | [cite_start]**Lowest relative value** indicates the best candidate model[cite: 47, 77]. |
+| **2. Absolute Feasibility** | Chi-Square ($\chi^2$) & Anderson-Darling (AD) | [cite_start]Validates whether the chosen candidate model is mathematically plausible or fundamentally flawed[cite: 43, 45]. | [cite_start]**$\chi^2$ $p$-value > 0.05** and **AD "Not Rejected"** status[cite: 44, 75]. |
+| **3. Tail Region Fidelity** | Quantile-Quantile (Q-Q) Plots | [cite_start]Inspects localized fit behavior specifically at the extreme tail boundaries[cite: 53, 91]. | [cite_start]**Visual alignment** of empirical points along the theoretical reference line at the upper/lower tails[cite: 55, 91]. |
