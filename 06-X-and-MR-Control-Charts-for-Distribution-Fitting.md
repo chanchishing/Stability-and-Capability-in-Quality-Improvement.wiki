@@ -385,6 +385,23 @@ graph TB
     B --> C[Execute Gamma Quantile Function qgamma via llocat]
     C --> D[Generate Natural Tolerance Object nt.gamma]
     D --> E[Verify Limits via Histogram Overlay with dgamma Density]
+    E --> F["Calculate Raw Moving Ranges: mr.ms = |X_t - X_t-1|"]
+    F --> G[Perform Descriptive Summary & Exponential Fit on mr.ms]
+    G --> H[Extract Exponential Rate Parameter & Calculate Limits]
+    H --> I[Initialize Final SPC Charting Routine]
+    I --> J[Configure Individuals Chart: Center Line = Median, Limits = Gamma Quantiles]
+    I --> K[Configure Moving Range Chart: Limits = Exponential Quantiles]
+    J --> L[Generate Completed Non-Normal X / MR Control Chart]
+    K --> L
+```
+
+
+```mermaid
+graph TB
+    A[Extract Best-Fit Gamma Parameters: Shape & Rate] --> B[Configure Quantile Vector: p=0.00135, lower.tail=FALSE]
+    B --> C[Execute Gamma Quantile Function qgamma via llocat]
+    C --> D[Generate Natural Tolerance Object nt.gamma]
+    D --> E[Verify Limits via Histogram Overlay with dgamma Density]
     E --> F[Calculate Raw Moving Ranges: mr.ms = |X_t - X_t-1|]
     F --> G[Perform Descriptive Summary & Exponential Fit on mr.ms]
     G --> H[Extract Exponential Rate Parameter & Calculate Limits]
