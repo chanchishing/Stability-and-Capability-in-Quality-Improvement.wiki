@@ -123,3 +123,99 @@ The rule of thumb is to choose the distribution with the lowest AIC[cite: 165], 
 | **1. Relative Superiority** | AIC | [cite_start]Ranks the candidate models against each other to find the most parsimonious fit[cite: 48, 77]. | [cite_start]**Lowest relative value** indicates the best candidate model[cite: 47, 77]. |
 | **2. Absolute Feasibility** | Chi-Square ($\chi^2$) & Anderson-Darling (AD) | [cite_start]Validates whether the chosen candidate model is mathematically plausible or fundamentally flawed[cite: 43, 45]. | [cite_start]**$\chi^2$ $p$-value > 0.05** and **AD "Not Rejected"** status[cite: 44, 75]. |
 | **3. Tail Region Fidelity** | Quantile-Quantile (Q-Q) Plots | [cite_start]Inspects localized fit behavior specifically at the extreme tail boundaries[cite: 53, 91]. | [cite_start]**Visual alignment** of empirical points along the theoretical reference line at the upper/lower tails[cite: 55, 91]. |
+
+```mermaid
+graph TB
+    A[Initiate GoF Framework for Continuous Distributions] --> B[Fit Exponential Distribution via MLE]
+    B --> C[Extract GoF Statistics: Chi-Square p-value, AD Test, AIC]
+    C --> D[Generate Graphical Diagnostics: CDF, PDF, Q-Q, P-P]
+    D --> E[Expand Analysis to Multi-Distribution Framework]
+    E --> F[Fit Weibull fit.W, Gamma fit.G, Log-Normal fit.LN via MLE]
+    F --> G[Aggregate Models into a Unified List using c Function]
+    G --> H[Execute Consolidated gofstat Calculation]
+    H --> I[Analyze Numerical Criteria]
+    I --> I1[Chi-Square: All candidates viable]
+    I --> I2[AD Test: Rejects Exponential; Gamma & Weibull Not Rejected]
+    I --> I3[AIC Score: Gamma distribution achieves minimum value]
+    I --> J[Generate Consolidated Visual Curves]
+    J --> K[Evaluate Tail Regions on Multi-Model Q-Q & P-P Plots]
+    K --> L[Select Gamma Distribution for Individuals Limit Calculation]
+```
+
+```R
+# Industrial Quality Engineering - Lecture 6 Section 2
+# Goodness-of-Fit (GoF) Framework Implementation (Single & Multi-Distribution)
+
+# Prerequisites: Ensure map_data object from Section 1 is loaded in environment
+# map_data <- read.table("mapsensor.dat", header = FALSE)
+# colnames(map_data) <- c("Z_Axis")
+
+# ==========================================
+# 2.1 Single Distribution Modeling: Exponential
+# ==========================================
+
+# Fit the empirical data to an Exponential distribution using MLE
+fit.exp <- fitdist(data = map_data$Z_Axis, distr = "exp", method = "mle")
+
+# Display the maximum likelihood parameter estimate (rate = 1/mean)
+print(summary(fit.exp))
+
+# Extract standalone goodness-of-fit statistics for the Exponential model
+gof.exp <- gofstat(f = fit.exp, fitnames = "exponential")
+
+# Output individual metrics to console
+cat("Exponential Chi-Square p-value:", gof.exp$chisqpval, "\n")
+cat("Exponential Anderson-Darling Result:", gof.exp$ad, "\n")
+cat("Exponential AIC Score:", gof.exp$aic, "\n")
+
+# Base Single-Distribution Visual Diagnostics
+# Generates a 2x2 grid displaying Density, CDF, Q-Q, and P-P comparisons
+plot(fit.exp)
+
+
+# ==========================================
+# 2.3 Multi-Distribution Comparative Analysis
+# ==========================================
+
+# Fit alternative positively-skewed distributions available in base R stats
+fit.W  <- fitdist(data = map_data$Z_Axis, distr = "weibull", method = "mle")
+fit.G  <- fitdist(data = map_data$Z_Axis, distr = "gamma", method = "mle")
+fit.LN <- fitdist(data = map_data$Z_Axis, distr = "lnorm", method = "mle")
+
+# Consolidate all fitted models into a single collection for evaluation
+model_list <- list(fit.exp, fit.W, fit.G, fit.LN)
+model_names <- c("exponential", "weibull", "gamma", "lnorm")
+
+# Calculate comprehensive statistical metrics across all 4 candidates
+gof.out <- gofstat(f = model_list, fitnames = model_names)
+
+# Display complete GoF summary matrix (Chi-sq, AD, and AIC rankings)
+print(gof.out)
+
+
+# Consolidated Graphical Diagnostics for Multi-Model Selection
+# 1. Multi-Model Cumulative Distribution Function (CDF) Comparison
+cdfcomp(ft = model_list, 
+        legendtext = model_names, 
+        main = "Empirical vs. Theoretical CDFs",
+        col = c("red", "green", "darkblue", "aquamarine"),
+        lty = c(1, 2, 3, 4))
+
+# 2. Multi-Model Probability Density Function (PDF) Comparison
+denscomp(ft = model_list, 
+         legendtext = model_names,
+         main = "Empirical Histograms vs. Theoretical Densities",
+         col = c("red", "green", "darkblue", "aquamarine"))
+
+# 3. Multi-Model Quantile-Quantile (Q-Q) Plot (Critical for Tail Inspection)
+qqcomp(ft = model_list, 
+       legendtext = model_names,
+       main = "Theoretical vs. Empirical Quantiles (Q-Q Plot)",
+       col = c("red", "green", "darkblue", "aquamarine"))
+
+# 4. Multi-Model Probability-Probability (P-P) Plot (Central Tendency Inspection)
+ppcomp(ft = model_list, 
+       legendtext = model_names,
+       main = "Theoretical vs. Empirical Probabilities (P-P Plot)",
+       col = c("red", "green", "darkblue", "aquamarine"))
+```
