@@ -231,10 +231,10 @@ Z = \gamma + \delta \cdot f\left(\frac{X - \xi}{\lambda}\right)
 $$
 
 Where:
-* [cite_start]$\gamma$ is the first shape parameter[cite: 282].
-* [cite_start]$\delta$ is the second shape parameter ($\delta > 0$)[cite: 282].
-* [cite_start]$\xi$ is the continuous location parameter[cite: 282].
-* [cite_start]$\lambda$ is the continuous scale parameter ($\lambda > 0$)[cite: 282].
+* [cite_start] $\gamma$ is the first shape parameter[cite: 282].
+* [cite_start] $\delta$ is the second shape parameter ($\delta > 0$)[cite: 282].
+* [cite_start] $\xi$ is the continuous location parameter[cite: 282].
+* [cite_start] $\lambda$ is the continuous scale parameter ($\lambda > 0$)[cite: 282].
 
 [cite_start]The system organizes the mathematical universe into distinct functional families based on the choice of the transformation function $f(y)$[cite: 278]:
 1. [cite_start]**Unbounded Family ($S_U$):** Designed for data fields whose values can theoretically extend to infinity in both directions ($-\infty < X < \infty$)[cite: 279]. 
