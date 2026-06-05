@@ -395,7 +395,6 @@ graph TB
 ```
 
 ```R
-# Industrial Quality Engineering - Lecture 6 Section 4
 # Quantile-Based Control Limits and Non-Normal X / MR Chart Construction
 
 # Prerequisites: Ensure fit.G (Gamma fit) from Section 2 is active in the environment
