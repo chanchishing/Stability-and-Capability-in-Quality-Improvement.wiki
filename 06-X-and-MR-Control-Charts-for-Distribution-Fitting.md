@@ -218,3 +218,37 @@ ppcomp(ft = model_list,
        main = "Theoretical vs. Empirical Probabilities (P-P Plot)",
        col = c("red", "green", "darkblue", "aquamarine"))
 ```
+
+## 3. Advanced Parametric Modeling: The Johnson Family of Distributions
+
+### 3.1 Mathematical Architecture and Transformation Mechanics
+[cite_start]The Johnson system of distributions represents a highly versatile empirical framework capable of modeling a wide array of non-normal continuous data structures[cite: 277]. [cite_start]Rather than deriving a probability density function from underlying physical principles, the Johnson system operates by applying a monotonic transformation to map a non-normal process variable $X$ directly to a standard normal variable $Z \sim N(0, 1)$[cite: 278]. 
+
+The general architectural equation for the Johnson transformation is expressed as:
+$$
+Z = \gamma + \delta \cdot f\left(\frac{X - \xi}{\lambda}\right)
+$$
+Where:
+* [cite_start]$\gamma$ is the first shape parameter[cite: 282].
+* [cite_start]$\delta$ is the second shape parameter ($\delta > 0$)[cite: 282].
+* [cite_start]$\xi$ is the continuous location parameter[cite: 282].
+* [cite_start]$\lambda$ is the continuous scale parameter ($\lambda > 0$)[cite: 282].
+
+[cite_start]The system organizes the mathematical universe into distinct functional families based on the choice of the transformation function $f(y)$[cite: 278]:
+1. [cite_start]**Unbounded Family ($S_U$):** Designed for data fields whose values can theoretically extend to infinity in both directions ($-\infty < X < \infty$)[cite: 279]. 
+2. [cite_start]**Bounded Family ($S_B$):** Tailored for data sets constrained by explicit physical boundaries on the lower tail, upper tail, or both tails ($\xi < X < \xi + \lambda$)[cite: 280].
+3. [cite_start]**Log-Normal Family ($S_L$):** Maps directly to a standard log-normal profile ($X > \xi$)[cite: 281].
+
+> [cite_start]**Tutor Insight:** Note an important correction regarding a common transposition error found in introductory literature and lecture delivery[cite: 279, 280]. [cite_start]The unbounded family ($S_U$) uses the inverse hyperbolic sine transformation, $f(y) = \sinh^{-1}(y)$, which allows the domain to span infinitely[cite: 279, 280]. [cite_start]Conversely, the bounded family ($S_B$) relies on the logit (logistic) transformation, $f(y) = \ln\left(\frac{y}{1-y}\right)$, which mathematically compresses an infinite normal distribution into a strictly finite interval $[ \xi, \xi + \lambda ]$[cite: 279, 280]. Accurate mathematical definition of these functions is essential when deploying automated optimization algorithms to prevent boundary convergence failures.
+
+### 3.2 Quantile Matching Estimation (QME) Implementation in R
+[cite_start]When fitting a Johnson distribution to process data, traditional Maximum Likelihood Estimation (MLE) often encounters severe numerical convergence obstacles due to the high inter-dependence of its four parameters[cite: 220, 282]. [cite_start]Consequently, Quantile Matching Estimation (QME) is utilized as the preferred optimization framework[cite: 297]. 
+
+The implementation process follows a precise two-stage computing model:
+1. [cite_start]**Initial Parameter Discovery:** The `johnson.fit` function from the `SuppDists` package performs an exploratory analysis on the empirical dataset to select the most appropriate Johnson family and generate baseline parameter estimates[cite: 284, 290, 291]. [cite_start]For the MAP sensor dataset, this function isolates an unbounded ($S_U$) curve layout[cite: 293].
+2. [cite_start]**Quantile Matching Optimization:** The calculated initial parameters are passed into the `fitdist` function within the `fitdistrplus` package[cite: 294, 296]. [cite_start]Rather than evaluating every individual data point, the optimization engine optimizes parameter matching at four specific percentiles: $25\%$, $50\%$, $75\%$, and $99\%$[cite: 297]. [cite_start]The upper limit is set at $0.99$ because setting it exactly to $1.00$ implies a $100^{\text{th}}$ percentile limit, which creates an unresolvable mathematical boundary error in an unbounded continuous distribution[cite: 298].
+
+### 3.3 Boundary Constraints and Physical Feasibility Verification
+[cite_start]Once the QME engine finishes optimizing, the resulting mathematical model must be verified against physical process constraints before calculating control limits[cite: 311]. [cite_start]While the Johnson $S_U$ model may deliver acceptable absolute goodness-of-fit metrics (such as a viable Chi-Square $p$-value and a low AIC score), visual density plots reveal a major flaw[cite: 303, 306].
+
+[cite_start]The optimized Johnson $S_U$ curve assigns positive probability density to negative values, resulting in a theoretical lower natural process limit ($LNPL$) that falls below zero ($LNPL < 0$)[cite: 307]. [cite_start]Because the MAP sensor $z$-axis spatial dimension measures physical thickness coded in positive integers, a negative measurement is physically impossible[cite: 191, 306, 308]. [cite_start]This demonstrates that a distribution can be mathematically optimal while remaining physically invalid for factory deployment[cite: 306, 308]. [cite_start]As a result, the Johnson $S_U$ distribution is rejected, and the Gamma distribution is selected as the optimal model for the Individuals chart[cite: 350].
