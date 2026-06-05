@@ -378,3 +378,106 @@ The chart configuration uses a combination of quantile limits and a robust cente
    * **Control Limits:** The control limits are set to the exact exponential quantile points ($LCL_{MR} = LNPL_{\text{Exponential}}$ and $UCL_{MR} = UNPL_{\text{Exponential}}$).
 
 This completes the distribution fitting workflow, providing a mathematically sound Phase I control chart tailored to the non-normal behavior of the manufacturing process.
+
+```mermaid
+graph TB
+    A[Extract Best-Fit Gamma Parameters: Shape & Rate] --> B[Configure Quantile Vector: p=0.00135, lower.tail=FALSE]
+    B --> C[Execute Gamma Quantile Function qgamma via llocat]
+    C --> D[Generate Natural Tolerance Object nt.gamma]
+    D --> E[Verify Limits via Histogram Overlay with dgamma Density]
+    E --> F[Calculate Raw Moving Ranges: mr.ms = |X_t - X_t-1|]
+    F --> G[Perform Descriptive Summary & Exponential Fit on mr.ms]
+    G --> H[Extract Exponential Rate Parameter & Calculate Limits]
+    H --> I[Initialize Final SPC Charting Routine]
+    I --> J[Configure Individuals Chart: Center Line = Median, Limits = Gamma Quantiles]
+    I --> K[Configure Moving Range Chart: Limits = Exponential Quantiles]
+    J & K --> L[Generate Completed Non-Normal X / MR Control Chart]
+```
+
+```R
+# Industrial Quality Engineering - Lecture 6 Section 4
+# Quantile-Based Control Limits and Non-Normal X / MR Chart Construction
+
+# Prerequisites: Ensure fit.G (Gamma fit) from Section 2 is active in the environment
+# library(fitdistrplus)
+# library(llocat)
+
+# ==========================================
+# 4.2 Quantile Extraction and Gamma Limits
+# ==========================================
+
+# Extract the shape and rate parameter estimates from the Gamma fit object
+gamma_shape <- fit.G$estimate[1]
+gamma_rate  <- fit.G$estimate[2]
+
+# Define the custom quantile evaluation wrapper for the Gamma distribution
+# Sets alpha risk at 0.00135 per tail to match the 99.73% standard tolerance
+gamma_quantile_fn <- function(p, lower.tail = FALSE) {
+  qgamma(p, shape = gamma_shape, rate = gamma_rate, lower.tail = lower.tail)
+}
+
+# Compute the exact upper and lower natural process limits using llocat
+nt.gamma <- natural.tolerance(f = gamma_quantile_fn, p = 0.00135, lower.tail = FALSE)
+print(nt.gamma)
+
+# Extract the specific numeric limits for deployment
+lcl_X <- nt.gamma$LNPL
+ucl_X <- nt.gamma$UNPL
+
+# Visual Validation: Overlay the calculated limits on the process histogram
+hist(map_data$Z_Axis, breaks = 10, freq = FALSE, col = "lightgray",
+     main = "Gamma Limits Verification Histogram", xlab = "Coded Z-Axis Values")
+abline(v = c(lcl_X, ucl_X), col = "blue", lty = 2, lwd = 2)
+curve(dgamma(x, shape = gamma_shape, rate = gamma_rate), col = "darkblue", lwd = 2, add = TRUE)
+
+
+# ==========================================
+# 4.3 Moving Range Vector Modeling
+# ==========================================
+
+# Calculate successive absolute differences to extract the process moving ranges
+mr.ms <- abs(diff(map_data$Z_Axis))
+
+# Execute descriptive summary to check initial parameters
+summary(mr.ms)
+
+# Perform goodness-of-fit testing for exponentiality on the MR vector
+fit.mr_exp <- fitdist(data = mr.ms, distr = "exp", method = "mle")
+mr_rate <- fit.mr_exp$estimate[1]
+
+# Calculate exact exponential natural tolerance limits for the MR chart
+exponential_quantile_fn <- function(p, lower.tail = FALSE) {
+  qexp(p, rate = mr_rate, lower.tail = lower.tail)
+}
+nt.mr_exp <- natural.tolerance(f = exponential_quantile_fn, p = 0.00135, lower.tail = FALSE)
+
+lcl_MR <- nt.mr_exp$LNPL
+ucl_MR <- nt.mr_exp$UNPL
+
+# Visual Validation for Moving Range Fit
+hist(mr.ms, breaks = 10, freq = FALSE, col = "lightgray",
+     main = "Moving Range Exponential Fit Validation", xlab = "Moving Range Values")
+abline(v = c(lcl_MR, ucl_MR), col = "red", lty = 2, lwd = 2)
+hist.add.distribution.curve(data = mr.ms, distr = "exp", rate = mr_rate, col = "darkred")
+
+
+# ==========================================
+# 4.4 Final Non-Normal Control Chart Construction
+# ==========================================
+
+# Establish the process median as the robust individual chart center line
+center_median <- median(map_data$Z_Axis)
+
+# Generate the non-normal individuals and moving range control chart
+spc.chart.variables.individual.and.movingrange.generic.simple(
+  data.x       = map_data$Z_Axis,
+  data.mr      = mr.ms,
+  cl.x         = center_median,
+  lcl.x        = lcl_X,
+  ucl.x        = ucl_X,
+  lcl.mr       = lcl_MR,
+  ucl.mr       = ucl_MR,
+  main.x       = "Individuals Chart (Gamma Distributed Limits)",
+  main.mr      = "Moving Range Chart (Exponential Distributed Limits)"
+)
+```
