@@ -143,7 +143,6 @@ graph TB
 ```
 
 ```R
-# Industrial Quality Engineering - Lecture 6 Section 2
 # Goodness-of-Fit (GoF) Framework Implementation (Single & Multi-Distribution)
 
 # Prerequisites: Ensure map_data object from Section 1 is loaded in environment
