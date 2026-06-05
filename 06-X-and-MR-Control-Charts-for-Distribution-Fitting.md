@@ -402,7 +402,7 @@ graph TB
     B --> C[Execute Gamma Quantile Function qgamma via llocat]
     C --> D[Generate Natural Tolerance Object nt.gamma]
     D --> E[Verify Limits via Histogram Overlay with dgamma Density]
-    E --> F[Calculate Raw Moving Ranges: mr.ms = |X_t - X_t-1|]
+    E --> F["Calculate Raw Moving Ranges: mr.ms = |X_t - X_t-1|"]
     F --> G[Perform Descriptive Summary & Exponential Fit on mr.ms]
     G --> H[Extract Exponential Rate Parameter & Calculate Limits]
     H --> I[Initialize Final SPC Charting Routine]
