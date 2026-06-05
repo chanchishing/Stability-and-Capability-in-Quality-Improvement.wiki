@@ -480,3 +480,57 @@ spc.chart.variables.individual.and.movingrange.generic.simple(
   main.mr      = "Moving Range Chart (Exponential Distributed Limits)"
 )
 ```
+
+## 5. Calculation of Natural Tolerance Limits for Fitted Distributions
+
+### 5.1 Theoretical Framework of Natural Process Tolerance Limits
+When a manufacturing process exhibits non-normal behavior and cannot be effectively transformed, traditional Shewhart control limits calculated via $\mu \pm 3\sigma$ become invalid. To accurately establish Phase I baseline boundaries without distorting tail risks, we compute the **Natural Process Tolerance Limits** ($NTL$). 
+
+The natural tolerance limits are defined mathematically as the two precise quantile points or position points on a probability distribution between which exactly $99.73\%$ of the process data will fall. This threshold ensures that under stable operating conditions, the total alpha risk ($\alpha = 0.0027$) matches standard statistical quality control practices. To determine the final control limits, the natural tolerance of each candidate parametric distribution must be calculated and systematically compared. The engineer must evaluate both the numerical limits produced and how well the distribution models the critical tail regions of the data.
+
+### 5.2 Quantile Estimation and Parameterization of the Johnson Family
+To compute the natural tolerance limits for a fitted distribution, we construct a customized quantile function wrapper in R utilizing the specific parameters estimated from the data. For the Johnson family of curves, this involves extracting four distinct parameters:
+* **Gamma ($\gamma$):** The first shape parameter.
+* **Delta ($\delta$):** The second shape parameter.
+* **Xi ($\xi$):** The process location parameter.
+* **Lambda ($\lambda$):** The process scale parameter.
+
+To extract both the lower and upper limits simultaneously from the inverse cumulative distribution function, the probability values must be properly isolated. First, a target baseline probability value ($p = 0.00135$) is defined for use within the quantile function. Second, the lower tail area parameter is explicitly configured as `lower.tail = FALSE`. Passing $p = 0.00135$ with `lower.tail = FALSE` through the model parameters instructs R to compute the exact positions for both the lower and upper boundaries.
+
+The custom wrapper passes these configured inputs into the specialized Johnson quantile function (`qJohnson`). This wrapper function is then executed within the `natural.tolerance` engine from the `LOLcat` package. The engine processes the function to generate a unified output object named `nt.john`, from which the explicit Lower Natural Process Limit ($LNPL$) and Upper Natural Process Limit ($UNPL$) are pulled for engineering evaluation.
+
+### 5.3 Visual Boundary Validation and Physical Constraints
+Before deploying any calculated natural tolerance limits to a live factory control chart, they must be validated visually against the empirical distribution of the raw process data. This validation is performed by generating an empirical frequency histogram of the `mapsensor` data and plotting the calculated $LNPL$ and $UNPL$ values directly over it. The continuous probability density function of the distribution is then plotted over the top of the histogram using the `plot` function combined with the density function (`dJohnson`). To properly capture and display the full behavior of the curve, the engineer must iteratively adjust the $x$-limit (`xlim`) and $y$-limit (`ylim`) values. For the Johnson unbounded curve, the evaluation range for $x$ must be varied from $-2$ to $10$.
+
+During visual and numerical inspection of the Johnson unbounded curve fit, a fundamental conflict with physical manufacturing reality is revealed:
+* The continuous probability density function curve drops below zero on the horizontal axis.
+* The model yields a negative value for the Lower Natural Process Limit ($LNPL < 0$).
+
+Because the MAP sensor z-axis dataset represents physical spatial measurements that cannot logistically be less than zero, an $LNPL$ in negative territory makes no sense for the process data. Consequently, despite its mathematical flexibility, the Johnson unbounded distribution is determined to be the wrong fit for this manufacturing process.
+
+### 5.4 Quantile Extraction Loop for Gamma and Alternative Distributions
+Because the Johnson curve fails physical boundary validation, the parameter extraction and quantile evaluation loop must be applied to the remaining candidate distributions. For the Gamma distribution, the extraction follows a structured workflow:
+
+1. **Parameter Extraction:** The shape parameter ($\alpha$) and the rate parameter ($\beta$) are isolated from the maximum likelihood estimation output. The first value is extracted for the shape, and the second value is extracted for the rate.
+2. **Quantile Function Construction:** These extracted parameter values are passed directly into the standard Gamma quantile function (`qgamma`).
+3. **Natural Tolerance Execution:** The target risk profile is set identically to the previous model, using a baseline probability of $0.00135$ and specifying `lower.tail = FALSE`. This quantile function is processed through the `natural.tolerance` function to generate a dedicated output object named `nt.gamma`.
+4. **Limit Isolation:** The resulting lower natural process limit is pulled out to serve as the lower control limit ($LCL$) for the individuals chart, and the upper natural process limit is pulled out to serve as the upper control limit ($UCL$).
+
+To verify that these Gamma limits align with physical constraints, a confirmation histogram is constructed. The histogram is configured with its first midpoint explicitly set at $0$ to respect the non-negative boundary, a descriptive title is added, and the vertical axis is configured to output probability density. Finally, the continuous Gamma density function curve is plotted over the top of the histogram to confirm visual alignment. This complete parameterization, limit extraction, and visual validation process is repeated systematically for the exponential distribution, the Weibull distribution, and the Log-Normal distribution to identify the optimal model.
+
+---
+
+### Process Flowchart: Natural Tolerance Limit Calculation and Validation Pipeline
+
+```mermaid
+graph TD
+    A[Establish Risk Baseline: p=0.00135, lower.tail=FALSE] --> B[Extract Fitted Model Parameters from Phase I Data]
+    B --> C[Construct Parametric Quantile Wrapper Function]
+    C --> D[Execute LOLcat::natural.tolerance Function]
+    D --> E[Extract Numeric Limits: LNPL & UNPL]
+    E --> F[Generate Frequency Density Histogram of Process Data]
+    F --> G[Overlay Continuous Probability Density Curve via plot/curve]
+    G --> H{Verify Tail Alignment & Physical Boundaries}
+    H -->|Boundary Mismatch: e.g., LNPL < 0| I[Reject Distribution Model]
+    H -->|Valid Boundary & Clean Tail Alignment| J[Retain Limits for Control Chart Comparison]
+```
