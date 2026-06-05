@@ -78,9 +78,11 @@ hist(map_data$Z_Axis, breaks = 10, col = "lightgray", freq = TRUE,
 [cite_start]To establish a analytical baseline for non-normal process adjustment, a goodness-of-fit test is performed on a single distribution model[cite: 25, 27]. [cite_start]The initial candidate evaluated for the MAP sensor dataset is the Exponential distribution[cite: 26]. [cite_start]Parametric modeling is executed using the `fitdistrplus` package via its core `fitdist` function[cite: 28]. [cite_start]This function requires two primary arguments: the target empirical vector and a character string defining the target parametric family[cite: 29, 30].
 
 [cite_start]The fitting engine applies the Maximum Likelihood Estimation (MLE) method to determine the distribution parameters[cite: 37]. For the Exponential distribution, MLE optimizes the single rate parameter $\lambda$, where:
+
 $$
 \lambda = \frac{1}{\mu}
 $$
+
 [cite_start]This rate parameter represents the reciprocal of the process mean[cite: 38]. [cite_start]The resulting model object is stored systematically as `fit.exp`[cite: 36].
 
 ### 2.2 Mathematical and Graphic GoF Evaluators
