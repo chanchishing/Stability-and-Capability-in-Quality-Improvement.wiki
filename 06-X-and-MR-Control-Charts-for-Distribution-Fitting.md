@@ -377,8 +377,7 @@ The chart configuration uses a combination of quantile limits and a robust cente
    * **Center Line ($CL$):** The center line is set to the standard center line of the exponential moving range distribution.
    * **Control Limits:** The control limits are set to the exact exponential quantile points ($LCL_{MR} = LNPL_{\text{Exponential}}$ and $UCL_{MR} = UNPL_{\text{Exponential}}$).
 
-This completes the distribution fitting workflow, providing a mathematically sound Phase I control chart tailored to the non-normal behavior of the manufacturing process.
-
+> **Tutor Insight:** > Pay close attention to why we swap the Mean ($\mu$) for the Median when establishing the Center Line ($CL$) on a non-normal Individuals chart. In a standard Normal chart, the mean and median are identical because the distribution is perfectly symmetric. However, in a heavily right-skewed distribution like Gamma, the long tail pulls the mean upward, positioning it well above the bulk of your data points. If you utilize the mean as your center line, more than half of your stable production points will look like they are running "below average," which distorts run-rule analysis. Using the Median ensures your center line represents the true $50^{\text{th}}$ percentile of your manufacturing process.
 
 ```mermaid
 graph TB
