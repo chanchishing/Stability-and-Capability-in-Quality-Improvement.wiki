@@ -354,9 +354,11 @@ To ensure these limits are mathematically sound and align with physical process 
 
 ### 4.3 Modeling the Companion Moving Range ($MR$) Distribution
 An Individuals ($X$) control chart cannot be used alone on the factory floor; it must always be paired with a companion Moving Range ($MR$) chart to monitor process variability over time. The moving range is calculated by taking the absolute value of the differences between consecutive production lots:
+
 $$
 MR_t = |X_t - X_{t-1}|
 $$
+
 For the MAP sensor dataset, these calculated moving range values are stored in a dedicated vector named `mr.ms`. 
 
 Even when individual measurements follow a multi-parameter distribution like Gamma or Weibull, the moving ranges represent the magnitude of successive differences. As a result, the moving range data exhibits an extreme positive skew with a high concentration near zero, closely tracking an Exponential profile.
