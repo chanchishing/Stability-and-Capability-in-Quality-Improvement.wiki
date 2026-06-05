@@ -116,6 +116,7 @@ The combined statistical analysis reveals clear performance differences across t
 
 [cite_start]Visual confirmation across the multiple models supports these statistical findings[cite: 78, 79]. [cite_start]In the aggregated plots, the empirical data points are plotted alongside color-coded curves: a solid red line for Exponential, green dashes for Weibull, small dark blue dashes for Gamma, and an aqua dash pattern for Log-Normal[cite: 83, 84, 85]. [cite_start]The multi-model Q-Q and P-P plots confirm that both the Weibull and Gamma distributions follow the empirical data closely, with the Gamma distribution showing the most accurate fit in the critical tail regions[cite: 86, 91].
 
+The rule of thumb is to choose the distribution with the lowest AIC[cite: 165], then conduct statistical test to validate. The selection of fit requires checking three independent layers:
 
 | Layer | Diagnostic Tool | Evaluation Objective | Operational Metric |
 | :--- | :--- | :--- | :--- |
