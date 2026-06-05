@@ -327,3 +327,52 @@ curve(dJohnson(x, parms = initial_parms),
 # Visual Inspection Check: Observe whether the dark red curve extends into negative x territory
 abline(v = 0, col = "black", lty = 2, lwd = 1.5)
 ```
+
+## 4. Quantile-Based Control Limits and Non-Normal Individuals / Moving Range Charts
+
+### 4.1 The Statistical Mechanics of Non-Normal Tolerance Limits
+In traditional Shewhart control charting, control limits are established at $\mu \pm 3\sigma$ under the assumption that the underlying process follows a symmetric Normal distribution. This standard configuration ensures that exactly $99.73\%$ of the process data falls within the control limits, leaving an alpha risk ($\alpha$) of $0.00135$ (or $0.135\%$) in each tail. 
+
+When dealing with a non-normal, skewed distribution—such as the Gamma model chosen for the MAP sensor individual values—using the standard deviation ($\sigma$) to calculate limits fails completely. Because the distribution is asymmetric, adding and subtracting $3\sigma$ creates incorrect control limits that do not match the true tail areas, resulting in high false alarm rates or missed out-of-control signals.
+
+To maintain the exact standard $\alpha = 0.0027$ error rate across non-normal charts, we replace the standard $\pm 3\sigma$ calculation with exact quantile limits derived from the distribution's Cumulative Distribution Function ($CDF$). These natural tolerance limits represent the two position points on a distribution between which exactly $99.73\%$ of the process data falls. The limits are defined as:
+* **Lower Natural Process Limit ($LNPL$):** The $0.135^{\text{th}}$ percentile of the fitted distribution ($p = 0.00135$).
+* **Upper Natural Process Limit ($UNPL$):** The $99.865^{\text{th}}$ percentile of the fitted distribution ($p = 0.99865$, calculated by setting $p = 0.00135$ with the argument `lower.tail = FALSE`).
+
+By applying these exact mathematical percentiles, the chart limits adjust perfectly to the skewness of the underlying process curve, ensuring that exactly $99.73\%$ of production data remains bounded during stable operation.
+
+### 4.2 Parameter Extraction and Quantile Function Wrapping
+To calculate these non-normal limits in R, the parameters from the fitted maximum likelihood models must be extracted and passed into their respective inverse cumulative distribution functions (the quantile functions). 
+
+For the Gamma distribution modeling the individual measurements, the process follows a structured extraction loop:
+1. The estimated parameters are retrieved from the fit object: the first value represents the shape parameter ($\alpha$) and the second value represents the rate parameter ($\beta$).
+2. These parameter values are passed directly into the Gamma quantile function (`qgamma`).
+3. The target probability values are configured using a baseline $p = 0.00135$ with `lower.tail = FALSE` to isolate both the lower and upper tails.
+4. The `natural.tolerance` function within the `llocat` package evaluates this quantile function model to compile the formal limits into a unified object named `nt.gamma`.
+
+To ensure these limits are mathematically sound and align with physical process constraints, they must be validated visually. This is accomplished by plotting the extracted $LNPL$ and $UNPL$ values directly onto the process histogram alongside the fitted continuous density curve (`dgamma`). This verification step ensures that the calculated limits match the actual data distribution and do not extend into physically impossible zones (such as values below zero).
+
+### 4.3 Modeling the Companion Moving Range ($MR$) Distribution
+An Individuals ($X$) control chart cannot be used alone on the factory floor; it must always be paired with a companion Moving Range ($MR$) chart to monitor process variability over time. The moving range is calculated by taking the absolute value of the differences between consecutive production lots:
+$$
+MR_t = |X_t - X_{t-1}|
+$$
+For the MAP sensor dataset, these calculated moving range values are stored in a dedicated vector named `mr.ms`. 
+
+Even when individual measurements follow a multi-parameter distribution like Gamma or Weibull, the moving ranges represent the magnitude of successive differences. As a result, the moving range data exhibits an extreme positive skew with a high concentration near zero, closely tracking an Exponential profile.
+
+To verify this behavior, a descriptive summary and histogram analysis are performed on the `mr.ms` vector. Once the data is confirmed to be exponential, a goodness-of-fit test is conducted to verify its exponentiality and calculate the single rate parameter ($\lambda_{MR} = 1/\mu_{MR}$). A dedicated function within the `llocat` package is then used to extract the exact exponential natural tolerance limits ($LNPL_{MR}$ and $UNPL_{MR}$). These limits are also checked visually by overlaying the exponential curve using the `hist.add.distribution.curve` function to ensure an accurate fit.
+
+### 4.4 Constructing the Final Non-Normal Control Chart
+Once the natural tolerance limits for both individual values and moving ranges are verified, the final non-normal control chart is generated using the specialized package function `spc.chart.variables.individual.and.movingrange.generic.simple`. 
+
+The chart configuration uses a combination of quantile limits and a robust center line:
+
+1. **The Individuals ($X$) Chart:**
+   * **Center Line ($CL$):** The process **median** is used instead of the mean. In a highly skewed distribution, the mean is pulled heavily toward the elongated right tail, making it unrepresentative of the central process tendency. The median represents the true $50^{\text{th}}$ percentile checkpoint of the non-normal process.
+   * **Control Limits:** The control limits are set directly to the extracted Gamma percentiles ($LCL_X = LNPL_{\text{Gamma}}$ and $UCL_X = UNPL_{\text{Gamma}}$).
+2. **The Moving Range ($MR$) Chart:**
+   * **Center Line ($CL$):** The center line is set to the standard center line of the exponential moving range distribution.
+   * **Control Limits:** The control limits are set to the exact exponential quantile points ($LCL_{MR} = LNPL_{\text{Exponential}}$ and $UCL_{MR} = UNPL_{\text{Exponential}}$).
+
+This completes the distribution fitting workflow, providing a mathematically sound Phase I control chart tailored to the non-normal behavior of the manufacturing process.
