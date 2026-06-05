@@ -252,3 +252,78 @@ The implementation process follows a precise two-stage computing model:
 
 ### 3.3 Boundary Constraints and Physical Feasibility Verification
 [cite_start]Once the QME engine finishes optimizing, the resulting mathematical model must be verified against physical process constraints before calculating control limits[cite: 311]. [cite_start]In our MAP sensor case study, while the Johnson $S_U$ model may deliver acceptable absolute goodness-of-fit metrics (such as a viable Chi-Square $p$-value and a low AIC score), visual density plots reveal a major flaw[cite: 303, 306]. [cite_start]The optimized Johnson $S_U$ curve assigns positive probability density to negative values, resulting in a theoretical lower natural process limit ($LNPL$) that falls below zero ($LNPL < 0$)[cite: 307]. [cite_start]Because the MAP sensor $z$-axis spatial dimension measures physical thickness coded in positive integers, a negative measurement is physically impossible[cite: 191, 306, 308]. [cite_start]This demonstrates that a distribution can be mathematically optimal while remaining physically invalid for factory deployment[cite: 306, 308]. [cite_start]As a result, the Johnson $S_U$ distribution is rejected, and the Gamma distribution is selected as the optimal model for the Individuals chart[cite: 350].
+
+```mermaid
+graph TB
+    A[Execute johnson.fit via SuppDists Package] --> B[Extract Initial Structural Shape Parameters]
+    B --> C[Determine Target Johnson Curve Family: S_U Unbounded]
+    C --> D[Initialize fitdist Optimization with method='qme']
+    D --> E[Define Fixed Quantile Intercepts: 0.25, 0.50, 0.75, 0.99]
+    E --> F[Run Quantile Matching Optimization Engine]
+    F --> G[Extract Continuous Parameters: Gamma, Delta, Xi, Lambda]
+    G --> H[Run Goodness-of-Fit Tests: Chi-Square, AD, AIC]
+    H --> I[Conduct Physical Boundary and Feasibility Analysis]
+    I --> J{Does Fitted Model Produce LNPL < 0?}
+    J -- Yes --> K[Reject Johnson S_U Model: Physically Impossible Zone]
+    J -- No --> L[Accept Model for Phase I Limit Superimposition]
+    K --> M[Select Gamma Distribution as Optimal Alternative]
+```
+
+```R
+# Industrial Quality Engineering - Lecture 6 Section 3
+# Advanced Parametric Modeling: The Johnson Family of Distributions
+
+# Prerequisites: Ensure map_data from Section 1 is active
+# library(fitdistrplus)
+# library(SuppDists)
+
+# ==========================================
+# 3.2 Quantile Matching Estimation (QME)
+# ==========================================
+
+# Step 1: Extract exploratory initial parameters and select Johnson family
+initial_parms <- johnson.fit(map_data$Z_Axis)
+print(initial_parms) # Outputs recommended family (e.g., SU) and 4 parameter approximations
+
+# Step 2: Define specific quantile targets for the QME routine
+# Use 0.99 instead of 1.00 to prevent numerical boundary failure exceptions
+quantile_targets <- c(0.25, 0.50, 0.75, 0.99)
+
+# Step 3: Execute final parameter tuning via Quantile Matching Estimation
+fit.john <- fitdist(data = map_data$Z_Axis, 
+                    distr = "Johnson", 
+                    method = "qme",
+                    probs = quantile_targets, 
+                    start = list(gamma = initial_parms$parms[1],
+                                 delta = initial_parms$parms[2],
+                                 xi    = initial_parms$parms[3],
+                                 lambda = initial_parms$parms[4]))
+
+# Step 4: Extract Statistical Performance Metrics
+gof.john <- gofstat(f = fit.john, fitnames = "Johnson")
+cat("Johnson Chi-Square p-value:", gof.john$chisqpval, "\n")
+cat("Johnson Anderson-Darling Status:", gof.john$ad, "\n")
+cat("Johnson AIC Score:", gof.john$aic, "\n")
+
+
+# ==========================================
+# 3.3 Boundary Constraints Verification
+# ==========================================
+
+# Construct a density verification plot to check physical feasibility
+# Set probability density on the Y-axis to enable curve superimposition
+hist(map_data$Z_Axis, breaks = 10, freq = FALSE, col = "lightgray",
+     main = "Physical Feasibility Diagnostic: Johnson SU Curve",
+     xlab = "Coded Z-Axis Dimension", xlim = c(-2, 10))
+
+# Superimpose the fitted continuous continuous density curve over the histogram
+# The dJohnson density evaluation relies on the parameters calculated by the QME tool
+curve(dJohnson(x, parms = initial_parms), 
+      from = -2, to = 10, 
+      col = "darkred", 
+      lwd = 2, 
+      add = TRUE)
+
+# Visual Inspection Check: Observe whether the dark red curve extends into negative x territory
+abline(v = 0, col = "black", lty = 2, lwd = 1.5)
+```
