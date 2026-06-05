@@ -534,3 +534,80 @@ graph TD
     H -->|Boundary Mismatch: e.g., LNPL < 0| I[Reject Distribution Model]
     H -->|Valid Boundary & Clean Tail Alignment| J[Retain Limits for Control Chart Comparison]
 ```
+
+```R
+# Industrial Quality Engineering - Lecture 6 Section 5
+# Calculation of Natural Tolerance Limits for Fitted Distributions
+
+# Prerequisites: Ensure the fit objects and 'mapsensor' data are loaded
+# library(fitdistrplus)
+# library(LOLcat)
+
+# ==========================================
+# 5.2 Johnson Family Quantile Extraction
+# ==========================================
+
+# Extract the four fitted parameters from the Johnson parameters object
+j_gamma  <- parms$estimates["gamma"]
+j_delta  <- parms$estimates["delta"]
+j_xi     <- parms$estimates["xi"]
+j_lambda <- parms$estimates["lambda"]
+
+# Define the inverse cumulative distribution (quantile) function for the Johnson curve
+johnson_quantile_fn <- function(p, lower.tail = FALSE) {
+  qJohnson(p, gamma = j_gamma, delta = j_delta, xi = j_xi, lambda = j_lambda, lower.tail = lower.tail)
+}
+
+# Calculate exact Natural Process Tolerance Limits using LOLcat
+nt.john <- natural.tolerance(f = johnson_quantile_fn, p = 0.00135, lower.tail = FALSE)
+print(nt.john)
+
+# ==========================================
+# 5.3 Visual Boundary Validation (Johnson)
+# ==========================================
+
+# Generate the validation histogram with extended x-axis limits to inspect the tail
+hist(mapsensor$z_axis, freq = FALSE, col = "lightgray", breaks = 10, xlim = c(-2, 10),
+     main = "Johnson Distribution Limits Verification", xlab = "Coded Z-Axis Values")
+
+# Add vertical dashed lines indicating the calculated natural tolerance limits
+abline(v = c(nt.john$LNPL, nt.john$UNPL), col = "red", lty = 2, lwd = 2)
+
+# Overlay the theoretical continuous probability density function over the range -2 to 10
+plot(function(x) dJohnson(x, gamma = j_gamma, delta = j_delta, xi = j_xi, lambda = j_lambda), 
+     from = -2, to = 10, add = TRUE, col = "darkred", lwd = 2)
+
+
+# ==========================================
+# 5.4 Gamma Distribution Quantile Extraction
+# ==========================================
+
+# Pull out the first parameter value for shape and the second parameter value for rate
+gamma_shape <- fit.G$estimate[1]
+gamma_rate <- fit.G$estimate[2]
+
+# Define the inverse cumulative distribution function wrapper for the Gamma curve
+gamma_quantile_fn <- function(p, lower.tail = FALSE) {
+  qgamma(p, shape = gamma_shape, rate = gamma_rate, lower.tail = lower.tail)
+}
+
+# Execute the natural tolerance function to establish Gamma process boundaries
+nt.gamma <- natural.tolerance(f = gamma_quantile_fn, p = 0.00135, lower.tail = FALSE)
+print(nt.gamma)
+
+# Isolate the explicit limits to be used for individuals control charting
+lcl_X <- nt.gamma$LNPL
+ucl_X <- nt.gamma$UNPL
+
+# Visual Validation Histogram for the Gamma Distribution Model
+hist(mapsensor$z_axis, freq = FALSE, col = "lightgray", breaks = 10, 
+     include.lowest = TRUE, right = FALSE,
+     main = "Gamma Distribution Limits Verification", xlab = "Coded Z-Axis Values")
+
+# Configure the histogram with the first midpoint explicitly forced to zero
+# Note: Iterative xlim/ylim adjustments may be applied here for optimal range view
+abline(v = c(lcl_X, ucl_X), col = "blue", lty = 2, lwd = 2)
+
+# Overlay the continuous Gamma probability density curve over the histogram
+curve(dgamma(x, shape = gamma_shape, rate = gamma_rate), col = "darkblue", lwd = 2, add = TRUE)
+```
