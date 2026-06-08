@@ -142,6 +142,9 @@ graph TB
     K --> L[Select Gamma Distribution for Individuals Limit Calculation]
 ```
 
+**IMPORTANT**: For newer version of ```fitdistrplus```, the below code will be needed to call ```mmedist()``` to provide the initial start parameter of search for ```fitdist()``` of respective continuous distribution. 
+
+
 ```R
 # Goodness-of-Fit (GoF) Framework Implementation (Single & Multi-Distribution)
 
@@ -218,6 +221,19 @@ ppcomp(ft = model_list,
        main = "Theoretical vs. Empirical Probabilities (P-P Plot)",
        col = c("red", "green", "darkblue", "aquamarine"))
 ```
+
+```R
+#Example of calling mmedist() before calling fitdist() for Gamma
+
+# 1. Run mmedist() first to get smart, data-driven starting values
+mme_results <- mmedist(my_data, "gamma")
+smart_starts <- mme_results$estimate
+
+# 2. Pass those exact smart_starts into fitdist() 
+final_fit <- fitdist(my_data, "gamma", start = as.list(smart_starts))
+
+```
+
 
 ## 3. Advanced Parametric Modeling: The Johnson Family of Distributions
 
