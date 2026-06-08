@@ -411,7 +411,7 @@ chart_object_mean <- spc.chart.variables.individual.and.moving-range(
 # This approach enables standard, familiar Shewhart run rules on the shop floor
 median_location <- median(process_vector, na.rm = TRUE)
 
-chart_object_median <- spc.chart.variables.individual.and.moving-range(
+chart_object_median <- spc.chart.variables.individual.and.movingrange.generic.simple(
   individuals = process_vector,
   chart.1.center = median_location,
   chart.1.lcl = lnpl_asymmetric,
