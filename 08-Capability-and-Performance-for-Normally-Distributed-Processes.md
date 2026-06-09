@@ -123,3 +123,18 @@ Because $\sigma_{\overline{X}} < \sigma$, the distribution of subgroup averages 
 
 > **Deep Dive:**
 > The mathematical mismatch of plotting specifications on an $X\text{-bar}$ chart can be visualized by comparing their underlying probability density functions. The distribution of individual parts requires a wider boundary ($6\sigma$), while the control limits of the $X\text{-bar}$ chart are tightly bound by the standard error ($3\sigma / \sqrt{n}$). Specification limits belong exclusively on histograms of individual values or on Individuals ($X$) control charts—never on averaged control charts.
+
+
+```mermaid
+graph TD
+    A[Start: Execute Process Capability Study] --> B{Verify Process Statistical Control}
+    B -- Unstable / Out of Control --> C[Stop: Process Not Predictable. Calculate Performance Metrics Only]
+    B -- Stable / In Control --> D{Execute Normality Testing on Individuals}
+    D -- Non-Normal Distributions --> E[Stop: Formulate Alternative Distribution Fitting / Non-Parametric Framework]
+    D -- Normally Distributed Data --> F[Extract Parameter Estimates: Grand Mean and Average Range]
+    F --> G[Compute Within-Subgroup Sigma via Control Chart Constants]
+    G --> H[Calculate Capability Metrics: Cp, Cpk, Cpm]
+    H --> I{Compare Cp and Cpk Values}
+    I -- Cp > 1.0 AND Cpk < 1.0 --> J[Diagnostic: Centering-Driven Incapability. Calibrate Process Target]
+    I -- Cp == Cpk AND Both < 1.0 --> K[Diagnostic: Dispersion-Driven Incapability. Redesign Fundamental Process]
+```
