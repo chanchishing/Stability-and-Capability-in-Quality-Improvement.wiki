@@ -48,3 +48,14 @@ Before computing formal capability indices, engineers must conduct a strict prel
 Once statistical stability is verified, baseline parameters ($\mu$ and $\sigma$) can be established to transition into formal capability evaluations ($C_p$, $C_{pk}$, and $C_{pm}$).
 
 > **Deep Dive:** In practice, computing capability on a process before establishing statistical control is formally termed a **Process Performance Analysis** ($P_p$ / $P_{pk}$). While a capability analysis predicts future conformance based on past stability, a performance analysis merely provides an enumerative, retrospective summary of past history, carrying zero mathematical guarantees for future manufacturing runs.
+
+```mermaid
+graph TD
+    A[Collect Process Data] --> B[Plot Control Charts]
+    B --> C{Check for Statistical Control}
+    C -->|Special Causes Present: Runs/Trends/Outliers| D[Isolate & Eliminate Special Causes]
+    D --> A
+    C -->|Only Common Causes Present| E[Process is Stable & Predictable]
+    E --> F[Estimate Process Average mu & Sigma]
+    F --> G[Perform Process Capability Analysis]
+```
