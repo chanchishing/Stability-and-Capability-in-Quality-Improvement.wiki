@@ -20,7 +20,7 @@ Process quality improvement requires a clear distinction between the internal st
 
 ## 1.2 The Prerequisite of Statistical Control
 
-A state of statistical control is a mandatory mathematical prerequisite before any valid process capability analysis can occur. 
+**A state of statistical control is a mandatory mathematical prerequisite before any valid process capability analysis can occur.** 
 
 When a process is affected exclusively by common causes of variation, its underlying probability distribution remains invariant over time. This predictability ensures that future samples will originate from the same distribution, allowing engineers to reliably estimate the process average ($\mu$) and standard deviation ($\sigma$).
 
