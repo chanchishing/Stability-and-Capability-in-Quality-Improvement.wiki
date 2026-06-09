@@ -139,8 +139,7 @@ graph TD
     I -- Cp == Cpk AND Both < 1.0 --> K[Diagnostic: Dispersion-Driven Incapability. Redesign Fundamental Process]
 ```
 
-
-# 2. Advanced Capability Metrics and Subgroup Analysis via X-bar and s Charts
+# 2. Process Capability and Performance Framework via X-bar and s Charts
 
 ## 2.1 Subgroup-Level Normality and Central Tendency
 
