@@ -64,31 +64,31 @@ graph TD
 
 ## 2.1 Capability Potential ($C_p$)
 
-[cite_start]The Process Capability Potential index ($C_p$) measures the maximum statistical capability of a process if its distribution were perfectly centered between the specification limits[cite: 23, 25]. [cite_start]It represents the ratio of the allowable design tolerance to the natural tolerance of the process[cite: 26, 28].
+The Process Capability Potential index ($C_p$) measures the maximum statistical capability of a process if its distribution were perfectly centered between the specification limits. It represents the ratio of the allowable design tolerance to the natural tolerance of the process.
 
 ### 2.1.1 Mathematical Formulation
 
-[cite_start]For bilateral specifications (processes bounded by both an upper and lower specification limit), the $C_p$ index is defined mathematically as[cite: 27, 28]:
+For bilateral specifications (processes bounded by both an upper and lower specification limit), the $C_p$ index is defined mathematically as:
 
 $$C_p = \frac{USL - LSL}{\text{Natural Tolerance}}$$
 
-[cite_start]When the underlying process data follow a Gaussian (normal) distribution, the natural tolerance spans a total width of $6\sigma$ ($\pm 3\sigma$ around the mean)[cite: 6, 29]. Substituting this gives the classical expression:
+When the underlying process data follow a Gaussian (normal) distribution, the natural tolerance spans a total width of $6\sigma$ ($\pm 3\sigma$ around the mean). Substituting this gives the classical expression:
 
 $$C_p = \frac{USL - LSL}{6\sigma}$$
 
 ### 2.1.2 Properties and Scope
 
-* [cite_start]**Dispersion Exclusivity:** The $C_p$ index is purely a measure of process spread or dispersion[cite: 24]. [cite_start]It completely ignores the actual centering or targeting of the process mean[cite: 23].
-* [cite_start]**Geometric Interpretation:** It signifies the number of full process distribution curves ($6\sigma$ widths) that can mathematically fit within the engineered specification bandwidth ($USL - LSL$)[cite: 23].
-* [cite_start]**Distributional Universality:** The conceptual definition of $C_p$ as a ratio of engineering tolerance to natural tolerance applies to both normal and non-normal distributions[cite: 24]. [cite_start]However, for non-normal distributions, the natural tolerance cannot be modeled simply as $6\sigma$ and requires alternative descriptive or empirical calculations[cite: 65, 66].
+* **Dispersion Exclusivity:** The $C_p$ index is purely a measure of process spread or dispersion. It completely ignores the actual centering or targeting of the process mean.
+* **Geometric Interpretation:** It signifies the number of full process distribution curves ($6\sigma$ widths) that can mathematically fit within the engineered specification bandwidth ($USL - LSL$).
+* **Distributional Universality:** The conceptual definition of $C_p$ as a ratio of engineering tolerance to natural tolerance applies to both normal and non-normal distributions. However, for non-normal distributions, the natural tolerance cannot be modeled simply as $6\sigma$ and requires alternative descriptive or empirical calculations.
 
 ## 2.2 Adjusted Capability Index ($C_{pk}$)
 
-[cite_start]While $C_p$ demonstrates the ideal potential of a process, the Adjusted Capability Index ($C_{pk}$) describes its actual capability by factoring in the centering of the process distribution[cite: 35, 37]. [cite_start]The "k" component acts as an index of category, deviation, or offset, penalizing the metric when the process mean drifts away from nominal[cite: 35, 37].
+While $C_p$ demonstrates the ideal potential of a process, the Adjusted Capability Index ($C_{pk}$) describes its actual capability by factoring in the centering of the process distribution. The "k" component acts as an index of category, deviation, or offset, penalizing the metric when the process mean drifts away from nominal.
 
 ### 2.2.1 Mathematical Formulation
 
-[cite_start]The $C_{pk}$ index is computed by evaluating the capability of the process relative to each specification limit independently, and selecting the minimum value[cite: 38]:
+The $C_{pk}$ index is computed by evaluating the capability of the process relative to each specification limit independently, and selecting the minimum value:
 
 $$C_{pk} = \min\left( \frac{USL - \mu}{3\sigma}, \frac{\mu - LSL}{3\sigma} \right)$$
 
@@ -96,26 +96,26 @@ Where:
 * $\mu$ represents the estimated process average or mean.
 * $\sigma$ represents the within-process standard deviation.
 
-[cite_start]Alternatively, when a process follows a normal distribution, $C_{pk}$ can be computed via standard Z-scores[cite: 39]:
+Alternatively, when a process follows a normal distribution, $C_{pk}$ can be computed via standard Z-scores:
 
 $$C_{pk} = \frac{Z_{\text{min}}}{3}$$
 
-[cite_start]Where $Z_{\text{min}}$ is the Z-score corresponding to the nearest specification limit—the boundary carrying the highest risk or proportion of out-of-specification output[cite: 33, 34, 39, 40].
+Where $Z_{\text{min}}$ is the Z-score corresponding to the nearest specification limit—the boundary carrying the highest risk or proportion of out-of-specification output.
 
 ### 2.2.2 Operational Mechanics of $C_{pk}$
 
-* [cite_start]**Half-Curve Fitting:** Geometrically, $C_{pk}$ represents the number of half-curve widths ($3\sigma$ segments) that can fit between the process mean ($\mu$) and the nearest specification limit ($USL$ or $LSL$)[cite: 30].
-* [cite_start]**Risk Evaluation:** By focusing on the nearest specification limit, $C_{pk}$ correlates directly with the probability of producing defective parts (scrap or rework)[cite: 31, 32]. 
-* [cite_start]**Centering Asymmetry:** If a process is perfectly centered between its specification limits, then $C_p = C_{pk}$[cite: 55]. [cite_start]Once the process mean deviates from the center, a mathematical penalty is imposed, causing $C_{pk} < C_p$[cite: 35, 54].
+* **Half-Curve Fitting:** Geometrically, $C_{pk}$ represents the number of half-curve widths ($3\sigma$ segments) that can fit between the process mean ($\mu$) and the nearest specification limit ($USL$ or $LSL$).
+* **Risk Evaluation:** By focusing on the nearest specification limit, $C_{pk}$ correlates directly with the probability of producing defective parts (scrap or rework). 
+* **Centering Asymmetry:** If a process is perfectly centered between its specification limits, then $C_p = C_{pk}$. Once the process mean deviates from the center, a mathematical penalty is imposed, causing $C_{pk} < C_p$.
 
 > **Tutor Insight:** In real-world data science and manufacturing applications, tracking $C_p$ alongside $C_{pk}$ is crucial for root-cause diagnostics. If your $C_p$ is high (e.g., $C_p = 2.0$) but your $C_{pk}$ is low (e.g., $C_{pk} = 0.5$), you do not have a variance problem; you have a centering problem. Centering problems are usually solved by a quick, cost-effective adjustment of the machine setup or process target. However, if your $C_p$ is low, the process variability itself exceeds design limits, which requires fundamental, expensive system modifications.
 
 ## 2.3 Geometric Intuition: The Garage Analogy
 
-[cite_start]To grasp the physical interactions between process variability, centering, and engineering specifications, consider the "Garage Analogy" where parking a vehicle represents executing an operational process[cite: 41].
+To grasp the physical interactions between process variability, centering, and engineering specifications, consider the "Garage Analogy" where parking a vehicle represents executing an operational process.
 
-* [cite_start]**Specification Limits ($USL / LSL$):** Represented by the structural width of the garage door frame[cite: 43, 45].
-* [cite_start]**Process Variability ($6\sigma$):** Represented by the total physical width of the automobile[cite: 47, 49].
+* **Specification Limits ($USL / LSL$):** Represented by the structural width of the garage door frame.
+* **Process Variability ($6\sigma$):** Represented by the total physical width of the automobile.
 
 
 
@@ -123,9 +123,9 @@ $$C_{pk} = \frac{Z_{\text{min}}}{3}$$
 
 | Scenario Matrix | Physical Representation | Mathematical Characterization | Operational Implication |
 | :--- | :--- | :--- | :--- |
-| **Incapable Process** | [cite_start]The automobile is physically wider than the garage opening, or the garage door was built too narrow[cite: 42]. | $$C_p < 1.0$$ | [cite_start]The vehicle cannot fit inside without colliding with the frame, resulting in systematic defects regardless of centering[cite: 43]. |
-| **Capable but Uncentered Process** | [cite_start]The vehicle is narrow enough to fit inside the garage ($C_p > 1.0$), but the driver misaligns the path and steers directly into the wall[cite: 47, 51, 52]. | $$C_p > 1.0 \quad \text{and} \quad C_{pk} < 1.0$$  | [cite_start]The system has the physical potential to be clean, but because it is uncentered, it produces out-of-specification defects[cite: 53, 54]. |
-| **Highly Capable and Centered Process** | [cite_start]The vehicle is small, highly maneuverable, and driven directly down the center line of the garage entrance[cite: 46, 48, 55]. | $$C_p = C_{pk} \ge 2.0$$  | [cite_start]The process variation fits comfortably inside the specification boundaries multiple times, driving the defect rate near zero[cite: 49, 50]. |
+| **Incapable Process** | The automobile is physically wider than the garage opening, or the garage door was built too narrow. | $$C_p < 1.0$$ | The vehicle cannot fit inside without colliding with the frame, resulting in systematic defects regardless of centering. |
+| **Capable but Uncentered Process** | The vehicle is narrow enough to fit inside the garage ($C_p > 1.0$), but the driver misaligns the path and steers directly into the wall. | $$C_p > 1.0 \quad \text{and} \quad C_{pk} < 1.0$$  | The system has the physical potential to be clean, but because it is uncentered, it produces out-of-specification defects. |
+| **Highly Capable and Centered Process** | The vehicle is small, highly maneuverable, and driven directly down the center line of the garage entrance. | $$C_p = C_{pk} \ge 2.0$$  | The process variation fits comfortably inside the specification boundaries multiple times, driving the defect rate near zero. |
 
 # 3. Target Conformance and the Taguchi Loss Philosophy ($C_{pm}$)
 
