@@ -138,3 +138,72 @@ graph TD
     I -- Cp > 1.0 AND Cpk < 1.0 --> J[Diagnostic: Centering-Driven Incapability. Calibrate Process Target]
     I -- Cp == Cpk AND Both < 1.0 --> K[Diagnostic: Dispersion-Driven Incapability. Redesign Fundamental Process]
 ```
+
+
+# 2. Advanced Capability Metrics and Subgroup Analysis via X-bar and s Charts
+
+## 2.1 Subgroup-Level Normality and Central Tendency
+
+### 2.1.1 Global Normality vs. Within-Subgroup Normality Diagnostics (Anderson-Darling & Shapiro-Wilk)
+[cite_start]When evaluating a manufacturing process for statistical control and capability, checking for normality must be executed at both the global level and the individual subgroup level[cite: 78, 79, 90]. [cite_start]Global normality assesses the entire pooled dataset as a single distribution [cite: 97][cite_start], whereas within-subgroup normality tests the distribution of measurements within each separate sample cluster over time[cite: 90]. [cite_start]In the printed circuit board (PCB) case study involving customer concerns over plating voids [cite: 80][cite_start], verifying within-subgroup normality is essential to ensure that short-term variation within every separate sample cluster remains strictly Gaussian[cite: 79, 90]. 
+
+[cite_start]Programmatically, this diagnostic check is performed by executing the `summary.continuous` function using a formula interface (`y ~ x`), where the continuous measurement is modeled as a function of the categorical subgroup identifier[cite: 101, 102, 103, 104]. [cite_start]The results of this operation can be directed to a dedicated data frame object named `subgroup_norm`[cite: 106]. [cite_start]This tabular structure isolates the statistical test parameters and associated p-values for both the Anderson-Darling and Shapiro-Wilk normality tests across every separate sample subgroup[cite: 108]. [cite_start]In this specific PCB plating evaluation, the diagnostic output shows that only a single isolated subgroup fails the normality threshold ($\alpha = 0.05$) while all other subgroups pass[cite: 109]. [cite_start]Consequently, it is statistically valid to assume that the underlying population distribution is normally distributed[cite: 110].
+
+### 2.1.2 Center Line Derivation ($\bar{\bar{X}}$) for Ampere Control Cases
+[cite_start]An accurate measurement of the process center or central tendency must be extracted directly from the control chart parameters[cite: 86]. [cite_start]This estimate for the true population mean ($\hat{\mu}$) is provided by the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\bar{\bar{X}}$) of all combined subgroup averages[cite: 3, 86, 87]. [cite_start]For the PCB current measurement case study, the empirical center line is established as[cite: 87]:
+
+$$\hat{\mu} = \bar{\bar{X}} = 2.348 \text{ Amperes}$$
+
+[cite_start]The customer engineering specifications for this process are defined as $2.5 \pm 1.0$ Amperes[cite: 82]. [cite_start]This sets the lower specification limit ($LSL$) at $1.5$ Amperes and the upper specification limit ($USL$) at $3.5$ Amperes[cite: 82]. [cite_start]Comparing the computed process mean ($\hat{\mu} = 2.348$) directly to the nominal target ($T = 2.500$) shows a clear centering-driven shift, demonstrating that the process is running consistently lower than the desired target value[cite: 82, 87].
+
+## 2.2 Standard Deviation Chart Statistics ($\bar{s}/c_4$)
+
+### 2.2.1 Mathematical Formulation of $\hat{\sigma}_{within}$ using Control Chart Constant $c_4$
+[cite_start]When a process monitoring scheme utilizes a subgroup sample size of eight ($n = 8$), the sample standard deviation ($s$) chart is preferred over the range ($R$) chart to track process dispersion[cite: 78, 88]. [cite_start]The short-term, within-subgroup standard deviation ($\hat{\sigma}_{within}$) is calculated from the control chart by dividing the average subgroup standard deviation ($\bar{s}$) by the unbiasing control chart constant $c_4$[cite: 88, 93]:
+
+$$\hat{\sigma}_{within} = \frac{\bar{s}}{c_4}$$
+
+[cite_start]The value of the $c_4$ constant is a function of the subgroup sample size and is programmatically available within the `LOLcat` package[cite: 89]. [cite_start]For a sample size of eight ($n = 8$), the constant $c_4$ is equal to $0.965$[cite: 88, 89]. [cite_start]Applying this unbiasing adjustment to the mean of the $s$ chart provides the short-term within-subgroup standard deviation estimate[cite: 93]:
+
+$$\hat{\sigma}_{within} = \frac{\bar{s}}{0.965} = 0.2576 \text{ Amperes}$$
+
+### 2.2.2 Calculation of Natural Tolerance ($6\hat{\sigma}$) for Sample Size $n \ge 8$
+[cite_start]With the short-term process standard deviation established and normality validated, the natural tolerance representing the baseline boundaries of the process variation is calculated[cite: 91, 94]. [cite_start]For an underlying normal distribution, the natural tolerance spans $6$ standard deviations of short-term variation[cite: 94, 123]:
+
+$$\text{Natural Tolerance} = 6 \cdot \hat{\sigma}_{within} = 6 \cdot 0.2576 = 1.545 \text{ Amperes}$$
+
+[cite_start]The potential capability index ($C_p$) can be derived by dividing the total engineering tolerance width by this natural tolerance[cite: 46, 123]. [cite_start]This metric quantifies the process's inherent capacity to produce within specification limits if it were perfectly centered[cite: 46, 124]:
+
+$$C_p = \frac{USL - LSL}{6\hat{\sigma}_{within}} = \frac{3.5 - 1.5}{1.545} = 1.294$$
+
+[cite_start]Because the calculated $C_p$ of $1.294$ exceeds the traditional industrial standard of $1.00$, the process variation is narrow enough to safely fit within the customer's specification limits[cite: 124].
+
+## 2.3 Process Boundary Evaluation via Z-Score Methodologies
+
+### 2.3.1 Formulating $Z_{upper}$ and $Z_{lower}$ Boundaries
+[cite_start]To accurately evaluate process capability and determine the exact fraction of non-conforming items, the engineering specification limits are mapped into standard normal $Z$-scores[cite: 125]. [cite_start]These $Z$-scores represent the distance from the process mean to the upper and lower specification boundaries measured in units of short-term standard deviations[cite: 126, 127]:
+
+$$Z_{upper} = \frac{USL - \bar{X}}{\hat{\sigma}_{within}} = \frac{3.5 - 2.348}{0.2576} = 4.465$$
+
+$$Z_{lower} = \frac{\bar{X} - LSL}{\hat{\sigma}_{within}} = \frac{2.348 - 1.5}{0.2576} = 3.287$$
+
+### 2.3.2 Deriving Fraction Defective and Absolute $C_{pk}$ Values via Cumulative Normal Distributions (`pnorm`)
+[cite_start]The calculated upper and lower $Z$-scores allow the direct calculation of the expected proportion of defects falling outside of the specification limits[cite: 125]. [cite_start]Utilizing the standard normal cumulative distribution function via the `pnorm` calculation in R, the tail areas are evaluated[cite: 134, 135]:
+
+$$\text{Proportion Above USL} = 1 - \Phi(Z_{upper}) = 1 - \text{pnorm}(4.465)$$
+
+$$\text{Proportion Below LSL} = \Phi(-Z_{lower}) = \text{pnorm}(-3.287)$$
+
+[cite_start]Combining the calculated upper and lower tail probabilities gives a total expected non-conformance rate of $0.05\%$[cite: 128]. 
+
+[cite_start]The minimum process capability index ($C_{pk}$) is derived directly from these standard normal boundaries[cite: 128, 129]. [cite_start]Mathematically, individual capability indices for the upper and lower boundaries are established by dividing the respective $Z$-scores by $3$[cite: 128, 129]:
+
+$$C_{pu} = \frac{Z_{upper}}{3} = \frac{4.465}{3} = 1.4883$$
+
+$$C_{pl} = \left| \frac{-Z_{lower}}{3} \right| = \frac{3.287}{3} = 1.0957$$
+
+[cite_start]The overall $C_{pk}$ value is defined as the minimum or smaller value between $C_{pu}$ and $C_{pl}$[cite: 130, 137]. [cite_start]This represents the boundary where the process carries the greatest risk of failing specification[cite: 130]:
+
+$$C_{pk} = \min(C_{pu}, C_{pl}) = 1.0957 \approx 1.10$$
+
+[cite_start]This complete capability framework can be verified programmatically in R either by utilizing the simple capability functions such as `spc.capability.cpu.simple` [cite: 138] [cite_start]or by pulling the capability metadata data frame directly from the primary control chart output object[cite: 121, 140]. [cite_start]Because the process is confirmed to be in a state of statistical control, these short-term capability measures ($C_p, C_{pk}$) are the correct metrics to report[cite: 84, 145].
