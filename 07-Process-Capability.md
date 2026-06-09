@@ -128,18 +128,3 @@ $$C_{pk} = \frac{Z_{\text{min}}}{3}$$
 | **Highly Capable and Centered Process** | [cite_start]The vehicle is small, highly maneuverable, and driven directly down the center line of the garage entrance[cite: 46, 48, 55]. | $$C_p = C_{pk} \ge 2.0$$  | [cite_start]The process variation fits comfortably inside the specification boundaries multiple times, driving the defect rate near zero[cite: 49, 50]. |
 
 
-```mermaid
-graph TD
-    A[Start Capability Index Evaluation] --> B[Input Parameters: USL, LSL, mu, sigma]
-    B --> C[Calculate Cp = USL - LSL / 6*sigma]
-    B --> D[Calculate Cpu = USL - mu / 3*sigma]
-    B --> E[Calculate Cpl = mu - LSL / 3*sigma]
-    D --> F[Identify Cpk = min Cpu, Cpl]
-    E --> F
-    C --> G{Is mu perfectly centered?}
-    G -->|Yes| H[Cp = Cpk]
-    G -->|No| I[Cp > Cpk]
-    F --> J[End Evaluation]
-    H --> J
-    I --> J
-```
