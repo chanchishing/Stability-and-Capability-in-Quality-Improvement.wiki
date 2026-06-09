@@ -152,25 +152,25 @@ graph TD
 [cite_start]Programmatically, this diagnostic check is performed by executing the `summary.continuous` function using a formula interface (`y ~ x`), where the continuous measurement is modeled as a function of the categorical subgroup identifier[cite: 96, 101, 103]. [cite_start]The results of this operation are directed to a dedicated data frame object named `subgroup_norm`[cite: 106]. [cite_start]This tabular structure isolates the statistical test parameters and associated p-values for both the Anderson-Darling and Shapiro-Wilk normality tests across every separate sample subgroup[cite: 108]. [cite_start]In this specific PCB plating evaluation where the sample size is sufficient to run these checks [cite: 90][cite_start], the diagnostic output shows that only a single isolated subgroup fails the normality threshold ($\alpha = 0.05$) while all other subgroups pass[cite: 109]. [cite_start]Consequently, it is statistically valid to assume that the underlying population distribution is normally distributed[cite: 110].
 
 > **Deep Dive:**
-> [cite_start]If a process uses an $X\text{-MR}$ architecture where $n = 1$, within-subgroup normality is mathematically impossible to evaluate due to having zero degrees of freedom per sample[cite: 147]. Conversely, if a process utilizes an $X\text{-bar}$ and $R$ framework where $n < 8$, evaluating individual subgroups remains severely underpowered. In such small-sample scenarios, quality engineers bypass individual subgroup tests by calculating the **residuals** ($X_{ij} - \bar{X}_i$) across all subgroups to center the data around zero. These residuals are then pooled into a single large dataset, allowing a highly powered, rigorous global normality test that accurately validates whether the short-term variation behaves in a Gaussian manner.
+> [cite_start]If a process uses an $X\text{-MR}$ architecture where $n = 1$, within-subgroup normality is mathematically impossible to evaluate due to having zero degrees of freedom per sample[cite: 147]. Conversely, if a process utilizes an $X\text{-bar}$ and $R$ framework where $n < 8$, evaluating individual subgroups remains severely underpowered. In such small-sample scenarios, quality engineers bypass individual subgroup tests by calculating the **residuals** ($X_{ij} - \overline{X}_i$) across all subgroups to center the data around zero. These residuals are then pooled into a single large dataset, allowing a highly powered, rigorous global normality test that accurately validates whether the short-term variation behaves in a Gaussian manner.
 
-### 2.1.2 Center Line Derivation ($\bar{\bar{X}}$) for Ampere Control Cases
-[cite_start]An accurate measurement of the process center or central tendency must be extracted directly from the control chart parameters[cite: 86]. [cite_start]This estimate for the true population mean ($\hat{\mu}$) is provided by the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\bar{\bar{X}}$) of all combined subgroup averages[cite: 3, 86, 87]. [cite_start]For the PCB current measurement case study, the empirical center line is established as[cite: 87]:
+### 2.1.2 Center Line Derivation ($\overline{\overline{X}}$) for Ampere Control Cases
+[cite_start]An accurate measurement of the process center or central tendency must be extracted directly from the control chart parameters[cite: 86]. [cite_start]This estimate for the true population mean ($\hat{\mu}$) is provided by the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\overline{\overline{X}}$) of all combined subgroup averages[cite: 3, 86, 87]. [cite_start]For the PCB current measurement case study, the empirical center line is established as[cite: 87]:
 
-$$\hat{\mu} = \bar{\bar{X}} = 2.348 \text{ Amperes}$$
+$$\hat{\mu} = \overline{\overline{X}} = 2.348 \text{ Amperes}$$
 
 [cite_start]The customer engineering specifications for this process are defined as $2.5 \pm 1.0$ Amperes[cite: 82]. [cite_start]This sets the lower specification limit ($LSL$) at $1.5$ Amperes and the upper specification limit ($USL$) at $3.5$ Amperes[cite: 82]. [cite_start]Comparing the computed process mean ($\hat{\mu} = 2.348$) directly to the nominal target ($T = 2.500$) shows a clear centering-driven shift, demonstrating that the process is running consistently lower than the desired target value[cite: 82, 87].
 
-## 2.2 Standard Deviation Chart Statistics ($\bar{s}/c_4$)
+## 2.2 Standard Deviation Chart Statistics ($\overline{s}/c_4$)
 
 ### 2.2.1 Mathematical Formulation of $\hat{\sigma}_{within}$ using Control Chart Constant $c_4$
-[cite_start]When a process monitoring scheme utilizes a subgroup sample size of eight ($n = 8$), the sample standard deviation ($s$) chart is preferred over the range ($R$) chart to track process dispersion[cite: 78, 88]. [cite_start]The short-term, within-subgroup standard deviation ($\hat{\sigma}_{within}$) is calculated from the control chart by dividing the average subgroup standard deviation ($\bar{s}$) by the unbiasing control chart constant $c_4$[cite: 88, 93]:
+[cite_start]When a process monitoring scheme utilizes a subgroup sample size of eight ($n = 8$), the sample standard deviation ($s$) chart is preferred over the range ($R$) chart to track process dispersion[cite: 78, 88]. [cite_start]The short-term, within-subgroup standard deviation ($\hat{\sigma}_{within}$) is calculated from the control chart by dividing the average subgroup standard deviation ($\overline{s}$) by the unbiasing control chart constant $c_4$[cite: 88, 93]:
 
-$$\hat{\sigma}_{within} = \frac{\bar{s}}{c_4}$$
+$$\hat{\sigma}_{within} = \frac{\overline{s}}{c_4}$$
 
 [cite_start]The value of the $c_4$ constant is a function of the subgroup sample size and is programmatically available within the `LOLcat` package[cite: 89]. [cite_start]For a sample size of eight ($n = 8$), the constant $c_4$ is equal to $0.965$[cite: 88, 89]. [cite_start]Applying this unbiasing adjustment to the mean of the $s$ chart provides the short-term within-subgroup standard deviation estimate[cite: 93]:
 
-$$\hat{\sigma}_{within} = \frac{\bar{s}}{0.965} = 0.2576 \text{ Amperes}$$
+$$\hat{\sigma}_{within} = \frac{\overline{s}}{0.965} = 0.2576 \text{ Amperes}$$
 
 ### 2.2.2 Calculation of Natural Tolerance ($6\hat{\sigma}$) for Sample Size $n \ge 8$
 [cite_start]With the short-term process standard deviation established and normality validated, the natural tolerance representing the baseline boundaries of the process variation is calculated[cite: 91, 94]. [cite_start]For an underlying normal distribution, the natural tolerance spans $6$ standard deviations of short-term variation[cite: 94, 123]:
@@ -188,9 +188,9 @@ $$C_p = \frac{USL - LSL}{6\hat{\sigma}_{within}} = \frac{3.5 - 1.5}{1.545} = 1.2
 ### 2.3.1 Formulating $Z_{upper}$ and $Z_{lower}$ Boundaries
 [cite_start]To accurately evaluate process capability and determine the exact fraction of non-conforming items, the engineering specification limits are mapped into standard normal $Z$-scores[cite: 125]. [cite_start]These $Z$-scores represent the distance from the process mean to the upper and lower specification boundaries measured in units of short-term standard deviations[cite: 126, 127]:
 
-$$Z_{upper} = \frac{USL - \bar{X}}{\hat{\sigma}_{within}} = \frac{3.5 - 2.348}{0.2576} = 4.465$$
+$$Z_{upper} = \frac{USL - \overline{X}}{\hat{\sigma}_{within}} = \frac{3.5 - 2.348}{0.2576} = 4.465$$
 
-$$Z_{lower} = \frac{\bar{X} - LSL}{\hat{\sigma}_{within}} = \frac{2.348 - 1.5}{0.2576} = 3.287$$
+$$Z_{lower} = \frac{\overline{X} - LSL}{\hat{\sigma}_{within}} = \frac{2.348 - 1.5}{0.2576} = 3.287$$
 
 ### 2.3.2 Deriving Fraction Defective and Absolute $C_{pk}$ Values via Cumulative Normal Distributions (`pnorm`)
 [cite_start]The calculated upper and lower $Z$-scores allow the direct calculation of the expected proportion of defects falling outside of the specification limits[cite: 125]. [cite_start]Utilizing the standard normal cumulative distribution function via the `pnorm` calculation in R, the tail areas are evaluated[cite: 134, 135]:
