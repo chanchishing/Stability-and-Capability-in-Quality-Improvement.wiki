@@ -54,12 +54,14 @@ $$C_{pm} = \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{within}^2 + (\hat{\mu} - T)^2}}
 
 When a process is centered on its nominal target ($\hat{\mu} = T$), $C_{pm}$ mathematically reduces to $C_p$:
 
+$$
 \begin{alignat*}{4}
 && C_{pm} &= \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{within}^2 + (\hat{\mu} - T)^2}} && \\
 && &= \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{within}^2 + (T - T)^2}} && \text{Substitute } \hat{\mu} = T \\
 && &= \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{within}^2}} && \\
 && &= \frac{USL - LSL}{6\hat{\sigma}_{within}} = C_p && \\
 \end{alignat*}
+$$
 
 * **Process Performance Indices ($P_p$, $P_{pk}$, $P_{pm}$):** Mirror the structural equations of $C_p$, $C_{pk}$, and $C_{pm}$ respectively, but substitute the short-term within-subgroup standard deviation ($\hat{\sigma}_{within}$) with the overall sample standard deviation ($\hat{\sigma}_{overall}$):
 
