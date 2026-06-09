@@ -93,8 +93,8 @@ $$C_p = \frac{USL - LSL}{6\sigma}$$
 $$C_{pk} = \min\left( \frac{USL - \mu}{3\sigma}, \frac{\mu - LSL}{3\sigma} \right)$$
 
 Where:
-* [cite_start]$\mu$ represents the estimated process average or mean[cite: 17, 38].
-* [cite_start]$\sigma$ represents the within-process standard deviation[cite: 38, 69].
+* $\mu$ represents the estimated process average or mean.
+* $\sigma$ represents the within-process standard deviation.
 
 [cite_start]Alternatively, when a process follows a normal distribution, $C_{pk}$ can be computed via standard Z-scores[cite: 39]:
 
