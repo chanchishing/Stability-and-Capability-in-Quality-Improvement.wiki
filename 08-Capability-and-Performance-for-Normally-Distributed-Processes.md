@@ -63,7 +63,7 @@ $$
 \end{alignat*}
 $$
 
-* **Process Performance Indices ($P_p$, $P_{pk}$, $P_{pm}$):** Mirror the structural equations of $C_p$, $C_{pk}$, and $C_{pm}$ respectively, but substitute the short-term within-subgroup standard deviation ($\hat{\sigma}_{within}$) with the overall sample standard deviation ($\hat{\sigma}_{overall}$):
+* **Process Performance Indices ($P_p$, $P_{pk}$, $P_{pm}$):** Mirror the structural equations of $C_p$, $C_{pk}$, and $C_{pm}$ respectively, but substitute the short-term within-subgroup standard deviation ($\hat{\sigma}\_{within}$) with the overall sample standard deviation ($\hat{\sigma}_{overall}$):
 
 $$\hat{\sigma}_{overall} = \sqrt{\frac{\sum_{i=1}^{N}(X_i - \overline{X})^2}{N-1}}$$
 
