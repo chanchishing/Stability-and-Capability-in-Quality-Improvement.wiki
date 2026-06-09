@@ -41,12 +41,15 @@ Normality is verified at the individual observation level using continuous summa
 Process capability indices quantify the relationship between the engineering tolerance width ($USL - LSL$) and the natural process variation.
 
 * **Process Capability ($C_p$):** Measures the maximum potential capability of the process assuming it is perfectly centered between the specification limits.
+
 $$C_p = \frac{USL - LSL}{6\hat{\sigma}_{within}}$$
 
 * **Minimum Process Capability ($C_{pk}$):** Adjusts for the actual centering of the process by computing individual capability indices for the upper and lower specifications, selecting the minimum value.
+
 $$C_{pk} = \min\left(C_{pu}, C_{pl}\right) = \min\left(\frac{USL - \hat{\mu}}{3\hat{\sigma}_{within}}, \frac{\hat{\mu} - LSL}{3\hat{\sigma}_{within}}\right)$$
 
 * **Taguchi Capability Index ($C_{pm}$):** Incorporates a penalty for the deviation of the process mean from the target value ($T$).
+
 $$C_{pm} = \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{within}^2 + (\hat{\mu} - T)^2}}$$
 
 When a process is centered on its nominal target ($\hat{\mu} = T$), $C_{pm}$ mathematically reduces to $C_p$:
@@ -59,7 +62,9 @@ When a process is centered on its nominal target ($\hat{\mu} = T$), $C_{pm}$ mat
 \end{alignat*}
 
 * **Process Performance Indices ($P_p$, $P_{pk}$, $P_{pm}$):** Mirror the structural equations of $C_p$, $C_{pk}$, and $C_{pm}$ respectively, but substitute the short-term within-subgroup standard deviation ($\hat{\sigma}_{within}$) with the overall sample standard deviation ($\hat{\sigma}_{overall}$):
+
 $$\hat{\sigma}_{overall} = \sqrt{\frac{\sum_{i=1}^{N}(X_i - \overline{X})^2}{N-1}}$$
+
 $$P_p = \frac{USL - LSL}{6\hat{\sigma}_{overall}}, \quad P_{pk} = \min\left(\frac{USL - \hat{\mu}}{3\hat{\sigma}_{overall}}, \frac{\hat{\mu} - LSL}{3\hat{\sigma}_{overall}}\right), \quad P_{pm} = \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{overall}^2 + (\hat{\mu} - T)^2}}$$
 
 ### 1.2.2 Conceptual Distinctions: Common Cause vs. Total Process Variation
