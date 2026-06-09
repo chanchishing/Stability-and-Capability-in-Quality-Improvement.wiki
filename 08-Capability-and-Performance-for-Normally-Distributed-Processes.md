@@ -3,26 +3,26 @@
 ## 1.1 Parameter Estimation and Statistical Prerequisites
 
 ### 1.1.1 Unbiased Estimation of Population Mean ($\hat{\mu}$) using Grand Mean ($\overline{\overline{X}}$)
-The true population mean parameter $\mu$ is estimated using an unbiased estimator, denoted by the addition of a circumflex hat ($\hat{\mu}$). When analyzing an process via an $X\text{-bar}$ and $R$ control chart, this estimate is derived directly from the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\bar{\bar{X}}$) of the subgroup averages:
+The true population mean parameter $\mu$ is estimated using an unbiased estimator, denoted by the addition of a circumflex hat ($\hat{\mu}$). When analyzing an process via an $X\text{-bar}$ and $R$ control chart, this estimate is derived directly from the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\overline{\overline{X}}$) of the subgroup averages:
 
-$$\hat{\mu} = \bar{\bar{X}}$$
+$$\hat{\mu} = \overline{\overline{X}}$$
 
 In the Cartridge Bearing case study, the process grand mean is established as:
 
-$$\bar{\bar{X}} = 1.0410 \text{ inches}$$
+$$\overline{\overline{X}} = 1.0410 \text{ inches}$$
 
 Given that the engineering specifications are defined as $1.041 \pm 0.006$ inches, the upper specification limit ($USL$) is $1.047$ inches, and the lower specification limit ($LSL$) is $1.035$ inches. Comparing the estimated population mean ($\hat{\mu} = 1.0410$) directly to the nominal target ($T = 1.0410$) demonstrates that the process center is precisely targeted.
 
-### 1.1.2 Short-term Within-subgroup Dispersion Estimation ($\hat{\sigma}_{within} = \bar{R}/d_2$)
-To evaluate the inherent capability of a process, the short-term, within-subgroup standard deviation ($\hat{\sigma}_{within}$) must be isolated. This eliminates the influence of shift and drift between subgroups over time. The unbiased estimator for the within-subgroup standard deviation is derived by dividing the average subgroup range ($\bar{R}$) by the statistical control chart constant $d_2$:
+### 1.1.2 Short-term Within-subgroup Dispersion Estimation ($\hat{\sigma}_{within} = \overline{R}/d_2$)
+To evaluate the inherent capability of a process, the short-term, within-subgroup standard deviation ($\hat{\sigma}_{within}$) must be isolated. This eliminates the influence of shift and drift between subgroups over time. The unbiased estimator for the within-subgroup standard deviation is derived by dividing the average subgroup range ($\overline{R}$) by the statistical control chart constant $d_2$:
 
-$$\hat{\sigma}_{within} = \frac{\bar{R}}{d_2}$$
+$$\hat{\sigma}_{within} = \frac{\overline{R}}{d_2}$$
 
 The constant $d_2$ is a function of the subgroup sample size ($n$). For the cartridge bearing data where $n = 5$, the constant $d_2$ is computed programmatically via the `LOLcat` package function `spc.constant.calculation.d2(5)`. 
 
 Using the case parameters:
 
-$$\hat{\sigma}_{within} = \frac{\bar{R}}{d_2} = 0.00327$$
+$$\hat{\sigma}_{within} = \frac{\overline{R}}{d_2} = 0.00327$$
 
 The Natural Tolerance ($NT$) of the process represents the boundaries within which $99.73\%$ of the output falls under a normal distribution. It is modeled as $6$ standard deviations of short-term variability:
 
@@ -59,12 +59,12 @@ When a process is centered on its nominal target ($\hat{\mu} = T$), $C_{pm}$ mat
 \end{alignat*}
 
 * **Process Performance Indices ($P_p$, $P_{pk}$, $P_{pm}$):** Mirror the structural equations of $C_p$, $C_{pk}$, and $C_{pm}$ respectively, but substitute the short-term within-subgroup standard deviation ($\hat{\sigma}_{within}$) with the overall sample standard deviation ($\hat{\sigma}_{overall}$):
-$$\hat{\sigma}_{overall} = \sqrt{\frac{\sum_{i=1}^{N}(X_i - \bar{X})^2}{N-1}}$$
+$$\hat{\sigma}_{overall} = \sqrt{\frac{\sum_{i=1}^{N}(X_i - \overline{X})^2}{N-1}}$$
 $$P_p = \frac{USL - LSL}{6\hat{\sigma}_{overall}}, \quad P_{pk} = \min\left(\frac{USL - \hat{\mu}}{3\hat{\sigma}_{overall}}, \frac{\hat{\mu} - LSL}{3\hat{\sigma}_{overall}}\right), \quad P_{pm} = \frac{USL - LSL}{6\sqrt{\hat{\sigma}_{overall}^2 + (\hat{\mu} - T)^2}}$$
 
 ### 1.2.2 Conceptual Distinctions: Common Cause vs. Total Process Variation
 The fundamental distinction between capability and performance metrics lies within their respective standard deviation inputs:
-* **Capability ($C$-Indices):** Rely strictly on $\hat{\sigma}_{within} = \bar{R}/d_2$. This metric isolates **common cause variation** operating within subgroups. It answers the question: *"How capable is the process asset if all between-subgroup sources of variation are completely minimized?"*
+* **Capability ($C$-Indices):** Rely strictly on $\hat{\sigma}_{within} = \overline{R}/d_2$. This metric isolates **common cause variation** operating within subgroups. It answers the question: *"How capable is the process asset if all between-subgroup sources of variation are completely minimized?"*
 * **Performance ($P$-Indices):** Rely on $\hat{\sigma}_{overall}$ computed via base R standard deviation calculations pooling all data points. This captures **total process variation**, including both common cause within-subgroup variation and any historical shifts, drifts, or systemic assignments across time.
 
 If a process operates in a strict state of statistical control, between-subgroup variation is negligible. Under these ideal conditions, the short-term and long-term variance estimates converge:
@@ -108,11 +108,11 @@ Because $C_p$ matches $C_{pk}$, the process mean is perfectly optimized and cent
 ### 1.3.2 The Theoretical Danger of Plotting Individual Product Specifications on Subgroup Mean Control Charts
 A critical error in quality engineering is plotting customer specification limits ($LSL$ and $USL$) directly onto an $X\text{-bar}$ control chart. 
 
-Specification limits define acceptable boundaries for **individual items** ($X$). Conversely, the $X\text{-bar}$ chart plots **subgroup averages** ($\bar{X}$). According to the Central Limit Theorem, the variance of subgroup means is inversely proportional to the sample size $n$:
+Specification limits define acceptable boundaries for **individual items** ($X$). Conversely, the $X\text{-bar}$ chart plots **subgroup averages** ($\overline{X}$). According to the Central Limit Theorem, the variance of subgroup means is inversely proportional to the sample size $n$:
 
-$$\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}$$
+$$\sigma_{\overline{X}} = \frac{\sigma}{\sqrt{n}}$$
 
-Because $\sigma_{\bar{X}} < \sigma$, the distribution of subgroup averages is significantly narrower than the distribution of individual measurements. Plotting the wider individual specification boundaries on an $X\text{-bar}$ chart compresses the visual data, making subgroup means look safely within specification even when individual parts are actively falling outside the $LSL$ or $USL$. This practice obscures real defect rates and misaligns the natural voice of the process with customer requirements.
+Because $\sigma_{\overline{X}} < \sigma$, the distribution of subgroup averages is significantly narrower than the distribution of individual measurements. Plotting the wider individual specification boundaries on an $X\text{-bar}$ chart compresses the visual data, making subgroup means look safely within specification even when individual parts are actively falling outside the $LSL$ or $USL$. This practice obscures real defect rates and misaligns the natural voice of the process with customer requirements.
 
 > **Deep Dive:**
 > The mathematical mismatch of plotting specifications on an $X\text{-bar}$ chart can be visualized by comparing their underlying probability density functions. The distribution of individual parts requires a wider boundary ($6\sigma$), while the control limits of the $X\text{-bar}$ chart are tightly bound by the standard error ($3\sigma / \sqrt{n}$). Specification limits belong exclusively on histograms of individual values or on Individuals ($X$) control charts—never on averaged control charts.
