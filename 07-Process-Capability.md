@@ -126,3 +126,20 @@ $$C_{pk} = \frac{Z_{\text{min}}}{3}$$
 | **Incapable Process** | [cite_start]The automobile is physically wider than the garage opening, or the garage door was built too narrow[cite: 42]. | $$C_p < 1.0$$ | [cite_start]The vehicle cannot fit inside without colliding with the frame, resulting in systematic defects regardless of centering[cite: 43]. |
 | **Capable but Uncentered Process** | [cite_start]The vehicle is narrow enough to fit inside the garage ($C_p > 1.0$), but the driver misaligns the path and steers directly into the wall[cite: 47, 51, 52]. | $$C_p > 1.0 \quad \text{and} \quad C_{pk} < 1.0$$  | [cite_start]The system has the physical potential to be clean, but because it is uncentered, it produces out-of-specification defects[cite: 53, 54]. |
 | **Highly Capable and Centered Process** | [cite_start]The vehicle is small, highly maneuverable, and driven directly down the center line of the garage entrance[cite: 46, 48, 55]. | $$C_p = C_{pk} \ge 2.0$$  | [cite_start]The process variation fits comfortably inside the specification boundaries multiple times, driving the defect rate near zero[cite: 49, 50]. |
+
+
+```mermaid
+graph TD
+    A[Start Capability Index Evaluation] --> B[Input Parameters: USL, LSL, mu, sigma]
+    B --> C[Calculate Cp = USL - LSL / 6*sigma]
+    B --> D[Calculate Cpu = USL - mu / 3*sigma]
+    B --> E[Calculate Cpl = mu - LSL / 3*sigma]
+    D --> F[Identify Cpk = min Cpu, Cpl]
+    E --> F
+    C --> G{Is mu perfectly centered?}
+    G -->|Yes| H[Cp = Cpk]
+    G -->|No| I[Cp > Cpk]
+    F --> J[End Evaluation]
+    H --> J
+    I --> J
+```
