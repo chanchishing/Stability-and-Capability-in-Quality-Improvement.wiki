@@ -2,7 +2,7 @@
 
 ## 1.1 Parameter Estimation and Statistical Prerequisites
 
-### 1.1.1 Unbiased Estimation of Population Mean ($\hat{\mu}$) using Grand Mean ($\bar{\bar{X}}$)
+### 1.1.1 Unbiased Estimation of Population Mean ($\hat{\mu}$) using Grand Mean ($\overline{\overline{X}}$)
 The true population mean parameter $\mu$ is estimated using an unbiased estimator, denoted by the addition of a circumflex hat ($\hat{\mu}$). When analyzing an process via an $X\text{-bar}$ and $R$ control chart, this estimate is derived directly from the center line of the $X\text{-bar}$ chart, which represents the grand mean ($\bar{\bar{X}}$) of the subgroup averages:
 
 $$\hat{\mu} = \bar{\bar{X}}$$
