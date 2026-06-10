@@ -322,17 +322,17 @@ format.table(cap.xbar.s)
 
 ## 3.2 Moving Range Statistics and Short-Term Variation Estimate
 
-### 3.2.1 Mathematical Formulation of Short-Term Sigma ($\bar{MR}/d_2$)
-For an $X\text{-MR}$ chart, short-term process dispersion ($\hat{\sigma}_{within}$) cannot be derived from a group standard deviation. [cite_start]Instead, it is estimated by calculating the absolute differences between successive pairs of individual data points—known as the moving range ($MR$) [cite: 151][cite_start]—and finding their mean value, $\bar{MR}$[cite: 150]. [cite_start]This average moving range is then divided by the unbiasing control chart constant $d_2$[cite: 152]:
+### 3.2.1 Mathematical Formulation of Short-Term Sigma ($\overline{MR}/d_2$)
+For an $X\text{-MR}$ chart, short-term process dispersion ($\hat{\sigma}_{within}$) cannot be derived from a group standard deviation. [cite_start]Instead, it is estimated by calculating the absolute differences between successive pairs of individual data points—known as the moving range ($MR$) [cite: 151][cite_start]—and finding their mean value, $\overline{MR}$[cite: 150]. [cite_start]This average moving range is then divided by the unbiasing control chart constant $d_2$[cite: 152]:
 
-$$\hat{\sigma}_{short-term} = \frac{\bar{MR}}{d_2}$$
+$$\hat{\sigma}_{short-term} = \frac{\overline{MR}}{d_2}$$
 
 [cite_start]Because a standard moving range evaluates the span between two consecutive points, the effective sample size for the constant calculation is $n = 2$[cite: 152]. [cite_start]The constant $d_2$ for $n = 2$ is defined as $1.128$ within the `LOLcat` package[cite: 12, 152]. [cite_start]For the Tank 6 concentration process, dividing the average moving range by this unbiasing factor yields an estimated short-term standard deviation of[cite: 154]:
 
 $$\hat{\sigma} = 1.145 \text{ units}$$
 
 ### 3.2.2 The Statistical Limitation of Moving Range Independence
-[cite_start]While the average moving range effectively captures short-term variation, quality engineers must note an inherent statistical limitation: unlike $R$ or $s$ charts where subgroup samples are completely independent, successive moving ranges are **mathematically dependent** because they share a common data point (e.g., $MR_1 = |X_2 - X_1|$ and $MR_2 = |X_3 - X_2|$)[cite: 153]. [cite_start]Because these range values are sequential and overlapping, the short-term variation estimate derived from $\bar{MR}/d_2$ is only an approximation of true inherent capability compared to traditional subgrouped architectures[cite: 153].
+[cite_start]While the average moving range effectively captures short-term variation, quality engineers must note an inherent statistical limitation: unlike $R$ or $s$ charts where subgroup samples are completely independent, successive moving ranges are **mathematically dependent** because they share a common data point (e.g., $MR_1 = |X_2 - X_1|$ and $MR_2 = |X_3 - X_2|$)[cite: 153]. [cite_start]Because these range values are sequential and overlapping, the short-term variation estimate derived from $\overline{MR}/d_2$ is only an approximation of true inherent capability compared to traditional subgrouped architectures[cite: 153].
 
 ## 3.3 Short-Term Capability vs. Long-Term Performance Metrics
 
@@ -350,4 +350,4 @@ $$\text{Natural Tolerance} = 6 \cdot (1.145) = 6.870 \text{ units}$$
 ### 3.3.2 Long-Term Performance ($P_p, P_{pk}$) and the Impact of Out-of-Control States
 [cite_start]If the Tank 6 control chart had shown out-of-control points or non-random trends, short-term capability metrics ($C_p, C_{pk}$) would be invalid[cite: 55, 164]. [cite_start]Under unstable conditions, engineers must calculate long-term **Process Performance Measures** ($P_p, P_{pk}, P_{pm}$)[cite: 54, 165]. 
 
-[cite_start]The critical mathematical difference lies in the dispersion estimator: instead of calculating short-term variation via consecutive differences ($\bar{MR}/d_2$), performance indices utilize the **overall standard deviation** ($s_{overall}$) computed across the entire pooled dataset via the standard base R `sd` command[cite: 61, 142, 164]. [cite_start]In a stable process like Tank 6, the capability indices and performance indices remain nearly identical because there are no extra-systemic shifts inflating the overall variance[cite: 56]. [cite_start]However, in an unstable process, $s_{overall}$ expands significantly due to shifts and drifts, driving $P_{pk}$ far below $C_{pk}$ and quantifying the true defect rate received by the customer[cite: 55].
+[cite_start]The critical mathematical difference lies in the dispersion estimator: instead of calculating short-term variation via consecutive differences ($\overline{MR}/d_2$), performance indices utilize the **overall standard deviation** ($s_{overall}$) computed across the entire pooled dataset via the standard base R `sd` command[cite: 61, 142, 164]. [cite_start]In a stable process like Tank 6, the capability indices and performance indices remain nearly identical because there are no extra-systemic shifts inflating the overall variance[cite: 56]. [cite_start]However, in an unstable process, $s_{overall}$ expands significantly due to shifts and drifts, driving $P_{pk}$ far below $C_{pk}$ and quantifying the true defect rate received by the customer[cite: 55].
