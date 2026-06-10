@@ -343,9 +343,9 @@ $$\text{Natural Tolerance} = 6 \cdot (1.145) = 6.870 \text{ units}$$
 
 [cite_start]The potential capability ($C_p$) divides the customer's total engineering tolerance window by this natural tolerance span, yielding a value of $0.874$ for Tank 6[cite: 158]. [cite_start]The actual capability index ($C_{pk}$) accounts for process off-centering by utilizing standard normal $Z$-scores mapped to the upper and lower specification limits[cite: 160]. [cite_start]These boundaries can be derived programmatically using the `spc.capability.cpu.simple` and `cpl.simple` functions[cite: 161]. [cite_start]Taking the minimum of the upper and lower indices isolates the boundary under the highest non-conformance risk[cite: 162]:
 
-[cite_start]$$C_{pk} = \min(C_{pu}, C_{pl}) = 0.862 \text{ [cite: 162]}$$
-
 [cite_start]Because $C_p = 0.874$ and $C_{pk} = 0.862$ are both less than the universal capability threshold of $1.00$, the Tank 6 process is structurally incapable of meeting customer specifications, even though it is running in perfect statistical control[cite: 69, 71, 149]. [cite_start]The proximity of $C_p$ to $C_{pk}$ proves that the process mean is centered correctly, identifying the defect rate as a dispersion-driven engineering issue that requires process redesign rather than adjustments by the operators[cite: 39, 71, 73].
+
+$$C_{pk} = \min(C_{pu}, C_{pl}) = 0.862$$
 
 ### 3.3.2 Long-Term Performance ($P_p, P_{pk}$) and the Impact of Out-of-Control States
 [cite_start]If the Tank 6 control chart had shown out-of-control points or non-random trends, short-term capability metrics ($C_p, C_{pk}$) would be invalid[cite: 55, 164]. [cite_start]Under unstable conditions, engineers must calculate long-term **Process Performance Measures** ($P_p, P_{pk}, P_{pm}$)[cite: 54, 165]. 
