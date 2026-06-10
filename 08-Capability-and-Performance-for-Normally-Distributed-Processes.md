@@ -212,3 +212,98 @@ $$C_{pl} = \left| \frac{-Z_{lower}}{3} \right| = \frac{3.287}{3} = 1.0957$$
 $$C_{pk} = \min(C_{pu}, C_{pl}) = 1.0957 \approx 1.10$$
 
 [cite_start]This complete capability framework can be verified programmatically in R either by utilizing the simple capability functions such as `spc.capability.cpu.simple` [cite: 138] [cite_start]or by pulling the capability metadata data frame directly from the primary control chart output object[cite: 121, 140]. [cite_start]Because the process is confirmed to be in a state of statistical control, these short-term capability measures ($C_p, C_{pk}$) are the correct metrics to report[cite: 84, 145].
+
+
+```mermaid
+graph TD
+    A[Start: Initialize PCB Plating Voids Study] --> B[Define Engineering Specs: 2.5 ± 1.0 Amps]
+    B --> C[Execute summary.continuous via y ~ x Subgroup Formula]
+    C --> D[Analyze Subgroup Normality Data Frame]
+    D --> E{Evaluate AD & SW P-Values}
+    E -- Systemic Failures --> F[Halt: Shift to Non-Parametric Tail Framework]
+    E -- Single Isolated Failure / Majority Pass --> G[Validate Normality Model Assumption]
+    G --> H[Construct X-bar and s Control Chart]
+    H --> I{Verify Process Statistical Control}
+    I -- Out of Control Points --> J[Isolate Special Causes & Calculate Long-Term Performance Pp/Ppk Only]
+    I -- Process in Control --> K[Extract Parameters: Grand Mean X-double-bar & s-bar]
+    K --> L[Compute Short-Term Sigma via s-bar / c4 Constant]
+    L --> M[Calculate Natural Tolerance Width: 6 * Sigma]
+    M --> N[Derive Z_upper 4.465 & Z_lower 3.287 Measurements]
+    N --> O[Run pnorm Tail Probability Calculations]
+    O --> P[Divide Z-Scores by 3 to Isolate Asymmetric Metrics: Cpu & Cpl]
+    P --> Q[Select Minimum Value: Final Cpk = 1.10]
+    Q --> R[Report Short-Term Metrics Cp & Cpk for Stable Process]
+```
+
+```R
+# ==============================================================================
+# SECTION 2: ADVANCED CAPABILITY METRICS VIA X-BAR AND S CHARTS
+# CASE STUDY: PRINTED CIRCUIT BOARD (PCB) PLATING VOIDS
+# ==============================================================================
+
+# 1. Load Required Industrial Quality Libraries
+library(LOLcat)
+library(formatTable)
+
+# 2. Define Process Engineering Specifications
+LSL    <- 1.5   # Lower Specification Limit (2.5 - 1.0 Amps)
+Target <- 2.5   # Nominal Engineering Target
+USL    <- 3.5   # Upper Specification Limit (2.5 + 1.0 Amps)
+
+# [Data Import Simulation - Aligned with PCB Case Parameters]
+# pcb_data <- read.csv("pcb_plating_voids.csv")
+
+# 3. Subgroup-Level Normality Diagnostics
+# Execute continuous summary metrics grouped by the sample subgroup identifier
+subgroup_norm <- summary.continuous(ampere ~ subgroup, data = pcb_data)
+
+# Filter summary profiles to view Anderson-Darling & Shapiro-Wilk p-values
+normality_table <- subgroup_norm[, !names(subgroup_norm) %in% c("mean", "variance", "missing")]
+format.table(normality_table)
+
+# 4. Generate the X-bar and s Control Chart with Embedded Specification Parameters
+spcxbar.s <- spc.chart.variable.mean.and.meanstandarddeviation(
+  data = pcb_data$ampere,
+  sample = pcb_data$subgroup,
+  lsl = LSL,
+  target = Target,
+  usl = USL,
+  chart.title = "PCB Plating Process Control Analysis",
+  xbar.title = "Subgroup Means (X-bar) Chart",
+  s.title = "Subgroup Standard Deviations (s) Chart"
+)
+
+# 5. Extract Parameter Estimates & Control Constants
+X_double_bar <- spcxbar.s$xbar$cl                 # Grand Mean (2.348)
+s_bar        <- spcxbar.s$s$cl                    # Average Subgroup s
+c4           <- spc.constant.calculation.c4(8)    # Constant for n=8 (0.965)
+
+# Calculate Within-Subgroup Short-Term Sigma and Natural Tolerance
+sigma_within <- s_bar / c4                        # Estimate for Sigma (0.2576)
+nat_tolerance <- 6 * sigma_within                 # Natural Tolerance (1.545)
+
+# 6. Manual Derivation via Standard Normal Z-Scores
+Z_upper <- (USL - X_double_bar) / sigma_within    # Z-score Upper (4.465)
+Z_lower <- (X_double_bar - LSL) / sigma_within    # Z-score Lower (3.287)
+
+# Calculate Tail Defect Proportions
+prop_above_usl <- 1 - pnorm(Z_upper)
+prop_below_lsl <- pnorm(-Z_lower)
+total_proportion_defective <- prop_above_usl + prop_below_lsl
+percent_defective <- total_proportion_defective * 100 # Total out of spec (0.05%)
+
+# Convert Z-Scores into Absolute Capability Metrics
+Cpu_manual <- Z_upper / 3
+Cpl_manual <- abs(-Z_lower / 3)
+Cpk_manual <- min(Cpu_manual, Cpl_manual)         # Minimum Risk Index (1.10)
+
+# 7. Automated Extraction of Process Capability and Performance Tables
+cap.xbar.s <- spcxbar.s$capability
+
+# Extract Specific Subsets for Clean Presentation
+Cp_data  <- cap.xbar.s[1, 1:4]                    # Cp Rows
+Cpk_data <- cap.xbar.s[2, 1:4]                    # Cpk Rows
+
+# Generate Consolidated Output Table
+format.table(cap.xbar.s)
+```
