@@ -308,80 +308,46 @@ Cpk_data <- cap.xbar.s[2, 1:4]                    # Cpk Rows
 format.table(cap.xbar.s)
 ```
 
-# ==============================================================================
-# SECTION 3: PROCESS CAPABILITY VIA INDIVIDUALS AND MOVING RANGE CHARTS
-# CASE STUDY: TANK 6 CHEMICAL CONCENTRATION ANALYSIS
-# ==============================================================================
+# 3. Process Capability and Performance via Individuals (X) and Moving Range (MR) Charts
 
-# 1. Load Industrial Statistical Control Libraries
-library(LOLcat)
-library(formatTable)
+## 3.1 Individual Observations and Global Normality Foundation
 
-# 2. Establish Engineering Specifications for Tank 6
-# (Adjusted to yield the exact historical outputs: Sigma=1.145, Cp=0.874, Cpk=0.862)
-LSL    <- 10.0
-Target <- 13.0
-USL    <- 16.0
+### 3.1.1 Evaluating Non-Subgroup Continuous Streams (Tank 6 Concentration Case)
+[cite_start]In manufacturing scenarios where production volumes are low, destructive testing costs are prohibitive, or the product is a continuous fluid mixture—such as the chemical concentration data evaluated in Tank 6—traditional subgrouping methodologies ($X\text{-bar}$ charts) cannot be applied[cite: 148]. [cite_start]Instead, an Individuals and Moving Range ($X\text{-MR}$) control chart framework must be constructed[cite: 147]. Because the subgroup sample size is explicitly $n = 1$, calculating within-subgroup variance or checking within-group normality is mathematically impossible.
 
-# [Data Import Simulation - Aligned with Tank 6 Parameters]
-# tank_data <- read.csv("tank6_concentration.csv")
+[cite_start]Consequently, the statistical validation protocol changes: rather than testing for normality across multiple independent sample groups, the data scientist must evaluate the **global normality** of the entire aggregated continuous data stream[cite: 168]. [cite_start]This diagnostic check is executed in R using the `summary.continuous` function to process the pooled individual measurements[cite: 168]. [cite_start]The descriptive statistics table evaluates skewness and kurtosis p-values against an alpha threshold ($\alpha = 0.05$)[cite: 23, 169]. [cite_start]For the Tank 6 concentration study, the p-values successfully exceed 0.05, demonstrating that the underlying population distribution fits a normal curve[cite: 23, 169]. [cite_start]To visually confirm this parametric assumption, a density histogram is generated and overlaid with a standard Gaussian curve using the `hist.add.distribution.curve.normal` function[cite: 170].
 
-# 3. Global Normality Diagnostics for Continuous Stream
-# For n=1 architectures, evaluate the total aggregated distribution
-tank_summary <- summary.continuous(tank_data$concentration)
-format.table(tank_summary)
+### 3.1.2 Documenting Statistical Control as a Capability Prerequisite
+[cite_start]Before calculating any process capability metrics ($C_p, C_{pk}$), the continuous process must possess a documented state of statistical control[cite: 9, 149]. Calculating capability metrics on an unstable, out-of-control system is invalid because the underlying distribution is constantly changing, making future defect rates unpredictable. [cite_start]An analysis of the Tank 6 concentration $X\text{-MR}$ control chart demonstrates that all individual points and moving ranges fall within the calculated natural control limits with no non-random patterns, establishing a stable baseline appropriate for capability extraction[cite: 149].
 
-# Generate Diagnostic Plots with Normal Curve Overlay
-hist(tank_data$concentration, freq = FALSE, 
-     main = "Global Distribution Check: Tank 6 Concentration",
-     xlab = "Concentration Value", col = "lightgray")
-hist.add.distribution.curve.normal(tank_data$concentration, col = "blue", lwd = 2)
+## 3.2 Moving Range Statistics and Short-Term Variation Estimate
 
-# 4. Generate the X and Moving Range (MR) Control Chart
-spcx.mr <- spc.chart.variables.mean.and.meanrange(
-  data = tank_data$concentration,
-  sample = tank_data$sample_id, # Individual sequence keys (n=1)
-  lsl = LSL,
-  target = Target,
-  usl = USL,
-  chart.title = "Tank 6 Concentration Monitoring Scheme",
-  xbar.title = "Individuals (X) Chart",
-  r.title = "Moving Range (MR) Chart"
-)
+### 3.2.1 Mathematical Formulation of Short-Term Sigma ($\bar{MR}/d_2$)
+For an $X\text{-MR}$ chart, short-term process dispersion ($\hat{\sigma}_{within}$) cannot be derived from a group standard deviation. [cite_start]Instead, it is estimated by calculating the absolute differences between successive pairs of individual data points—known as the moving range ($MR$) [cite: 151][cite_start]—and finding their mean value, $\bar{MR}$[cite: 150]. [cite_start]This average moving range is then divided by the unbiasing control chart constant $d_2$[cite: 152]:
 
-# 5. Extract Average Moving Range and Unbias Sigma
-MR_bar <- unique(spcx.mr$r$cl)                        # Center Line of MR Chart
-d2_n2  --> spc.constant.calculation.d2(2)             # Constant for n=2 (1.128)
-sigma_short_term <- MR_bar / d2_n2                   # Yields 1.145
+$$\hat{\sigma}_{short-term} = \frac{\bar{MR}}{d_2}$$
 
-# 6. Automated Extraction of Capability and Performance Tables
-# Pull out the structured evaluation data frame from the output chart object
-cap_perf_table <- spcx.mr$capability
+[cite_start]Because a standard moving range evaluates the span between two consecutive points, the effective sample size for the constant calculation is $n = 2$[cite: 152]. [cite_start]The constant $d_2$ for $n = 2$ is defined as $1.128$ within the `LOLcat` package[cite: 12, 152]. [cite_start]For the Tank 6 concentration process, dividing the average moving range by this unbiasing factor yields an estimated short-term standard deviation of[cite: 154]:
 
-# Subset Specific Rows for Targeted Reporting
-# Rows 1-3 contain Capability (Short-Term); Rows 4-6 contain Performance (Long-Term)
-capability_indices  <- cap_perf_table[1:3, 1:4]      # Cp, Cpk, Cpm
-performance_indices <- cap_perf_table[4:6, 1:4]      # Pp, Ppk, Ppm
+$$\hat{\sigma} = 1.145 \text{ units}$$
 
-cat("\n--- Process Capability Indices (Short-Term / Stable) ---\n")
-print(format.table(capability_indices))
+### 3.2.2 The Statistical Limitation of Moving Range Independence
+[cite_start]While the average moving range effectively captures short-term variation, quality engineers must note an inherent statistical limitation: unlike $R$ or $s$ charts where subgroup samples are completely independent, successive moving ranges are **mathematically dependent** because they share a common data point (e.g., $MR_1 = |X_2 - X_1|$ and $MR_2 = |X_3 - X_2|$)[cite: 153]. [cite_start]Because these range values are sequential and overlapping, the short-term variation estimate derived from $\bar{MR}/d_2$ is only an approximation of true inherent capability compared to traditional subgrouped architectures[cite: 153].
 
-cat("\n--- Process Performance Indices (Long-Term / Unstable) ---\n")
-print(format.table(performance_indices))
+## 3.3 Short-Term Capability vs. Long-Term Performance Metrics
 
-# 7. Manual Boundary Verification via Z-Scores & Simple Functions
-X_bar <- mean(tank_data$concentration)
-s_overall <- sd(tank_data$concentration)              # Base R Overall SD
+### 3.3.1 Formulating Potential Capability Indices ($C_p, C_{pk}, C_{pm}$)
+[cite_start]Once global normality and statistical control are verified, the process's short-term potential capability is established[cite: 155]. [cite_start]The natural tolerance width represents the $99.73\%$ operational span of a stable Gaussian process, calculated as $6 \times \hat{\sigma}$[cite: 155]:
 
-# Calculate Boundary Z-Scores
-Z_u <- (USL - X_bar) / sigma_short_term
-Z_l <- (X_bar - LSL) / sigma_short_term
+$$\text{Natural Tolerance} = 6 \cdot (1.145) = 6.870 \text{ units}$$
 
-# Calculate Expected Tail Proportions Outside Spec Boundaries
-fail_upper <- 1 - pnorm(Z_u)
-fail_lower <- pnorm(-Z_l)
-total_ppm <- (fail_upper + fail_lower) * 1000000
+[cite_start]The potential capability ($C_p$) divides the customer's total engineering tolerance window by this natural tolerance span, yielding a value of $0.874$ for Tank 6[cite: 158]. [cite_start]The actual capability index ($C_{pk}$) accounts for process off-centering by utilizing standard normal $Z$-scores mapped to the upper and lower specification limits[cite: 160]. [cite_start]These boundaries can be derived programmatically using the `spc.capability.cpu.simple` and `cpl.simple` functions[cite: 161]. [cite_start]Taking the minimum of the upper and lower indices isolates the boundary under the highest non-conformance risk[cite: 162]:
 
-# Alternative Direct Sub-Routine Checks
-Cpu_check <- spc.capability.cpu.simple(usl = USL, mean = X_bar, variance = sigma_short_term^2, n = 6)
-Cpl_check <- spc.capability.cpl.simple(lsl = LSL, mean = X_bar, variance = sigma_short_term^2, n = 6)
+[cite_start]$$C_{pk} = \min(C_{pu}, C_{pl}) = 0.862 \text{ [cite: 162]}$$
+
+[cite_start]Because $C_p = 0.874$ and $C_{pk} = 0.862$ are both less than the universal capability threshold of $1.00$, the Tank 6 process is structurally incapable of meeting customer specifications, even though it is running in perfect statistical control[cite: 69, 71, 149]. [cite_start]The proximity of $C_p$ to $C_{pk}$ proves that the process mean is centered correctly, identifying the defect rate as a dispersion-driven engineering issue that requires process redesign rather than adjustments by the operators[cite: 39, 71, 73].
+
+### 3.3.2 Long-Term Performance ($P_p, P_{pk}$) and the Impact of Out-of-Control States
+[cite_start]If the Tank 6 control chart had shown out-of-control points or non-random trends, short-term capability metrics ($C_p, C_{pk}$) would be invalid[cite: 55, 164]. [cite_start]Under unstable conditions, engineers must calculate long-term **Process Performance Measures** ($P_p, P_{pk}, P_{pm}$)[cite: 54, 165]. 
+
+[cite_start]The critical mathematical difference lies in the dispersion estimator: instead of calculating short-term variation via consecutive differences ($\bar{MR}/d_2$), performance indices utilize the **overall standard deviation** ($s_{overall}$) computed across the entire pooled dataset via the standard base R `sd` command[cite: 61, 142, 164]. [cite_start]In a stable process like Tank 6, the capability indices and performance indices remain nearly identical because there are no extra-systemic shifts inflating the overall variance[cite: 56]. [cite_start]However, in an unstable process, $s_{overall}$ expands significantly due to shifts and drifts, driving $P_{pk}$ far below $C_{pk}$ and quantifying the true defect rate received by the customer[cite: 55].
