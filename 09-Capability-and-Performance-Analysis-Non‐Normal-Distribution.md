@@ -154,6 +154,22 @@ By using the raw sample standard deviation ($s \approx 2.6615$), the performance
 | **Directional Index ($C_{pk}$ / $P_{pk}$)**| $0.6829$  | $0.7055$  |
 | **Taguchi Index ($C_{pm}$ / $P_{pm}$)**| $0.7595$  | $0.7444$  |
 
+
+```mermaid
+graph TD
+    A[Raw Temperature Observations X] --> B{Diagnostics Screen}
+    B -->|Check Skewness & Normality| C[Failed Normality / Positive Skew]
+    C --> D[Apply Parametric Log-Transformation Y = ln X]
+    D --> E[Transform Specifications: ln 37, ln 43, ln 49]
+    E --> F[Calculate Quantile-Based NT via qlnorm]
+    F --> G[Extract Potential Capability Ccp = 0.7595]
+    F --> H[Determine Tail-Risk Mappings via plnorm]
+    H --> I[Map Max Binding Tail Risk via qnorm]
+    I --> J[Synthesize Equivalent Cpk = 0.6829]
+    F --> K[Apply Median-Centered Taguchi Formula]
+    K --> L[Compute Robust Cpm = 0.7595]
+```
+
 # 3. Method 2: Unilateral Specifications and Shifted Distributions (The Exponential Framework)
 
 ## 3.1 Case Study: Request for Proposal (RFP) Response Cycle Time
