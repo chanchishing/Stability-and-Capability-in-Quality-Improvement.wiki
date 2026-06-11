@@ -271,3 +271,104 @@ graph TD
     H --> M[Apply Unilateral Non-Normal Cpm Formula]
     M --> N[Compute Target-Penalized Cpm = 0.4661]
 ```
+
+
+# 4. Method 3: Distribution Fitting Framework (The Gamma Distribution Approach)
+
+## 4.1 Case Study: Automotive MAP Sensor Alignment Problem
+
+### 4.1.1 Process Parameters and Operational Context
+In automotive electronics manufacturing, component placement precision is vital to ensure long-term reliability under severe environmental stress. This case study focuses on an automobile manufacturer that produces a Manifold Absolute Pressure (MAP) Sensor . The MAP sensor serves as a critical electronic link between the vehicle's Powertrain Control Module (PCM) and the internal combustion engine . 
+
+Structurally, the sensor consists of a ceramic substrate populated with surface-mounted components . The physical placement of these components is highly sensitive; their spatial coordinates are tightly regulated and measured along the X, Y, and Z axes relative to an established datum reference point . To evaluate process behavior, an engineer collects Z-axis height deviation values across 50 consecutive production lots . The engineering tolerances for this process parameter are symmetric :
+* **Bilateral Specifications:** $0.95 \pm 0.4$ 
+* **Lower Specification Limit ($LSL$):** $0.95 - 0.4 = 0.55$ 
+* **Upper Specification Limit ($USL$):** $0.95 + 0.4 = 1.35$ 
+* **Nominal Target ($T$):** $0.95$ 
+
+### 4.1.2 Diagnostics and Optimal Distribution Selection
+When individual measurements fail standard normality screening, the data cannot be easily repaired using a simple power transformation. Instead, an explicit distribution fitting technique must be deployed . To determine the mathematically optimal probability model from an array of non-normal candidates, two primary evaluation criteria are applied :
+1. **Akaike Information Criterion (AIC):** The candidate distribution yielding the lowest absolute AIC score is favored, balancing goodness-of-fit against model complexity .
+2. **Tail Region Alignment:** The candidate distribution must exhibit a high-fidelity fit within the tail regions where out-of-specification risks are quantified .
+
+Applying this distribution-fitting workflow to the MAP sensor dataset reveals that the **Gamma distribution** provides the most accurate mathematical fit . Before moving to capability modeling, the stability of the system is verified by building an individuals control chart. This chart uses control limits explicitly mapped to the fitted Gamma distribution for the individual values ($X$) and an exponential distribution framework for the moving range ($MR$) values, confirming the process is in a state of statistical control .
+
+## 4.2 Non-Normal Parameter and Quantile Identification
+
+### 4.2.1 Parameter Extraction via Goodness-of-Fit Testing
+Unlike simpler distributions, the Gamma profile is governed by two unique parameters that dictate its shape and scaling :
+* **Shape Parameter ($\alpha$)**
+* **Rate Parameter ($\beta$)**
+
+These parameters are extracted directly from the raw Z-axis dataset using maximum likelihood estimation (MLE) during the goodness-of-fit evaluation phase . Once $\alpha$ and $\beta$ are defined, the exact probability density curve of the physical process can be mapped out .
+
+### 4.2.2 Quantile-Based Natural Tolerance ($NT$)
+Because the Gamma curve is inherently asymmetric, the process spread cannot be evaluated using traditional standard deviations . Instead, the natural tolerance ($NT$) is calculated by isolating the exact interval that contains $99.73\%$ of the individual process output . 
+
+This is achieved computationally by subtracting the $0.135\%$ lower quantile from the $99.865\%$ upper quantile using the inverse Gamma cumulative distribution function (`qgamma`) populated with the derived shape and rate parameters :
+
+$$NT = qgamma(0.99865, \text{shape}, \text{rate}) - qgamma(0.00135, \text{shape}, \text{rate})$$
+
+## 4.3 Mathematical Extraction of Fitted Capability Indices
+
+### 4.3.1 Potential Capability ($C_p$)
+The potential capability index ($C_p$) assesses the total capability of the process based strictly on its physical width relative to the engineering specifications, assuming perfect centering . It scales the total bilateral specification window against the quantile-derived Gamma natural tolerance ($NT$) :
+
+$$
+\begin{alignat*}{4}
+&& C_p &= \frac{USL - LSL}{NT} && \text{Define potential non-normal capability} \\
+&& &= \frac{1.35 - 0.55}{NT} && \text{Substitute explicit MAP sensor specification boundaries} \\
+&& &= \frac{0.80}{NT} && \text{Simplify numerator parameter} \\
+&& &\approx 0.1112 && \text{Derived value via Gamma distribution fitting} \\
+\end{alignat*}
+$$
+
+An index of $0.1112$ indicates a severe lack of potential capability . The physical spread of the process is much larger than the total specification window allowed by the engineering design.
+
+### 4.3.2 Equivalent Asymmetric $C_{pk}$ via Standard Normal Mapping
+To evaluate directional risk under non-normal conditions, the expected non-conformance proportions in the lower and upper tails are computed by integrating the fitted Gamma cumulative distribution function (`pgamma`) across the raw boundaries :
+
+$$p_{lower} = P(X < LSL) = pgamma(0.55, \text{shape}, \text{rate}, \text{lower.tail} = \text{TRUE}) $$
+$$p_{upper} = P(X > USL) = pgamma(1.35, \text{shape}, \text{rate}, \text{lower.tail} = \text{FALSE}) $$
+
+Evaluating these expressions reveals an extreme imbalance in the tail behavior : the upper out-of-specification proportion ($p_{upper}$) reaches approximately **$43\%$** . This massive upper-tail accumulation acts as the primary risk constraint . 
+
+To translate this risk into an equivalent $C_{pk}$ value, the binding $43\%$ tail defect area is mapped into a standard normal $Z$-score using the inverse normal function (`qnorm`) and scaled against the standard 3-sigma normalization factor :
+
+$$
+\begin{alignat*}{4}
+&& C_{pk} &= \frac{Z_{upper}}{3} && \text{Apply standard 3-sigma normalization denominator} \\
+&& &= \frac{qnorm(1 - p_{upper})}{3} && \text{Substitute inverse standard Gaussian mapping} \\
+&& &\approx 0.0550 && \text{Synthesized index value reflecting upper tail risk} \\
+\end{alignat*}
+$$
+
+### 4.3.3 Target-Adjusted Taguchi Capability ($C_{pm}$) for Fitted Curves
+The Taguchi index ($C_{pm}$) measures the system's ability to operate close to the nominal target ($T = 0.95$). When calculated across a fitted non-normal curve, the formula substitutes the process median ($\tilde{x}$) as the center point and uses a modified variance stand-in anchored directly to the Gamma-derived natural tolerance ($NT$) :
+
+$$C_{pm} = \frac{USL - LSL}{6 \sqrt{\left(\frac{NT}{6}\right)^2 + (\tilde{x} - T)^2}}$$
+
+For the MAP sensor process, executing this formula yields a value of **$0.1098$** . Because the index remains extremely low, the process suffers from both a broad distribution spread and structural misalignment relative to the target.
+
+## 4.4 Empirical Process Performance Assessment ($P_p$, $P_{pk}$, $P_{pm}$)
+
+### 4.4.1 Distribution-Agnostic Performance Assumptions
+Process performance measures ($P_p$, $P_{pk}$, $P_{pm}$) assess historical compliance during the collection window rather than forecasting future output . If special causes induce instability over time, the underlying distribution can change dynamically . 
+
+When calculating these performance metrics, the fitted Gamma distribution is set aside . Instead, the calculations default to traditional standard normal equations, utilizing the sample mean ($\mu$) and the overall sample standard deviation ($s$) computed across the ungrouped data pool :
+
+* **Total Performance ($P_p$):** Evaluated using the standard sample standard deviation ($s$), where the historical natural tolerance spread is defined as $6s$ .
+  $$P_p = \frac{USL - LSL}{6s} \approx 0.1055 $$
+* **Asymmetric Performance ($P_{pk}$):** Reports the minimum performance value between the lower and upper specification boundaries .
+  $$P_{pk} = \min\left(\frac{USL - \mu}{3s}, \frac{\mu - LSL}{3s}\right)$$
+* **Taguchi Performance ($P_{pm}$):** Incorporates the historical mean-to-target penalty into the denominator :
+  $$P_{pm} = \frac{USL - LSL}{6\sqrt{s^2 + (\mu - T)^2}} \approx 0.0979 $$
+
+| Metric Category | Potential Capability (Parametric Fitted Gamma) | Process Performance (Empirical Standard Normal) |
+| :--- | :--- | :--- |
+| **Statistical Orientation** | Predictive capacity of an stable system . | Historical summary of overall data collection . |
+| **Variance Basis** | Fitted Parameters ($\alpha_{\text{shape}}, \beta_{\text{rate}}$) . | Raw overall sample standard deviation ($s$) . |
+| **Spread Determination** | Derived via `qgamma` integration . | Derived via classical $6s$ equation . |
+| **Potential Index ($C_p$ / $P_p$)**| $0.1112$ | $0.1055$ |
+| **Directional Index ($C_{pk}$ / $P_{pk}$)**| $0.0550$ | Evaluated via standard upper profile |
+| **Taguchi Index ($C_{pm}$ / $P_{pm}$)**| $0.1098$ | $0.0979$ |
