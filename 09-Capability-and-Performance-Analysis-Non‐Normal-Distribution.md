@@ -171,3 +171,89 @@ graph TD
     F --> K[Apply Median-Centered Taguchi Formula]
     K --> L[Compute Robust Cpm = 0.7595]
 ```
+
+
+# 3. Method 2: Unilateral Specifications and Shifted Distributions (The Exponential Framework)
+
+## 3.1 Case Study: Request for Proposal (RFP) Response Cycle Time
+
+### 3.1.1 Boundary Conditions and Industrial Context
+In the professional services sector, operational efficiency during procurement phases directly impacts customer acquisition. [cite_start]This case study examines a brand marketing agency—the second largest agency in the country—offering specialized services including branding, website design, e-commerce solutions, graphic design, and digital marketing[cite: 88, 89]. 
+
+[cite_start]The agency's growth is heavily dependent on its Request for Proposal (RFP) response cycle[cite: 86]. [cite_start]Market constraints dictate a strict unilateral upper boundary: proposals must be fully processed and delivered within 48 hours, or the competitive business opportunity is lost entirely[cite: 90]. [cite_start]To maintain a strong competitive edge, the internal organization targets an ideal nominal processing time of 36 hours[cite: 91]. [cite_start]Because there is no operational penalty or physical restriction on completing a proposal exceptionally fast, a lower specification threshold does not exist ($LSL = \text{NA}$)[cite: 98, 99].
+
+### 3.1.2 Non-Zero Boundary Constraints and the Origin Parameter ($\omega$)
+[cite_start]Unlike a standard theoretical exponential distribution that initiates directly at zero, empirical transactional workflows generally feature a physical dead-band or minimum baseline execution time[cite: 95]. [cite_start]For this marketing agency, the absolute minimum time required to compile a compliant proposal is $6.76\text{ hours}$[cite: 95]. 
+
+[cite_start]This baseline boundary constraint is mathematically isolated as the **origin parameter**, denoted as $\omega$ (or omicron)[cite: 95, 96]. [cite_start]To accurately reflect the true physics of the process, a shifted or low-bounded exponential distribution framework (`exp.low`) must be deployed[cite: 95]. This prevents downstream capability models from miscalculating probabilities in the region between 0 and 6.76 hours.
+
+## 3.2 Goodness-of-Fit Testing for Heavy-Tailed Processes
+
+### 3.2.1 Small-Sample Evaluation for Exponentiality
+[cite_start]Before calculating capability metrics, the underlying data must be screened to confirm it follows an exponential architecture[cite: 92, 93]. [cite_start]Standard normality verification is bypassed due to the inherently heavy-tailed nature of cycle times[cite: 92]. Because the historical data tracking pool consists of a relatively small sample size ($n < 100$), the standard Chi-Square goodness-of-fit test lacks sufficient statistical power. [cite_start]Instead, a specialized **Shapiro-Wilk test modified for exponentiality** is conducted to statistically validate that the data fits a shifted exponential distribution curve[cite: 93].
+
+### 3.2.2 Establishing Statistical Control via Specialized Limits
+[cite_start]Capability indices are only predictive and meaningful if the underlying process is stable over time[cite: 87]. [cite_start]Prior to executing capability calculations, the RFP turnaround data is mapped onto an individuals control chart where the control limits are customized around the shifted exponential distribution bounds[cite: 109]. [cite_start]This specialized control limit architecture utilizes the process median as the centerline and establishes asymmetric boundaries to account for the heavy upper tail, verifying that the system is free from special-cause variation[cite: 7, 77, 87].
+
+## 3.3 Mathematical Adjustments for Unilateral Non-Normal Indices
+
+### 3.3.1 Formulations for Unilateral Potential Capability ($C_p$)
+Traditional bilateral capability equations scale the total specification width ($USL - LSL$) against a $6\sigma$ spread. [cite_start]When dealing with a single specification limit (unilateral profile), this framework changes[cite: 124]. [cite_start]Under standard normal assumptions with an upper-only limit, potential capability is traditionally modeled by comparing the mean-to-specification delta against a $3\sigma$ half-spread[cite: 125, 142]:
+
+$$C_{p(\text{normal unilateral})} = \frac{2 \cdot |\bar{X} - USL|}{6\sigma} = \frac{|\bar{X} - USL|}{3\sigma}$$
+
+[cite_start]For a shifted, non-normal unilateral architecture, two vital adjustments must be made: the process median ($\tilde{x}$) replaces the sample mean to prevent skewness from biasing the center point, and the denominator incorporates the full quantile-derived natural tolerance ($NT$) calculated via the `natural.tolerance.exp.low` function[cite: 96, 118, 126]:
+
+$$C_{p(\text{non-normal unilateral})} = \frac{2 \cdot |\tilde{x} - USL|}{NT}$$
+
+[cite_start]Substituting the empirical RFP process parameters into this non-normal unilateral formulation yields a potential capability index of **$1.158$**[cite: 127, 128].
+
+### 3.3.2 Tail Risk Quantification and Equivalent $C_{pk}$ Synthesis
+[cite_start]Because the lower specification limit is omitted ($LSL = \text{NA}$), the expected lower-tail defect probability is structurally zero ($p_{lower} = \text{NA}$)[cite: 98, 102]. [cite_start]The upper out-of-specification risk ($p_{upper}$) is evaluated directly from the parametric shifted exponential cumulative distribution function (`pexp.low`), using the upper specification limit ($48\text{ hours}$), the minimum origin parameter ($\omega = 6.76$), and the process sample mean ($\mu$), while configuring the function for upper-tail survival calculation (`lower.tail = FALSE`)[cite: 100, 103]:
+
+$$p_{upper} = P(X > 48) = \text{pexp.low}(q = 48, \text{min} = 6.76, \text{mean} = \mu, \text{lower.tail} = \text{FALSE})$$
+
+[cite_start]This parametric integration yields an expected out-of-specification proportion of **$0.01067$**, which translates to an estimated **$1.067\%$** defect rate at the 48-hour threshold[cite: 131, 132]. 
+
+[cite_start]To synthesize an equivalent $C_{pk}$ value that communicates this risk on a familiar standard scale, this tail probability is mapped into a standard normal $Z$-score using the standard inverse normal function (`qnorm`) and divided by the classical 3-sigma divisor[cite: 43, 132, 133]:
+
+$$
+\begin{alignat*}{4}
+&& C_{pk} &= \frac{Z_{upper}}{3} && \text{Apply standard 3-sigma normalization baseline} \\
+&& &= \frac{\text{qnorm}(1 - p_{upper})}{3} && \text{Substitute inverse standard Gaussian mapping} \\
+&& &= \frac{\text{qnorm}(1 - 0.01067)}{3} && \text{Inject derived upper-tail risk proportion} \\
+&& &\approx 0.7673 && \text{Resulting equivalent capability index} \\
+\end{alignat*}
+$$
+
+An index of $0.7673$ indicates that while the overall spread capability ($C_p = 1.158$) appears adequate, the heavy tail stretching past the 48-hour mark creates a higher operational risk than a normal distribution would suggest[cite: 127, 134].
+
+### 3.3.3 Unilateral Taguchi Metric ($C_{pm}$) with Non-Normal Penalization
+The Taguchi capability index introduces a penalty for any deviation from the nominal engineering target ($T = 36$)[cite: 91, 135]. For a standard normal unilateral setup, the index modifies the variance denominator around the mean-to-target delta[cite: 135]. 
+
+When adapted for a unilateral non-normal distribution, the formula uses the process median ($\tilde{x}$) to establish centration and scales the half-spread by factoring in both the quantile-based natural tolerance ($NT$) and the median-to-target penalty[cite: 136]:
+
+$$C_{pm(\text{non-normal unilateral})} = \frac{2 \cdot |\tilde{x} - USL|}{6 \sqrt{\left(\frac{NT}{6}\right)^2 + (\tilde{x} - T)^2}}$$
+
+When evaluated using the RFP dataset, this calculation yields a value of **$0.4661$**[cite: 137]. The drop from a potential capability of $1.158$ down to a Taguchi index of $0.4661$ indicates that the process center is significantly misaligned with the competitive 36-hour target, causing a heavy accumulation of penalty risk[cite: 127, 137].
+
+## 3.4 Performance Index Synthesis for Unilateral Exponential Systems
+
+### 3.4.1 Baseline Evaluation of Historical Performance ($P_p$, $P_{pk}$, $P_{pm}$)
+Process performance measures ($P_p$, $P_{pk}$, $P_{pm}$) evaluate the actual historical conformance of a system[cite: 83]. If a process experiences instability or shifts due to special causes, its distribution can change dynamically over time[cite: 77]. 
+
+To calculate historical performance, the underlying exponential distribution model is set aside[cite: 75, 138]. Instead, the system's variation is measured using the standard sample standard deviation ($s$) and sample mean ($\mu$) calculated across the entire un-grouped raw data pool[cite: 75, 138, 142]:
+
+* [cite_start]**Total Performance ($P_p$):** Reverts to the standard normal unilateral equation, measuring the total observed variation against the upper specification limit[cite: 141]:
+  $$P_p = \frac{2 \cdot |\mu - USL|}{6s} = \frac{|\mu - USL|}{3s} = 1.2000$$
+* [cite_start]**Asymmetric Performance ($P_{pk}$):** Measures directional performance relative to the bounding limit[cite: 142]. [cite_start]In a single-specification framework, the directional formula mathematically reduces to the exact same structure as the unilateral $P_p$ equation, yielding an identical value of **$1.2000$**[cite: 143].
+* [cite_start]**Taguchi Performance ($P_{pm}$):** Formulated using standard normal performance assumptions, integrating the historical mean-to-target deviation into the denominator[cite: 144]:
+  $$P_{pm} = \frac{2 \cdot |\mu - USL|}{6\sqrt{s^2 + (\mu - T)^2}}$$
+
+| Metric Context | Shifted Exponential Model (Predictive Capability) | Standard Normal Baseline (Historical Performance) |
+| :--- | :--- | :--- |
+| **Primary Variable Center** | [cite_start]Process Median ($\tilde{x}$) [cite: 118] | [cite_start]Sample Mean ($\mu$) [cite: 118] |
+| **Variance Metric** | [cite_start]`natural.tolerance.exp.low` ($NT$) [cite: 96] | [cite_start]Overall Sample Standard Deviation ($s$) [cite: 75] |
+| **Potential Index ($C_p$ / $P_p$)**| [cite_start]$1.1580$ [cite: 127] | [cite_start]$1.2000$ [cite: 141] |
+| **Directional Index ($C_{pk}$ / $P_{pk}$)**| [cite_start]$0.7673$ [cite: 134] | [cite_start]$1.2000$ [cite: 143] |
+| **Taguchi Index ($C_{pm}$ / $P_{pm}$)**| [cite_start]$0.4661$ [cite: 137] | [cite_start]Evaluated via standard normal equation [cite: 144] |
