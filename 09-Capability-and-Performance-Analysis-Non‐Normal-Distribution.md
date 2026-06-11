@@ -82,3 +82,20 @@ To calculate historical performance, the underlying exponential distribution mod
 | **Potential Index ($C_p$ / $P_p$)**| $1.1580$  | $1.2000$  |
 | **Directional Index ($C_{pk}$ / $P_{pk}$)**| $0.7673$  | $1.2000$  |
 | **Taguchi Index ($C_{pm}$ / $P_{pm}$)**| $0.4661$  | Evaluated via standard normal equation  |
+
+```mermaid
+graph TD
+    A[Raw RFP Cycle Time Observations X] --> B[Identify Process Physical Origin Boundary]
+    B --> C[Extract Minimum Execution Metric: omicron = 6.76 hours]
+    C --> D{Execute Goodness-of-Fit Screen}
+    D -->|Sample Size n < 100| E[Deploy Modified Shapiro-Wilk Test for Exponentiality]
+    E --> F[Confirm Shifted Exponential Distribution Fit]
+    F --> G[Verify Statistical Control via Asymmetric Control Limits]
+    G --> H[Map Unilateral Metrics: LSL = NA, Target = 36, USL = 48]
+    H --> I[Calculate Non-Normal Unilateral Cp = 1.158]
+    H --> J[Integrate Upper Tail Area via pexp.low: p = 0.01067]
+    J --> K[Map Tail Risk via Standard qnorm Inverse Function]
+    K --> L[Synthesize Equivalent Cpk = 0.7673]
+    H --> M[Apply Unilateral Non-Normal Cpm Formula]
+    M --> N[Compute Target-Penalized Cpm = 0.4661]
+```
