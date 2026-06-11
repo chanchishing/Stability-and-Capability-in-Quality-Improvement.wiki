@@ -93,11 +93,14 @@ $$
 $$
 
 ### 2.3.3 Equivalent $C_{pk}$ Synthesis via Standard Normal $Z$-Scores
-Standard asymmetric indices ($C_{pk}$) cannot be reliably computed on transformed data using basic delta-to-sigma ratios. Instead, an *equivalent $C_{pk}$* is synthesized using a probability-to-Z mapping strategy:
+Standard asymmetric indices ($C\_{pk}$) cannot be reliably computed on transformed data using basic delta-to-sigma ratios. Instead, an equivalent $C_{pk}$ is synthesized using a probability-to-Z mapping strategy:
 
 1. Compute the expected non-conformance proportions in the lower and upper tails using the exact parametric distribution ($plnorm$):
+
    $$p_{lower} = P(X < LSL) = plnorm(37, \mu_{log}, \sigma_{log}, \text{lower.tail} = \text{TRUE})$$
+
    $$p_{upper} = P(X > USL) = plnorm(49, \mu_{log}, \sigma_{log}, \text{lower.tail} = \text{FALSE})$$
+
 2. For this positive-skew process, the upper tail carries significantly higher risk ($p_{upper} > p_{lower}$), making it the binding constraint.
 3. Map this binding out-of-specification tail area back into a standard normal $Z$-score using the standard inverse normal function (`qnorm`):
    $$Z_{upper} = qnorm(1 - p_{upper})$$
