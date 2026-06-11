@@ -372,3 +372,20 @@ When calculating these performance metrics, the fitted Gamma distribution is set
 | **Potential Index ($C_p$ / $P_p$)**| $0.1112$ | $0.1055$ |
 | **Directional Index ($C_{pk}$ / $P_{pk}$)**| $0.0550$ | Evaluated via standard upper profile |
 | **Taguchi Index ($C_{pm}$ / $P_{pm}$)**| $0.1098$ | $0.0979$ |
+
+
+```mermaid
+graph TD
+    A[Raw Z-Axis Lots Deviation X] --> B[Execute Multi-Distribution Screening]
+    B -->|Compare AIC & Tail Fits| C[Identify Gamma Distribution as Best Fit]
+    C --> D[Verify Control State via Gamma-Bounded X/MR Limits]
+    D --> E[Extract Parameters: Shape alpha & Rate beta via MLE]
+    E --> F[Calculate Quantile-Based NT via qgamma]
+    F --> G[Compute Potential Capability Cp = 0.1112]
+    E --> H[Integrate Upper Tail Risk via pgamma]
+    H --> I[Identify Binding Upper Defect Rate ~43%]
+    I --> J[Map Risk via Standard qnorm Inverse Function]
+    J --> K[Synthesize Equivalent Cpk = 0.055]
+    F --> L[Apply Median-Centered Taguchi Formula]
+    L --> M[Compute Fitted Cpm = 0.1098]
+```
