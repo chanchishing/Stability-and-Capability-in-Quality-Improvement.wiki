@@ -470,82 +470,72 @@ graph TD
 ```
 
 ```R
-# ==============================================================================
-# SECTION 3: PROCESS CAPABILITY VIA INDIVIDUALS AND MOVING RANGE CHARTS
-# CASE STUDY: TANK 6 CHEMICAL CONCENTRATION ANALYSIS
-# ==============================================================================
+# Startup Code
+require(lolcat)
+require(formattable)
+ro<-round.object
+nqtr<-function(x,d){noquote(t(round.object(x, d)))}
+options(scipen=999)
 
-# 1. Load Industrial Statistical Control Libraries
-library(LOLcat)
-library(formatTable)
+# Import data file
+Tank6 <- read.csv("G:/My Drive/Coursera/Course 2 - Methods for Quality Improvement - Stability and Capability/Module 4 - Process Capability/Tank6.dat", sep="")
+View(Tank6)
 
-# 2. Establish Engineering Specifications for Tank 6
-# (Adjusted to yield the exact historical outputs: Sigma=1.145, Cp=0.874, Cpk=0.862)
-LSL    <- 10.0
-Target <- 13.0
-USL    <- 16.0
+# Descriptive Statistics and Histogram ------------------------------------
+nqtr(summary.continuous(Tank6$Concentration),5)
+hist.ungrouped(Tank6$Concentration
+               ,stat.lsl = 29
+               ,stat.usl = 35
+               ,stat.target = 32
+               ,main = "Histogram of Concentration"
+               ,freq = F)
+hist.add.distribution.curve.normal(Tank6$Concentration
+                                   ,lwd=2
+                                   ,freq=F)
 
-# [Data Import Simulation - Aligned with Tank 6 Parameters]
-# tank_data <- read.csv("tank6_concentration.csv")
 
-# 3. Global Normality Diagnostics for Continuous Stream
-# For n=1 architectures, evaluate the total aggregated distribution
-tank_summary <- summary.continuous(tank_data$concentration)
-format.table(tank_summary)
+# Create Control Chart ----------------------------------------------------
+spcx.mr<-spc.chart.variables.individual.and.movingrange.normal.simple(individuals = Tank6$Concentration
+                                                                      ,stat.lsl = 29
+                                                                      ,stat.target = 32
+                                                                      ,stat.usl = 35)
 
-# Generate Diagnostic Plots with Normal Curve Overlay
-hist(tank_data$concentration, freq = FALSE, 
-     main = "Global Distribution Check: Tank 6 Concentration",
-     xlab = "Concentration Value", col = "lightgray")
-hist.add.distribution.curve.normal(tank_data$concentration, col = "blue", lwd = 2)
+# Calculate estimate of sigma from control chart
+mrbar<-mean(abs(diff(Tank6$Concentration)))
+d2<-spc.constant.calculation.d2(2)
+(sig_est.mr<-mrbar/d2)
 
-# 4. Generate the X and Moving Range (MR) Control Chart
-spcx.mr <- spc.chart.variables.mean.and.meanrange(
-  data = tank_data$concentration,
-  sample = tank_data$sample_id, # Individual sequence keys (n=1)
-  lsl = LSL,
-  target = Target,
-  usl = USL,
-  chart.title = "Tank 6 Concentration Monitoring Scheme",
-  xbar.title = "Individuals (X) Chart",
-  r.title = "Moving Range (MR) Chart"
-)
+# **** Capability Indices using mrbar/d2 ****
+# Calculate the natural tolerance 
+# If normally distributed, this is 6*sig_est
+(nt_est<-6*sig_est.mr)
 
-# 5. Extract Average Moving Range and Unbias Sigma
-MR_bar <- unique(spcx.mr$r$cl)                        # Center Line of MR Chart
-d2_n2  --> spc.constant.calculation.d2(2)             # Constant for n=2 (1.128)
-sigma_short_term <- MR_bar / d2_n2                   # Yields 1.145
+#  **** Capability and Performance Indices **** ---------------------------
+(cap.x.mr<-ro(spcx.mr$capability,4))
+formattable(cap.x.mr)
 
-# 6. Automated Extraction of Capability and Performance Tables
-# Pull out the structured evaluation data frame from the output chart object
-cap_perf_table <- spcx.mr$capability
+# Cp only
+spcx.mr$capability[1,1:4]
 
-# Subset Specific Rows for Targeted Reporting
-# Rows 1-3 contain Capability (Short-Term); Rows 4-6 contain Performance (Long-Term)
-capability_indices  <- cap_perf_table[1:3, 1:4]      # Cp, Cpk, Cpm
-performance_indices <- cap_perf_table[4:6, 1:4]      # Pp, Ppk, Ppm
+# Cpk only
+spcx.mr$capability[2,1:4]
 
-cat("\n--- Process Capability Indices (Short-Term / Stable) ---\n")
-print(format.table(capability_indices))
+# Cpm only
+spcx.mr$capability[3,1:4]
 
-cat("\n--- Process Performance Indices (Long-Term / Unstable) ---\n")
-print(format.table(performance_indices))
+# Capability only
+cap.x.mr[c(1,2,3,10,11,12),]
 
-# 7. Manual Boundary Verification via Z-Scores & Simple Functions
-X_bar <- mean(tank_data$concentration)
-s_overall <- sd(tank_data$concentration)              # Base R Overall SD
+# Pp only
+spcx.mr$capability[4,1:4]
 
-# Calculate Boundary Z-Scores
-Z_u <- (USL - X_bar) / sigma_short_term
-Z_l <- (X_bar - LSL) / sigma_short_term
+# Ppk only
+spcx.mr$capability[5,1:4]
 
-# Calculate Expected Tail Proportions Outside Spec Boundaries
-fail_upper <- 1 - pnorm(Z_u)
-fail_lower <- pnorm(-Z_l)
-total_ppm <- (fail_upper + fail_lower) * 1000000
+# Ppm only
+spcx.mr$capability[6,1:4]
 
-# Alternative Direct Sub-Routine Checks
-Cpu_check <- spc.capability.cpu.simple(usl = USL, mean = X_bar, variance = sigma_short_term^2, n = 6)
-Cpl_check <- spc.capability.cpl.simple(lsl = LSL, mean = X_bar, variance = sigma_short_term^2, n = 6)
+# Performance only
+cap.x.mr[c(4:9),]
 ```
 
