@@ -455,3 +455,35 @@ A comparison reveals a significant discrepancy between the two methodologies:
 Because the normal approximation fails to account for the heavy right-skewness of low-probability binomial events, its calculated upper limit is artificially low ($17.69$ vs $19.50$). In a live production environment, utilizing the normal approximation would cause a high rate of false alarms, signaling that the process is out of control when it is simply experiencing natural binomial skewness. 
 
 Furthermore, the exact method successfully establishes a functional lower control limit ($\text{LCL} = 0.5$). If a daily inspection logs exactly 0 defects, this point plots below the $\text{LCL}$, correctly alerting engineers to a statistically significant positive process shift or a failure in the inspection equipment.
+
+```mermaid
+graph TD
+    A[Initiate np Chart Configuration] --> B[Verify Sample Size Stability]
+    B -->|Variable: n_i NOT equal| C[REJECT: Must execute p chart instead]
+    B -->|Constant: n_i = n| D[Calculate Historical Mean Count: CL = Mean of Counts]
+    
+    D --> E[Extract Baseline Proportion: p-bar = CL / n]
+    E --> F{Evaluate Distribution Skewness}
+    
+    F --> G[Execute Exact Binomial Limit Derivation]
+    G --> H["Upper Tail Assessment: <br> Find 'r' where P(X >= r) <= 0.00135"]
+    G --> I["Lower Tail Assessment: <br> Find 'r' where P(X <= r) <= 0.00135"]
+    
+    H --> J["Apply Continuity Correction: <br> UCL = r - 0.5"]
+    I --> K["Apply Continuity Correction: <br> LCL = r + 0.5"]
+    
+    J & K --> L[Final Exact Limits: UCL = 19.5 / LCL = 0.5]
+    
+    M[Deploy Parallel Dashboards] --> N[Individual np Chart: Scratches]
+    M --> O[Individual np Chart: Flatness]
+    M --> P[Individual np Chart: Warp]
+    M --> Q[Aggregate np Chart: Total Combined Count]
+    
+    Q --> R{Risk: Masking Effect}
+    R -->|Blinded By| S[Opposing Characteristic Shifts Canceling Out]
+    N & O & P -->|Mitigates Risk By| T[Isolating Independent Variance Components]
+
+    style C fill:#f99,stroke:#333,stroke-width:2px
+    style L fill:#9bf,stroke:#333,stroke-width:2px
+    style R fill:#ff9,stroke:#333,stroke-width:2px
+```
