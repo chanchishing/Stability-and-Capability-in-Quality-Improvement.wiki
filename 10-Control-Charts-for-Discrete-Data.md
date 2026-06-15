@@ -143,3 +143,29 @@ $$\text{LCL}_{\text{exact}} = \frac{r + 0.5}{n}$$
 If no non-zero integer satisfies this condition (e.g., the probability at $r=0$ is already greater than $0.00135$), the chart defaults to having no lower control limit.
 
 > **Deep Dive:** The rule of thumb in industry-grade quality engineering is simple: *Never use an approximation when an exact calculation is computationally available*. In legacy tools, normal approximations are frequently the only option ; however, sophisticated manufacturing data pipelines use exact binomial calculations to minimize false out-of-control signals in highly optimized, low-fraction nonconforming processes.
+
+
+```mermaid
+graph TD
+    A[Initiate Control Limit Calculation] --> B{Is exact computation available via software?}
+    B -->|No| C{Check Sample Size Condition: <br> Is n*p-bar >= 5 and n*q-bar >= 5?}
+    B -->|Yes| D[Execute Exact Binomial Method]
+    
+    C -->|Yes| E[Apply Normal Approximation Formula]
+    C -->|No| F[CRITICAL ERROR: Normal approximation invalid. Must source exact Binomial math.]
+    
+    E --> G["Calculate: Limits = p-bar +/- 3*sqrt(p-bar*q-bar / n)"]
+    G --> H{Is LCL < 0?}
+    H -->|Yes| I[Set LCL = None / Zero]
+    H -->|No| J[Retain calculated LCL]
+    
+    D --> K[Find critical count 'r' for tails where Alpha <= 0.00135]
+    K --> L["Apply Continuity Correction: <br> UCL = (r - 0.5)/n <br> LCL = (r + 0.5)/n"]
+    L --> M{Does an integer exist for lower tail?}
+    M -->|No| N[Set LCL = None]
+    M -->|Yes| O[Retain calculated exact LCL]
+
+    style F fill:#f99,stroke:#333,stroke-width:2px
+    style D fill:#9bf,stroke:#333,stroke-width:2px
+    style E fill:#ff9,stroke:#333,stroke-width:2px
+```
