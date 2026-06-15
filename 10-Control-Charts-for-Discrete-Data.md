@@ -169,3 +169,61 @@ graph TD
     style D fill:#9bf,stroke:#333,stroke-width:2px
     style E fill:#ff9,stroke:#333,stroke-width:2px
 ```
+
+# 3. Case Study & Implementation: p Chart Application
+
+## 3.1 Process Disturbance Detection and Rules Violations
+To understand the practical execution of a $p$ chart, we analyze an end-of-line quality audit of wound electrical coils used in radio manufacturing. The critical quality characteristic is the measured electrical resistance. If a coil's resistance reading is too low or too high, it fails to meet engineering specifications and is systematically classified as a nonconforming unit. 
+
+The tracking protocol establishes a constant sampling baseline:
+* **Subgroup Sample Size ($n$):** 200 consecutive coils sampled at random daily intervals.
+* **Sampling Horizon ($K$):** 25 consecutive days of data collection ($n_i = 200$, for $i = 1, \dots, 25$).
+
+An initial aggregate $p$ chart constructed across all 25 subgroups reveals an unstable process characterized by clear statistical control violations. A systematic evaluation of standard SPC rules uncovers multiple process disturbances:
+1. **Beyond Control Limits Violation:** Subgroup 3 and Subgroup 8 exhibit sample proportions that fall strictly above the Upper Control Limit ($\text{UCL} = 0.0775$). These occurrences represent acute, transient special-cause events.
+2. **Run Violations:** A prolonged run of 14 consecutive points (Subgroups 12 through 25) plots completely below the center line ($\bar{p}$). In standard statistical process control, a run of 8 or more consecutive points on one side of the mean indicates a statistically significant shift in the process centroid.
+
+## 3.2 Multi-Phase Analysis via Data Subsetting (Set Splitting)
+A review of the process log resolves the root cause of the prolonged run below the mean: the resistance inspection gauge was physically modified after the 9th day of production. This structural modification altered the measurement baseline, creating a multi-phase process. 
+
+To properly model this shift, the data must be bifurcated into two distinct phases using data subsetting techniques (often managed via a `set` variable in statistical software):
+* **Set 1 (Before Modification):** Subgroups 1 through 11, representing the legacy measurement environment.
+* **Set 2 (After Modification):** Subgroups 12 through 25, representing the post-modification environment.
+
+When plotting these multi-phase charts, they must be rendered with a synchronized, common $y$-axis scale. This prevents visual scaling distortion and allows for a direct comparison of the process shift. Visual analysis confirms that the fraction nonconforming in Set 1 is noticeably higher than in Set 2.
+
+To determine if the gauge modification resulted in a statistically significant performance shift, an exact two-sample proportion test can be executed between the pooled parameters of Set 1 and Set 2. 
+* At a **95% confidence level ($\alpha = 0.05$)**, the test indicates that the two proportions are not statistically different due to the variance bounds of the sample size.
+* At a **90% confidence level ($\alpha = 0.10$)**, the test confirms a statistically significant difference, proving that the gauge modification successfully shifted the recorded nonconforming rate downward.
+
+## 3.3 Attribute Process Capability Analysis
+Process capability analysis can only be performed after a process has achieved a state of statistical control. Following the gauge modification, the process stabilizes within the boundaries of Set 2, establishing a new baseline for capability evaluation.
+* **Stable Baseline Proportion ($\bar{p}_{\text{set2}}$):** $0.0172$ (or an average nonconforming rate of $1.72\%$).
+
+### 3.3.1 Equivalent $C_{pk}$ Derivation via $Z$-Score Transformation
+In continuous variable data systems, industrial benchmarks demand process capability metrics where $C_{pk} \ge 1.00$ (standard control) and ideally $C_{pk} \ge 1.33$ (highly capable). Under a standard normal distribution, a $C_{pk}$ of $1.00$ corresponds to a single-tail specification limit placed exactly $3\sigma$ away from the mean, allowing a maximum tail risk of $0.00135$ (or $0.135\%$) out-of-specification items.
+
+To benchmark attribute processes against continuous metrics, we map the stable fraction nonconforming ($\bar{p}$) back into an equivalent standard normal $Z$-score using the inverse cumulative distribution function ($\Phi^{-1}$), and subsequently derive an equivalent $C_{pk}$.
+
+#### Mathematical Derivation of Equivalent $C_{pk}$:
+$$
+\begin{alignat*}{4}
+&& Z &&= |\Phi^{-1}(\bar{p})| && \\
+&&   &&= |\Phi^{-1}(0.0172)| && \text{Substitute stable subgroup proportion} \\
+&&   && \approx |-2.1148| && \text{Evaluate via Inverse Standard Normal CDF} \\
+&&   &&= 2.1148 && \text{Map absolute distance to the specification limit} \\
+&& C_{pk, \text{equiv}} &&= \frac{Z}{3} && \text{By standard definition: } C_{pk} = \frac{\text{Distance to Limit}}{3\sigma} \\
+&&   &&= \frac{2.1148}{3} && \\
+&&   && \approx 0.705 && \\
+\end{alignat*}
+$$
+
+> **Deep Dive:** An equivalent $C_{pk}$ of $0.705$ falls well below the universal industrial minimum benchmark of $1.00$. Even though the gauge modification successfully reduced nonconformities, the mathematical transformation proves that the underlying process is still incapable of meeting stringent quality standards. It continues to generate excessive scrap, signaling that further fundamental process intervention is mandatory.
+
+## 3.4 Diagnostic Optimization: Transitioning to Variable Charts
+While the gauge modification was a positive adjustment driven by a better understanding of customer requirements, attribute tracking has hit a diagnostic ceiling. To accelerate optimization, the technical team should transition from attribute monitoring ($p$ charts) to variable monitoring ($\bar{X}$ and $R$ or $\bar{X}$ and $s$ charts), tracking the continuous resistance measurements directly.
+
+### Statistical Advantages of Variable Charts Over Attribute Charts:
+1. **Higher Statistical Power:** Variable charts leverage the exact continuous measurement values rather than collapsing data into binary pass/fail bins. This preservation of data granularity results in significantly higher statistical power.
+2. **Substantial Sample Size Reduction:** An attribute chart requires large sample sizes (e.g., $n=200$) to reliably catch a shift in low fraction defect rates. A variable chart can achieve identical or superior sensitivity to process shifts with miniscule sample sizes (e.g., $n=5$).
+3. **Proactive Drift Detection:** Variable charts expose the underlying distributional movement (mean shifts or variance expansions) *before* the products actually cross the specification limits. Attribute charts are trailing diagnostics; they can only alert the engineer after nonconforming items have already been manufactured.
