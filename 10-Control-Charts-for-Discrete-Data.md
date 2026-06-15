@@ -45,3 +45,27 @@
 | **Units** (Defective / Nonconforming) | [cite_start]Binomial [cite: 29] | [cite_start]Constant or Variable [cite: 30, 64] | [cite_start]**$p$ Chart** [cite: 29] | [cite_start]Proportion or % of Units [cite: 15] |
 | **Events per Unit** (Count of Defects) | [cite_start]Poisson [cite: 31] | [cite_start]Constant / Equal [cite: 31] | [cite_start]**$c$ Chart** [cite: 31] | [cite_start]Absolute Count of Events [cite: 18] |
 | **Events per Unit** (Count of Defects) | [cite_start]Poisson [cite: 31] | [cite_start]Variable / Unequal [cite: 32] | [cite_start]**$u$ Chart** [cite: 32] | [cite_start]Average Rate of Events per Unit [cite: 19] |
+
+```mermaid
+graph TD
+    A[Select Chart Type] --> B{Data Type?}
+    B -->|Variables / Continuous| C[X-bar & R / X-bar & S Charts]
+    B -->|Attributes / Discrete| D{What are you counting?}
+    
+    D -->|Units Nonconforming| E[Binomial Distribution]
+    D -->|Events per Unit / Interval| F[Poisson Distribution]
+    
+    E --> G{Sample Size?}
+    G -->|Equal / Constant| H[np Chart or p Chart]
+    G -->|Unequal / Variable| I[p Chart]
+    
+    F --> J{Unit/Interval Size?}
+    J -->|Equal / Constant| K[c Chart]
+    J -->|Unequal / Variable| L[u Chart]
+
+    style C fill:#f9f,stroke:#333,stroke-width:2px
+    style H fill:#bbf,stroke:#333,stroke-width:2px
+    style I fill:#bbf,stroke:#333,stroke-width:2px
+    style K fill:#bfb,stroke:#333,stroke-width:2px
+    style L fill:#bfb,stroke:#333,stroke-width:2px
+```
