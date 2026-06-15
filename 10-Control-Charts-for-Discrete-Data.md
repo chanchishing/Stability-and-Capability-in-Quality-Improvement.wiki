@@ -227,3 +227,33 @@ While the gauge modification was a positive adjustment driven by a better unders
 1. **Higher Statistical Power:** Variable charts leverage the exact continuous measurement values rather than collapsing data into binary pass/fail bins. This preservation of data granularity results in significantly higher statistical power.
 2. **Substantial Sample Size Reduction:** An attribute chart requires large sample sizes (e.g., $n=200$) to reliably catch a shift in low fraction defect rates. A variable chart can achieve identical or superior sensitivity to process shifts with miniscule sample sizes (e.g., $n=5$).
 3. **Proactive Drift Detection:** Variable charts expose the underlying distributional movement (mean shifts or variance expansions) *before* the products actually cross the specification limits. Attribute charts are trailing diagnostics; they can only alert the engineer after nonconforming items have already been manufactured.
+
+```mermaid
+graph TD
+    A[Analyze Aggregate 25-Day p Chart] --> B{Control Violations Present?}
+    B -->|Yes| C[Identify Disturbance Types]
+    C --> D[Transient Spikes: Subgroups 3 & 8 > UCL]
+    C --> E[Sustained Shift: Subgroups 12-25 Run Below Mean]
+    
+    A1[Review Process Log] --> F[Root Cause Identified: Gauge Modified Day 9]
+    F --> G[Execute Phase-Based Data Subsetting]
+    G --> H[Set 1: Subgroups 1 to 11]
+    G --> I[Set 2: Subgroups 12 to 25]
+    
+    H & I --> J[Plot Side-by-Side with Synchronized Y-Axis]
+    J --> K[Perform Two-Sample Exact Proportion Test]
+    
+    K --> L{Evaluate Stability of Set 2}
+    L -->|Stable| M[Extract Post-Modification Baseline: p-bar = 0.0172]
+    M --> N[Compute Inverse Normal CDF: Z = 2.115]
+    N --> O["Calculate Equivalent Capability: Cpk = Z / 3 = 0.705"]
+    
+    O --> P{Cpk >= 1.00 Benchmark Met?}
+    P -->|No: Process Incapable| Q[Diagnostic Optimization Recommendation]
+    Q --> R[Transition to Variable Control Charts: X-bar & R / s]
+    R --> S[Benefit: Higher Statistical Power & Drastically Lower Sample Sizes]
+
+    style E fill:#f99,stroke:#333,stroke-width:2px
+    style O fill:#ff9,stroke:#333,stroke-width:2px
+    style R fill:#9bf,stroke:#333,stroke-width:2px
+```
