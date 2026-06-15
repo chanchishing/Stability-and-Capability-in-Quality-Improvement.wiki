@@ -487,3 +487,82 @@ graph TD
     style L fill:#9bf,stroke:#333,stroke-width:2px
     style R fill:#ff9,stroke:#333,stroke-width:2px
 ```
+
+# 5. Case Study & Implementation: np Chart Application
+
+## 5.1 Multi-Phase Analysis and Supplier Elimination (Data Subsetting)
+In complex manufacturing workflows, sudden shifts or sustained improvements in process performance can often be cross-referenced with discrete adjustments in the operational logs. In this case study, an end-of-line quality audit of heavy-duty chainsaw bars tracks nonconformance across daily fixed subgroups of $n = 5,000$ units. A review of the process logs reveals a major structural intervention midway through the 25-day tracking horizon: an internal raw material supplier—which operated as a separate division of the parent company—was permanently eliminated due to severe, systemic quality deficiencies. This supplier held the legacy view that quality merely meant staying within bare minimum engineering tolerances, and mistakenly blamed their defect rates on an insufficient number of motivational slogans in their plant. Management rejected this perspective and authorized their removal.
+
+To accurately analyze the statistical impact of this operational change, the data must be segmented into two chronological phases. This is executed using data subsetting techniques via R's built-in `subset()` function, segregating the data frame by the `set` grouping column into two independent subsets: `np.set1` (pre-elimination, subgroups 1–11) and `np.set2` (post-elimination, subgroups 12–25).
+
+When rendering multi-phase control charts, engineers must specify identical vertical axis limits (`ylimits`) across both phases to establish a common visual baseline. Failing to synchronize the scales creates visual distortion that can obscure changes in variance and mean shifts. Plotting these charts side-by-side using the `combine.charts` framework reveals an immediate, pronounced downward shift in the process center line following the supplier change.
+
+Crucially, because the engineering team maintained parallel individual $np$ charts for each distinct defect characteristic alongside the combined aggregate chart, they avoided the masking effect and isolated the precise operational impact of the supplier change across each quality category:
+* **Total Nonconforming Count:** Exhibits a sharp, statistically significant reduction in the average number of defective units discovered per daily sample.
+* **Scratches:** Displays a massive downward shift, demonstrating that the raw material surfaces delivered by the legacy supplier were a primary driver of production abrasions.
+* **Flatness:** Shows a minor but visible reduction in nonconforming occurrences, indicating slight structural benefits from the new material baseline.
+* **Warp:** Experiences an extraordinary drop, falling to near-zero levels and becoming virtually undetectable in Phase 2.
+
+This diagnostic granularity demonstrates the necessity of individual characteristic tracking; if the team had relied solely on an aggregate total chart, they would know *that* quality improved, but they would be unable to prove *why* or identify which mechanical variables were sensitive to the supplier's material variation.
+
+## 5.2 Prioritizing Corrective Action via Pareto Analysis
+Following the supplier's elimination, the process achieves a stable state of statistical control within Phase 2 (`np.set2`), allowing engineers to prioritize further optimization efforts. To deploy limited engineering resources efficiently, a **Pareto Chart** is constructed—a specialized categorical bar chart that organizes data in descending order of magnitude to distinguish the "vital few" defects from the "trivial many".
+
+### 5.2.1 Mathematical Construction of the Pareto Dataset
+To build the Pareto framework, the absolute counts of nonconforming units per characteristic are summed exclusively across the stable Phase 2 data:
+* $C_{\text{scratches}} = 67$ units
+* $C_{\text{flatness}} = 13$ units
+* $C_{\text{warp}} = 2$ units
+* $N_{\text{total defects}} = 67 + 13 + 2 = 82$ units
+
+The relative proportion ($p_j$) and cumulative proportion ($P_j$) for each defect category $j$ are calculated sequentially:
+
+$$p_{\text{scratches}} = \frac{67}{82} \approx 0.817 \implies 81.7\%$$
+$$p_{\text{flatness}} = \frac{13}{82} \approx 0.159 \implies 15.9\%$$
+$$p_{\text{warp}} = \frac{2}{82} \approx 0.024 \implies 2.4\%$$
+
+Computing the cumulative percentage path yields:
+1. **Scratches:** $81.7\%$
+2. **Flatness:** $81.7\% + 15.9\% = 97.6\%$
+3. **Warp:** $97.6\% + 2.4\% = 100.0\%$
+
+### 5.2.2 R Implementation Mechanics
+To render the chart without graphical clipping or background distortion, legacy multi-row layouts are explicitly cleared using `graphics.off()`. The categorical bars are plotted first via `barplot()`, setting the vertical axis to scale slightly above the maximum individual defect count ($67 \times 1.05$). 
+
+To overlay the cumulative percentage line directly over the existing bars, the parameter `par(new = TRUE)` is invoked, which instructs R to suppress automatic frame refreshing and permit over-plotting. A secondary right-side vertical axis ($y_2$) is explicitly defined using the `axis(side = 4)` function, structured via a sequenced range from $0$ to $100$ in increments of $25$. The cumulative curve is drawn using a type "B" plot style (combining connecting lines with filled circular coordinate points designated by `pch = 19`). Text labels indicating the exact cumulative percentages are dynamically offset and stamped adjacent to each coordinate point.
+
+### 5.2.3 Engineering Recommendations
+The completed Pareto analysis reveals that surface scratches account for a staggering $81.7\%$ of all nonconforming items in the post-intervention phase. Therefore, the explicit engineering recommendation is to focus immediate root-cause mitigation efforts on the mechanical handling or automated transport systems responsible for scratching the chainsaw bars during production. Eliminating this single issue will resolve the vast majority of remaining quality failures on the line.
+
+## 5.3 Post-Intervention Process Capability (Cpk) Evaluation
+To verify if the stabilized Phase 2 process satisfies stringent quality expectations, an attribute process capability analysis must be executed. The center line of the aggregate $np$ chart in Set 2 represents the stable, expected number of nonconforming items per sample. 
+
+### 5.3.1 Baseline Proportion Estimation
+Dividing this stable center line count by the constant sample size baseline ($n = 5,000$) yields the true process fraction nonconforming ($\bar{p}_{\text{set2}}$):
+
+$$\bar{p}_{\text{set2}} = \frac{\text{CL}_{np, \text{set2}}}{n} = \frac{5.465}{5,000} = 0.001093 \implies 0.1093\%$$
+
+### 5.3.2 Z-Score Transformation and Equivalent $C_{pk}$ Derivation
+To benchmark this result against continuous variable data systems where a $C_{pk} \ge 1.00$ is the standard minimum capability threshold, the discrete proportion is transformed into an equivalent standard normal $Z$-score using the inverse cumulative distribution function (`qnorm`):
+
+$$
+\begin{alignat*}{4}
+&& Z &&= |\Phi^{-1}(\bar{p}_{\text{set2}})| && \\
+&&   &&= |\Phi^{-1}(0.001093)| && \text{Evaluate via Inverse Standard Normal CDF} \\
+&&   && \approx 3.0632 && \text{Isolate absolute distance to the specification limit} \\
+&& C_{pk, \text{equiv}} &&= \frac{Z}{3} = \frac{3.0632}{3} && \text{Standard capability scaling factor} \\
+&&   && \approx 1.021 && \\
+\end{alignat*}
+$$
+
+> **Tutor Insight:** A continuous capability index of $C_{pk} = 1.021$ indicates that the process has successfully passed the absolute bare minimum survival threshold ($C_{pk} \ge 1.00$). However, it remains significantly below the world-class manufacturing benchmark of $C_{pk} \ge 1.33$. While eliminating the supplier successfully stabilized the line and drastically cut defects, the process is still generating an unoptimized volume of scrap, indicating that further engineering interventions are required.
+
+## 5.4 Low-Defect Environments and the Statistical Limits of Attribute Monitoring
+The post-intervention analysis reveals a unique statistical challenge: following the supplier's elimination, the nonconforming rate for the **warp** characteristic dropped so precipitously that it became virtually undetectable within standard daily inspection counts. This phenomenon exposes an inherent technical limitation of attribute control charts, known as the **Attribute Monitoring Ceiling**.
+
+As an industrial process approaches ultra-low-defect regimes—such as Six Sigma quality or fraction nonconforming rates nearing parts-per-million (ppm) levels—standard attribute monitoring becomes statistically unviable. For instance, if a process operates at a nonconforming rate of 1 ppm ($0.0001\%$), an engineer would require an absurdly large sample size ($n$) to capture even a single defect point, potentially demanding more than an entire year's worth of continuous production data just to plot a single subgroup on a $p$ or $np$ chart. Under these conditions, the chart loses all practical power to detect process shifts or provide timely operational alerts.
+
+When encountering this attribute monitoring ceiling, quality engineering pipelines must transition to alternative monitoring methodologies:
+1. **Time-to-Event / Cumulative Conforming Control (CCC) Charts:** Instead of inspecting a fixed sample size and counting rare defects, the sampling paradigm is inverted. The chart monitors the *number of conforming units produced sequentially before a single nonconforming unit is encountered*. The plotted metric becomes a continuous count of successes between failures, which follows a geometric distribution and restores statistical power to low-probability environments.
+2. **Transition to Variable Control Charts:** As discussed in Section 3, the optimal approach is to abandon attribute binary counting altogether and track the continuous physical dimensions (e.g., measuring exact milliradians of torsional twist for warp) using $\bar{X}$ and $R$ or $\bar{X}$ and $s$ charts. This tracks the movement of the process distribution long before items cross the boundary into actual nonconformance.
+3. **Elimination of Monitoring via Poka-Yoke:** The ultimate objective of quality engineering is to design the manufacturing process to be inherently incapable of producing the defect. If error-proofing mechanisms completely eradicate the root-cause source of variation, the necessity for statistical monitoring ceases entirely.
