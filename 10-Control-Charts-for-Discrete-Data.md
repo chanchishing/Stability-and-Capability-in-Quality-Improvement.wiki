@@ -425,15 +425,15 @@ Control boundaries for the count data can be derived using either legacy normal 
 #### Method A: Normal Approximation
 The normal approximation projects continuous symmetric $3\sigma$ boundaries around the discrete count mean:
 
-$$\text{UCL}_{\text{normal}} = n\bar{p} + 3\sqrt{n\bar{p}(1-\bar{p})}$$
-$$\text{LCL}_{\text{normal}} = n\bar{p} - 3\sqrt{n\bar{p}(1-\bar{p})}$$
+$$\text{UCL}_{\text{normal}} = n\overline{p} + 3\sqrt{n\overline{p}(1-\overline{p})}$$
+$$\text{LCL}_{\text{normal}} = n\overline{p} - 3\sqrt{n\overline{p}(1-\overline{p})}$$
 
-For the total defect count ($\bar{x} = 8.8$, $n = 5000$), calculating these limits yields an upper boundary of $17.69$ and a negative lower boundary, which defaults to $\text{LCL} = \text{None}$ under the zero-floor rule. However, because the historical fraction nonconforming is exceptionally small, the true distribution is highly asymmetric, rendering the normal approximation invalid.
+For the total defect count ($\overline{x} = 8.8$, $n = 5000$), calculating these limits yields an upper boundary of $17.69$ and a negative lower boundary, which defaults to $\text{LCL} = \text{None}$ under the zero-floor rule. However, because the historical fraction nonconforming is exceptionally small, the true distribution is highly asymmetric, rendering the normal approximation invalid.
 
 #### Method B: Exact Binomial Calculation
-To compute exact limits, we extract the true average proportion nonconforming ($\bar{p}$) from the count baseline:
+To compute exact limits, we extract the true average proportion nonconforming ($\overline{p}$) from the count baseline:
 
-$$\bar{p} = \frac{\text{CL}_{np}}{n} = \frac{8.8}{5000} = 0.00176$$
+$$\overline{p} = \frac{\text{CL}_{np}}{n} = \frac{8.8}{5000} = 0.00176$$
 
 We then evaluate the cumulative binomial distribution tables at $n = 5000$ and $\pi = 0.00176$ to satisfy the precise single-tail risk alpha threshold ($\alpha \le 0.00135$):
 
