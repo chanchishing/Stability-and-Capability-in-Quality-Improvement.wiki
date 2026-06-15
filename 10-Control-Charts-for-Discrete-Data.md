@@ -366,3 +366,92 @@ set2.center
 (Cpk.eq<-Z/3)
 
 ```
+
+
+# 4. Control Charts for Defective Counts (np Charts)
+
+## 4.1 Statistical Foundations and Constant Sample Size Constraints
+The $np$ chart is an attribute control chart designed to monitor the absolute count of nonconforming (defective) units within a sample rather than the proportion or percentage. Like the $p$ chart, its underlying mathematical framework is governed entirely by the Binomial distribution. 
+
+However, a fundamental operational distinction exists between the two charts regarding the sampling framework:
+* **The $p$ Chart Baseline:** Can accommodate either constant or variable sample sizes ($n_i$ can vary across subgroups).
+* **The $np$ Chart Baseline:** Mathematically mandates a strictly constant sample size across all subgroups ($n_i = n$). 
+
+Because the $np$ chart plots raw counts, any change in the baseline sample size would distort the scale of the plotted statistics. For example, if a sample size doubles, the expected number of defects doubles purely due to increased exposure, not due to a shift in process performance. Therefore, to ensure that changes in the plotted counts reflect actual changes in process quality, the sample size must remain completely unchanged across all inspection intervals.
+
+### Mathematical Derivation of Count Variance:
+To establish the control boundaries for absolute counts, we derive the variance of the discrete count variable $X$ directly from the variance of a proportion established in Section 2:
+
+$$
+\begin{alignat*}{4}
+&&\text{Var}(X) &= \text{Var}(n \cdot p) && \\
+&&               &= n^2 \text{Var}(p) && \text{Factor out the scalar constant: } \text{Var}(aY) = a^2\text{Var}(Y) \\
+&&               &= n^2 \left[ \frac{\bar{p}(1-\bar{p})}{n} \right] && \text{Substitute the standard variance of a proportion} \\
+&&               &= n\bar{p}(1-\bar{p}) && \text{Simplify terms by algebraic cancellation} \\
+\end{alignat*}
+$$
+
+## 4.2 Case Study: Multi-Characteristic Defect Tracking
+To analyze the practical deployment of $np$ charts, we evaluate a high-volume manufacturing operation producing chainsaw bars for industrial loggers. Market research isolates three critical quality characteristics that govern customer purchase decisions and operational safety:
+1. **Scratches:** Surface blemishes that reduce the aesthetic appeal and saleability of the product but do not impair its mechanical function.
+2. **Flatness:** The structural linearity of the bar from end to end; deviations (bowing) directly impair the mechanical function of the cutting chain.
+3. **Warp:** Torsional twisting along the longitudinal axis of the bar; warp directly compromises operational function and safety.
+
+The sampling plan executes a 100% inspection protocol on a fixed daily baseline:
+* **Constant Subgroup Sample Size ($n$):** 5,000 chainsaw bars inspected per day.
+* **Plotted Metric:** The raw count of units exhibiting nonconformance in any of the individual or combined categories. For example, on Day 1, the inspection logs show 8 units rejected for scratches, 3 for flatness, and 1 for warp, resulting in an aggregate count of 12 nonconforming units.
+
+### 4.2.1 The Masking Effect of Aggregate Tracking vs. Individual Characteristic Analysis
+A frequent mistake in multi-characteristic quality environments is to maintain only a single aggregate control chart that tracks the total number of nonconforming units across all categories combined. Relying solely on a combined metric introduces a severe risk known as the **Masking Effect**.
+
+The Masking Effect occurs when distinct, opposing physical changes within individual quality characteristics cancel each other out in the aggregate total. For example, if a material supplier issue causes a major spike in surface scratches, while a mechanical calibration adjustment simultaneously causes a sharp decline in flatness defects, the total sum of nonconforming items can remain perfectly constant. 
+
+As a result, the aggregate $np$ chart will plot comfortably within its control limits, falsely indicating a state of statistical control. This completely blinds engineering teams to two severe and simultaneous process adjustments.
+
+To eliminate this diagnostic blind spot, the optimal engineering approach requires running parallel $np$ charts: one dedicated individual chart for each characteristic (scratches, flatness, warp) alongside a fourth chart tracking the total aggregate count.
+
+> **Tutor Insight:** In industrial automation and data science pipelines, aggregate tracking is helpful for high-level management reporting, but individual characteristic tracking is mandatory for root-cause diagnostics. If you only track the total, you lose the analytical power to isolate which specific mechanical sub-system or supplier material is introducing variation into your production line.
+
+## 4.3 Mathematical Derivation of np Control Limits
+The Center Line ($\text{CL}_{np}$) of an $np$ chart represents the historical average number of nonconforming items discovered per subgroup across an observation horizon of $K$ samples:
+
+$$\text{CL}_{np} = \bar{x} = \frac{\sum_{i=1}^{K} x_i}{K}$$
+
+In the chainsaw bar case study, tracking the aggregate total across $K=25$ days establishes an average baseline count of $\text{CL}_{np} = 8.8$ units.
+
+### 4.3.1 Normal Approximation vs. Exact Binomial Limits for Counts
+Control boundaries for the count data can be derived using either legacy normal approximations or exact binomial calculations.
+
+#### Method A: Normal Approximation
+The normal approximation projects continuous symmetric $3\sigma$ boundaries around the discrete count mean:
+
+$$\text{UCL}_{\text{normal}} = n\bar{p} + 3\sqrt{n\bar{p}(1-\bar{p})}$$
+$$\text{LCL}_{\text{normal}} = n\bar{p} - 3\sqrt{n\bar{p}(1-\bar{p})}$$
+
+For the total defect count ($\bar{x} = 8.8$, $n = 5000$), calculating these limits yields an upper boundary of $17.69$ and a negative lower boundary, which defaults to $\text{LCL} = \text{None}$ under the zero-floor rule. However, because the historical fraction nonconforming is exceptionally small, the true distribution is highly asymmetric, rendering the normal approximation invalid.
+
+#### Method B: Exact Binomial Calculation
+To compute exact limits, we extract the true average proportion nonconforming ($\bar{p}$) from the count baseline:
+
+$$\bar{p} = \frac{\text{CL}_{np}}{n} = \frac{8.8}{5000} = 0.00176$$
+
+We then evaluate the cumulative binomial distribution tables at $n = 5000$ and $\pi = 0.00176$ to satisfy the precise single-tail risk alpha threshold ($\alpha \le 0.00135$):
+
+1. **Upper Control Limit ($\text{UCL}$):** We isolate the precise integer count $r$ where the cumulative probability of obtaining $r$ or more nonconforming items is $\le 0.00135$:
+   $$P(X \ge r \mid n=5000, \bar{p}=0.00176) \le 0.00135$$
+   The cumulative distribution identifies this critical integer boundary at $r = 20$. Applying the continuity correction factor yields:
+   $$\text{UCL}_{\text{exact}} = r - 0.5 = 20 - 0.5 = 19.5$$
+
+2. **Lower Control Limit ($\text{LCL}$):** We isolate the largest integer count $r$ where the cumulative probability of obtaining $r$ or fewer nonconforming items is $\le 0.00135$:
+   $$P(X \le r \mid n=5000, \bar{p}=0.00176) \le 0.00135$$
+   The distribution isolates this critical boundary exactly at $r = 0$. Applying the continuity correction factor yields:
+   $$\text{LCL}_{\text{exact}} = r + 0.5 = 0 + 0.5 = 0.5$$
+
+#### Comparison and Analysis:
+A comparison reveals a significant discrepancy between the two methodologies:
+* **Normal Approximation Limits:** $\text{UCL} = 17.69$, $\text{LCL} = \text{None}$
+* **Exact Binomial Limits:** $\text{UCL} = 19.50$, $\text{LCL} = 0.50$
+
+Because the normal approximation fails to account for the heavy right-skewness of low-probability binomial events, its calculated upper limit is artificially low ($17.69$ vs $19.50$). In a live production environment, utilizing the normal approximation would cause a high rate of false alarms, signaling that the process is out of control when it is simply experiencing natural binomial skewness. 
+
+Furthermore, the exact method successfully establishes a functional lower control limit ($\text{LCL} = 0.5$). If a daily inspection logs exactly 0 defects, this point plots below the $\text{LCL}$, correctly alerting engineers to a statistically significant positive process shift or a failure in the inspection equipment.
