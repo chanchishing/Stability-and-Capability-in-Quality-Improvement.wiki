@@ -309,76 +309,99 @@ graph TD
 ```
 
 ```R
-# ==============================================================================
-# SECTION 2: ADVANCED CAPABILITY METRICS VIA X-BAR AND S CHARTS
-# CASE STUDY: PRINTED CIRCUIT BOARD (PCB) PLATING VOIDS
-# ==============================================================================
+# Startup Code
+require(lolcat)
+require(formattable)
+ro<-round.object
+nqtr<-function(x,d){noquote(t(round.object(x, d)))}
+options(scipen=999, digits=5)
 
-# 1. Load Required Industrial Quality Libraries
-library(LOLcat)
-library(formatTable)
+# Assessing Capability Xbar and s
+# Import data file
+pcb <- read.delim("G:/My Drive/Coursera/Course 2 - Methods for Quality Improvement - Stability and Capability/Module 4 - Process Capability/pcb.dat")
+View(pcb)
 
-# 2. Define Process Engineering Specifications
-LSL    <- 1.5   # Lower Specification Limit (2.5 - 1.0 Amps)
-Target <- 2.5   # Nominal Engineering Target
-USL    <- 3.5   # Upper Specification Limit (2.5 + 1.0 Amps)
+# Descriptive Statistics and Histogram ------------------------------------
+nqtr(summary.continuous(pcb$amps),5)
+hist.grouped(pcb$amps, stat.lsl = 1.5, stat.usl = 3.5, stat.target = 2.5, main = "Histogram of Circuit Board Amps",freq = F)
+hist.add.distribution.curve.normal(pcb$amps
+                                   ,lwd=2
+                                   ,freq=F)
 
-# [Data Import Simulation - Aligned with PCB Case Parameters]
-# pcb_data <- read.csv("pcb_plating_voids.csv")
 
-# 3. Subgroup-Level Normality Diagnostics
-# Execute continuous summary metrics grouped by the sample subgroup identifier
-subgroup_norm <- summary.continuous(ampere ~ subgroup, data = pcb_data)
+# Test for normality within subgroups -------------------------------------
+subgroup_norm<-ro(summary.continuous(fx = amps~sample, data = pcb, stat.mean = F, stat.var = F, stat.miss = F),4)
+require(formattable)
+formattable(subgroup_norm)
+View(subgroup_norm)
 
-# Filter summary profiles to view Anderson-Darling & Shapiro-Wilk p-values
-normality_table <- subgroup_norm[, !names(subgroup_norm) %in% c("mean", "variance", "missing")]
-format.table(normality_table)
 
-# 4. Generate the X-bar and s Control Chart with Embedded Specification Parameters
-spcxbar.s <- spc.chart.variable.mean.and.meanstandarddeviation(
-  data = pcb_data$ampere,
-  sample = pcb_data$subgroup,
-  lsl = LSL,
-  target = Target,
-  usl = USL,
-  chart.title = "PCB Plating Process Control Analysis",
-  xbar.title = "Subgroup Means (X-bar) Chart",
-  s.title = "Subgroup Standard Deviations (s) Chart"
-)
+# Create the Control Chart ------------------------------------------------
+spcxbar.s<-spc.chart.variables.mean.and.meanstandarddeviation(data = pcb$amps
+                                                              ,sample = pcb$sample
+                                                              ,stat.lsl = 1.5
+                                                              ,stat.target = 2.5
+                                                              ,stat.usl = 3.5
+                                                              ,chart1.main = "Mean Chart of Amps"
+                                                              ,chart2.main = "Standard Deviation Chart")
 
-# 5. Extract Parameter Estimates & Control Constants
-X_double_bar <- spcxbar.s$xbar$cl                 # Grand Mean (2.348)
-s_bar        <- spcxbar.s$s$cl                    # Average Subgroup s
-c4           <- spc.constant.calculation.c4(8)    # Constant for n=8 (0.965)
 
-# Calculate Within-Subgroup Short-Term Sigma and Natural Tolerance
-sigma_within <- s_bar / c4                        # Estimate for Sigma (0.2576)
-nat_tolerance <- 6 * sigma_within                 # Natural Tolerance (1.545)
+# Calculate estimate of sigma from control chart --------------------------
+(sbar<-mean(spcxbar.s$parameter.standard.deviations))
+(c4<-spc.constant.calculation.c4(8))
+(sig_est.s<-sbar/c4)
 
-# 6. Manual Derivation via Standard Normal Z-Scores
-Z_upper <- (USL - X_double_bar) / sigma_within    # Z-score Upper (4.465)
-Z_lower <- (X_double_bar - LSL) / sigma_within    # Z-score Lower (3.287)
+#  **** Capability and Performance Indices **** ---------------------------
+(cap.xbar.s<-ro(spcxbar.s$capability,4))
+formattable(cap.xbar.s)
 
-# Calculate Tail Defect Proportions
-prop_above_usl <- 1 - pnorm(Z_upper)
-prop_below_lsl <- pnorm(-Z_lower)
-total_proportion_defective <- prop_above_usl + prop_below_lsl
-percent_defective <- total_proportion_defective * 100 # Total out of spec (0.05%)
+# Cp only
+spcxbar.s$capability[1,1:4]
 
-# Convert Z-Scores into Absolute Capability Metrics
-Cpu_manual <- Z_upper / 3
-Cpl_manual <- abs(-Z_lower / 3)
-Cpk_manual <- min(Cpu_manual, Cpl_manual)         # Minimum Risk Index (1.10)
+# Cpk only
+spcxbar.s$capability[2,1:4]
 
-# 7. Automated Extraction of Process Capability and Performance Tables
-cap.xbar.s <- spcxbar.s$capability
+# Z-score example for Cpk
+LSL<-1.5
+USL<-3.5
+xbar<-mean(pcb$amps)
+Zu<-(USL-xbar)/sig_est.s
+ro(pnorm(Zu, lower.tail = F),4)
+Zl<-(LSL-xbar)/sig_est.s
+pnorm(Zl, lower.tail = T)
 
-# Extract Specific Subsets for Clean Presentation
-Cp_data  <- cap.xbar.s[1, 1:4]                    # Cp Rows
-Cpk_data <- cap.xbar.s[2, 1:4]                    # Cpk Rows
+Zu/3
+abs(Zl/3)
 
-# Generate Consolidated Output Table
-format.table(cap.xbar.s)
+spc.capability.cpU.simple(upper.specification = USL
+                          ,process.center = xbar
+                          ,process.variability = sig_est.s^2
+                          ,n.sigma = 6)
+                          
+
+spc.capability.cpL.simple(lower.specification = LSL
+                          ,process.center = xbar
+                          ,process.variability = sig_est.s^2
+                          ,n.sigma = 6)
+
+
+# Cpm only
+spcxbar.s$capability[3,1:4]
+
+# Capability only
+cap.xbar.s[c(1,2,3,10,11,12),]
+
+# Pp only
+spcxbar.s$capability[4,1:4]
+
+# Ppk only
+spcxbar.s$capability[5,1:4]
+
+# Ppm only
+spcxbar.s$capability[6,1:4]
+
+# Performance only
+cap.xbar.s[c(4:9),]
 ```
 
 # 3. Process Capability and Performance via Individuals (X) and Moving Range (MR) Charts
