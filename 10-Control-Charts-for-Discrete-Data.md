@@ -93,9 +93,9 @@ Let $K$ represent the total number of distinct subgroups sampled over time, $n_i
 The empirical sample proportion ($p_i$) for any given subgroup is calculated as:
 $$p_i = \frac{x_i}{n_i}$$
 
-The Center Line ($\text{CL}$) of the $p$ chart represents the estimated true historical process fraction nonconforming ($\bar{p}$). It is computed by pooling the raw data across all subgroups:
+The Center Line ($\text{CL}$) of the $p$ chart represents the estimated true historical process fraction nonconforming ($\overline{p}$). It is computed by pooling the raw data across all subgroups:
 
-$$\bar{p} = \frac{\sum_{i=1}^{K} x_i}{\sum_{i=1}^{K} n_i}$$
+$$\overline{p} = \frac{\sum_{i=1}^{K} x_i}{\sum_{i=1}^{K} n_i}$$
 
 > **Tutor Insight:** This pooled formula is mathematically robust across all sampling designs. Never average the individual subgroup proportions ($\frac{1}{K}\sum p_i$) if your sample sizes are unequal ($n_i \neq n$). Doing so introduces severe estimation bias because smaller subgroups would exert an unweighted, disproportionate influence on the process average. The pooled formula automatically weights each subgroup according to its true statistical contribution. When sample sizes are strictly equal ($n_i = n$), the pooled formula mathematically simplifies to the arithmetic mean of the proportions column.
 
@@ -110,32 +110,32 @@ $$
 \begin{alignat*}{4}
 &&\text{Var}(p) &= \text{Var}\left(\frac{X}{n}\right) && \\
 && &= \frac{1}{n^2} \text{Var}(X) && \text{Factor out constant: } \text{Var}(aX) = a^2\text{Var}(X) \\
-&& &= \frac{1}{n^2} \left[n\bar{p}(1-\bar{p})\right] && \text{Substitute Binomial variance: } \text{Var}(X) = n\pi(1-\pi) \\
-&& &= \frac{\bar{p}(1-\bar{p})}{n} && \text{Simplify by canceling terms} \\
+&& &= \frac{1}{n^2} \left[n\overline{p}(1-\overline{p})\right] && \text{Substitute Binomial variance: } \text{Var}(X) = n\pi(1-\pi) \\
+&& &= \frac{\overline{p}(1-\overline{p})}{n} && \text{Simplify by canceling terms} \\
 \end{alignat*}$$
 
-Taking the square root yields the standard error of the proportion, $\sigma_p = \sqrt{\frac{\bar{p}(1-\bar{p})}{n}}$. Assuming a symmetric normal distribution, the 3-sigma limits are defined as:
+Taking the square root yields the standard error of the proportion, $\sigma_p = \sqrt{\frac{\overline{p}(1-\overline{p})}{n}}$. Assuming a symmetric normal distribution, the 3-sigma limits are defined as:
 
-$$\text{UCL} = \bar{p} + 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n}}$$
-$$\text{LCL} = \bar{p} - 3\sqrt{\frac{\bar{p}(1-\bar{p})}{n}}$$
+$$\text{UCL} = \overline{p} + 3\sqrt{\frac{\overline{p}(1-\overline{p})}{n}}$$
+$$\text{LCL} = \overline{p} - 3\sqrt{\frac{\overline{p}(1-\overline{p})}{n}}$$
 
 #### Boundary Constraints and Degradation:
 * **The Zero-Floor Rule:** Because physical counts and proportions cannot be negative, if the mathematical calculation for the lower control limit yields a value less than zero ($\text{LCL} < 0$), the limit is truncated, and it is officially stated that there is no lower control limit ($\text{LCL} = \text{None}$).
-* **The $n\bar{p} \ge 5$ Rule:** The normal approximation is only statistically valid when the distribution is relatively symmetric, typically requiring that $n\bar{p} \ge 5$ and $n(1-\bar{p}) \ge 5$. When dealing with low-defect environments where $n\bar{p} < 5$, the true underlying binomial distribution is heavily skewed, causing the normal approximation limits to fall closer to the mean than they should, which triggers false alarms.
+* **The $n\overline{p} \ge 5$ Rule:** The normal approximation is only statistically valid when the distribution is relatively symmetric, typically requiring that $n\overline{p} \ge 5$ and $n(1-\overline{p}) \ge 5$. When dealing with low-defect environments where $n\overline{p} < 5$, the true underlying binomial distribution is heavily skewed, causing the normal approximation limits to fall closer to the mean than they should, which triggers false alarms.
 
 ### 2.3.2 Exact Binomial Method and Continuity Correction
 Modern computerized statistical engines bypass the normal approximation in favor of the exact binomial calculation. This approach targets precise tail risk probabilities rather than estimating them via a continuous curve. Under standard 3-sigma control, the target type-I error ($\alpha$) allocated to each tail is exactly $0.00135$.
 
 #### 1. Upper Control Limit ($\text{UCL}$) Calculation:
 We search for the discrete integer count of nonconforming units $r$ such that the cumulative probability of obtaining $r$ or more defects (the upper tail) is less than or equal to the target risk threshold of $0.00135$:
-$$P(X \ge r | n, \bar{p}) \le 0.00135$$
+$$P(X \ge r | n, \overline{p}) \le 0.00135$$
 
 Once this critical integer count $r$ is isolated from the binomial cumulative distribution table, a **continuity correction factor** of $-0.5$ is applied to smooth the discrete step before converting the count back into a proportion baseline:
 $$\text{UCL}_{\text{exact}} = \frac{r - 0.5}{n}$$
 
 #### 2. Lower Control Limit ($\text{LCL}$) Calculation:
 Conversely, for the lower boundary, we search for the largest discrete integer count $r$ such that the cumulative probability of obtaining $r$ or fewer defects (the lower tail) is less than or equal to $0.00135$:
-$$P(X \le r | n, \bar{p}) \le 0.00135$$
+$$P(X \le r | n, \overline{p}) \le 0.00135$$
 
 A continuity correction factor of $+0.5$ is added to this critical integer count before normalizing by the sample size:
 $$\text{LCL}_{\text{exact}} = \frac{r + 0.5}{n}$$
@@ -181,7 +181,7 @@ The tracking protocol establishes a constant sampling baseline:
 
 An initial aggregate $p$ chart constructed across all 25 subgroups reveals an unstable process characterized by clear statistical control violations. A systematic evaluation of standard SPC rules uncovers multiple process disturbances:
 1. **Beyond Control Limits Violation:** Subgroup 3 and Subgroup 8 exhibit sample proportions that fall strictly above the Upper Control Limit ($\text{UCL} = 0.0775$). These occurrences represent acute, transient special-cause events.
-2. **Run Violations:** A prolonged run of 14 consecutive points (Subgroups 12 through 25) plots completely below the center line ($\bar{p}$). In standard statistical process control, a run of 8 or more consecutive points on one side of the mean indicates a statistically significant shift in the process centroid.
+2. **Run Violations:** A prolonged run of 14 consecutive points (Subgroups 12 through 25) plots completely below the center line ($\overline{p}$). In standard statistical process control, a run of 8 or more consecutive points on one side of the mean indicates a statistically significant shift in the process centroid.
 
 ## 3.2 Multi-Phase Analysis via Data Subsetting (Set Splitting)
 A review of the process log resolves the root cause of the prolonged run below the mean: the resistance inspection gauge was physically modified after the 9th day of production. This structural modification altered the measurement baseline, creating a multi-phase process. 
@@ -198,17 +198,17 @@ To determine if the gauge modification resulted in a statistically significant p
 
 ## 3.3 Attribute Process Capability Analysis
 Process capability analysis can only be performed after a process has achieved a state of statistical control. Following the gauge modification, the process stabilizes within the boundaries of Set 2, establishing a new baseline for capability evaluation.
-* **Stable Baseline Proportion ($\bar{p}_{\text{set2}}$):** $0.0172$ (or an average nonconforming rate of $1.72\%$).
+* **Stable Baseline Proportion ($\overline{p}_{\text{set2}}$):** $0.0172$ (or an average nonconforming rate of $1.72\%$).
 
 ### 3.3.1 Equivalent $C_{pk}$ Derivation via $Z$-Score Transformation
 In continuous variable data systems, industrial benchmarks demand process capability metrics where $C_{pk} \ge 1.00$ (standard control) and ideally $C_{pk} \ge 1.33$ (highly capable). Under a standard normal distribution, a $C_{pk}$ of $1.00$ corresponds to a single-tail specification limit placed exactly $3\sigma$ away from the mean, allowing a maximum tail risk of $0.00135$ (or $0.135\%$) out-of-specification items.
 
-To benchmark attribute processes against continuous metrics, we map the stable fraction nonconforming ($\bar{p}$) back into an equivalent standard normal $Z$-score using the inverse cumulative distribution function ($\Phi^{-1}$), and subsequently derive an equivalent $C_{pk}$.
+To benchmark attribute processes against continuous metrics, we map the stable fraction nonconforming ($\overline{p}$) back into an equivalent standard normal $Z$-score using the inverse cumulative distribution function ($\Phi^{-1}$), and subsequently derive an equivalent $C_{pk}$.
 
 #### Mathematical Derivation of Equivalent $C_{pk}$:
 $$
 \begin{alignat*}{4}
-&& Z &&= |\Phi^{-1}(\bar{p})| && \\
+&& Z &&= |\Phi^{-1}(\overline{p})| && \\
 &&   &&= |\Phi^{-1}(0.0172)| && \text{Substitute stable subgroup proportion} \\
 &&   && \approx |-2.1148| && \text{Evaluate via Inverse Standard Normal CDF} \\
 &&   &&= 2.1148 && \text{Map absolute distance to the specification limit} \\
@@ -221,7 +221,7 @@ $$
 > **Deep Dive:** An equivalent $C_{pk}$ of $0.705$ falls well below the universal industrial minimum benchmark of $1.00$. Even though the gauge modification successfully reduced nonconformities, the mathematical transformation proves that the underlying process is still incapable of meeting stringent quality standards. It continues to generate excessive scrap, signaling that further fundamental process intervention is mandatory.
 
 ## 3.4 Diagnostic Optimization: Transitioning to Variable Charts
-While the gauge modification was a positive adjustment driven by a better understanding of customer requirements, attribute tracking has hit a diagnostic ceiling. To accelerate optimization, the technical team should transition from attribute monitoring ($p$ charts) to variable monitoring ($\bar{X}$ and $R$ or $\bar{X}$ and $s$ charts), tracking the continuous resistance measurements directly.
+While the gauge modification was a positive adjustment driven by a better understanding of customer requirements, attribute tracking has hit a diagnostic ceiling. To accelerate optimization, the technical team should transition from attribute monitoring ($p$ charts) to variable monitoring ($\overline{X}$ and $R$ or $\overline{X}$ and $s$ charts), tracking the continuous resistance measurements directly.
 
 ### Statistical Advantages of Variable Charts Over Attribute Charts:
 1. **Higher Statistical Power:** Variable charts leverage the exact continuous measurement values rather than collapsing data into binary pass/fail bins. This preservation of data granularity results in significantly higher statistical power.
@@ -386,8 +386,8 @@ $$
 \begin{alignat*}{4}
 &&\text{Var}(X) &= \text{Var}(n \cdot p) && \\
 &&               &= n^2 \text{Var}(p) && \text{Factor out the scalar constant: } \text{Var}(aY) = a^2\text{Var}(Y) \\
-&&               &= n^2 \left[ \frac{\bar{p}(1-\bar{p})}{n} \right] && \text{Substitute the standard variance of a proportion} \\
-&&               &= n\bar{p}(1-\bar{p}) && \text{Simplify terms by algebraic cancellation} \\
+&&               &= n^2 \left[ \frac{\overline{p}(1-\overline{p})}{n} \right] && \text{Substitute the standard variance of a proportion} \\
+&&               &= n\overline{p}(1-\overline{p}) && \text{Simplify terms by algebraic cancellation} \\
 \end{alignat*}
 $$
 
@@ -415,7 +415,7 @@ To eliminate this diagnostic blind spot, the optimal engineering approach requir
 ## 4.3 Mathematical Derivation of np Control Limits
 The Center Line ($\text{CL}_{np}$) of an $np$ chart represents the historical average number of nonconforming items discovered per subgroup across an observation horizon of $K$ samples:
 
-$$\text{CL}_{np} = \bar{x} = \frac{\sum_{i=1}^{K} x_i}{K}$$
+$$\text{CL}_{np} = \overline{x} = \frac{\sum_{i=1}^{K} x_i}{K}$$
 
 In the chainsaw bar case study, tracking the aggregate total across $K=25$ days establishes an average baseline count of $\text{CL}_{np} = 8.8$ units.
 
@@ -438,12 +438,12 @@ $$\bar{p} = \frac{\text{CL}_{np}}{n} = \frac{8.8}{5000} = 0.00176$$
 We then evaluate the cumulative binomial distribution tables at $n = 5000$ and $\pi = 0.00176$ to satisfy the precise single-tail risk alpha threshold ($\alpha \le 0.00135$):
 
 1. **Upper Control Limit ($\text{UCL}$):** We isolate the precise integer count $r$ where the cumulative probability of obtaining $r$ or more nonconforming items is $\le 0.00135$:
-   $$P(X \ge r \mid n=5000, \bar{p}=0.00176) \le 0.00135$$
+   $$P(X \ge r \mid n=5000, \overline{p}=0.00176) \le 0.00135$$
    The cumulative distribution identifies this critical integer boundary at $r = 20$. Applying the continuity correction factor yields:
    $$\text{UCL}_{\text{exact}} = r - 0.5 = 20 - 0.5 = 19.5$$
 
 2. **Lower Control Limit ($\text{LCL}$):** We isolate the largest integer count $r$ where the cumulative probability of obtaining $r$ or fewer nonconforming items is $\le 0.00135$:
-   $$P(X \le r \mid n=5000, \bar{p}=0.00176) \le 0.00135$$
+   $$P(X \le r \mid n=5000, \overline{p}=0.00176) \le 0.00135$$
    The distribution isolates this critical boundary exactly at $r = 0$. Applying the continuity correction factor yields:
    $$\text{LCL}_{\text{exact}} = r + 0.5 = 0 + 0.5 = 0.5$$
 
