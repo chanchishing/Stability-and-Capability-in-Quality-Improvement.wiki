@@ -532,3 +532,63 @@ lapply(spc.u.chart$chart1.is.control.violation$rule.results
        ,FUN = function(v) { which(v) } )
 
 ```
+
+# 4. The p-Chart: Control Charts for Proportions and Percentages
+
+## 4.1 Foundations of Proportion-Based Attribute Charts
+
+### 4.1.1 Binary Classification vs. Count Rates
+* In statistical process control, p-charts are specifically engineered to track proportions or percentages of quality events.
+* This framework diverges from count-based charts (such as c and u charts) by focusing exclusively on nonconforming or defective units rather than tracking individual nonconformities per unit.
+* Under a defective units tracking system, multiple items are monitored within a sample, allowing an analyst to explicitly count both the number of units that are nonconforming and those that are conforming.
+* Because this process maps entire units into a simple binary classification (conforming versus nonconforming), the total number of nonconforming items cannot mathematically exceed the total sample size, necessitating a probability framework governed by the Binomial distribution rather than the Poisson distribution.
+
+### 4.1.2 Dynamic Sampling and Standard Errors
+* The p-chart evaluates the proportion of defective items across sampling intervals, where the control limits can be calculated for equal sample sizes or dynamically generated as individual point limits.
+* If the sample size changes from one period to another, the control limits fluctuate accordingly because the magnitude of the underlying sampling error shifts in inverse proportion to the sample size.
+* For legacy manual applications or calculations performed by hand, practitioners frequently utilize the average sample size ($\overline{n}$) to compute a single set of average control limits across the process timeline.
+
+## 4.2 Control Limit Formulations for p-Charts
+
+### 4.2.1 The Legacy Normal Approximation Framework
+* Historically, quality control software and manual procedures utilized a symmetric normal approximation curve to establish the upper and lower control boundaries for proportion data.
+* Under an exemplary baseline analysis with a sample size ($n$) of 200 and a designated historical average proportion defective, the standard normal approximation yields a fixed upper control limit of 0.0678.
+* When calculating the lower control boundary under this approximation, if the computed coordinate drops below zero, the lower control limit is structurally defined as non-existent or "none".
+* In modern quality engineering, the normal approximation is no longer considered highly useful because contemporary computing power allows for seamless direct distribution calculations.
+* Although it remains the default and sometimes the exclusive choice in legacy software packages, modern professional practice dictates a strict operational rule: never use an approximation when an exact calculation is available.
+
+### 4.2.2 The $n\overline{p} < 5$ Threshold Rule
+* The mathematical validity of the normal approximation breaks down entirely under low-exposure or high-precision conditions.
+* Specifically, when the product of the sample size ($n$) and the average proportion defective ($\overline{p}$) is less than five ($n\overline{p} < 5$), an analyst is required to deploy exact control limits based strictly on the Binomial distribution.
+* Within robust modern statistical environments like `LOLcat`, the system restricts calculations to these exact binomial protocols to eliminate approximation errors.
+
+### 4.2.3 Exact Binomial Control Limits & Continuity Correction
+* Generating exact binomial control limits requires evaluating cumulative probability tails to find precise discrete boundaries.
+* The upper control limit is isolated by identifying the critical number of defective items ($r$) where the cumulative upper tail probability—representing the probability of obtaining $r$ successes or above ($P(X \ge r)$)—is less than or equal to the standard three-sigma target threshold of 0.00135.
+* Conversely, the lower control limit is isolated by identifying the critical number of defective items ($r$) where the cumulative lower tail probability—representing the probability of obtaining $r$ successes or below ($P(X \le r)$)—is less than or equal to 0.00135.
+* Because the Binomial distribution is discrete and the chart monitors continuous proportions, a continuity correction factor of $\pm 0.5$ must be integrated when using a continuous function framework to map these integer thresholds.
+* The mathematical formulas for the exact continuous upper and lower boundaries are structured by adjusting the isolated integer counts ($r$) and normalizing by the sample size ($n$):
+  * **Exact Upper Control Limit ($UCL_{\text{exact}}$):** Constructed by subtracting the correction factor from the upper tail critical integer success count:
+    $$UCL_{\text{exact}} = \frac{r_{\text{UCL}} - 0.5}{n}$$
+  * **Exact Lower Control Limit ($LCL_{\text{exact}}$):** Constructed by adding the correction factor to the lower tail critical integer success count:
+    $$LCL_{\text{exact}} = \frac{r_{\text{LCL}} + 0.5}{n}$$
+
+## 4.3 Case Study and Computational R Implementation
+
+### 4.3.1 Binomial Probability Table Generation
+* To demonstrate the exact calculation, a binomial probability matrix is generated in R using the command `table.dist.binomial`.
+* The evaluation model configures a constant sample size of $n = 200$ and inputs a process baseline average proportion defective of 0.31 (noting a decimal transcript variant).
+* The analyst requests the first 20 rows of the resulting distribution array to inspect the precise cumulative probability columns.
+
+### 4.3.2 Step-by-Step Boundary Extraction
+* **Upper Control Limit Extraction:**
+  * The analyst inspects the "equal to and above" cumulative probability column to locate the first row where the probability drops below the critical $\alpha = 0.00135$ threshold.
+  * Scanning down the table reveals a probability value of 0.0016, and moving to the next row satisfies the condition, isolating the exact critical integer count at $r = 16$.
+  * Applying the exact upper control limit formula, the continuity correction factor of 0.5 is subtracted from 16 to yield an adjusted value of 15.5.
+  * This adjusted term is divided by the sample size ($n = 200$), which calculates to an exact upper control limit of 0.0775.
+  * Comparing the two methods highlights a substantial mathematical divergence: the legacy normal approximation underestimates the boundary at 0.0678, whereas the exact binomial calculation establishes the statistically rigorous limit at 0.0775.
+* **Lower Control Limit Extraction:**
+  * To determine the lower boundary, the analyst switches to the "equal and below" cumulative probability column.
+  * The search seeks a row where the cumulative lower tail probability is less than or equal to 0.00135.
+  * Because the table does not contain any valid discrete probability value below the initial baseline row entry (noted at 0.018), the mathematical criteria cannot be satisfied.
+  * Consequently, the lower control limit is formally declared as non-existent or "none".
