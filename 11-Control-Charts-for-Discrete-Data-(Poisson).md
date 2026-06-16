@@ -406,18 +406,23 @@ $$
 * **Context:** An automotive electronics division investigates an increase in engine control module malfunctions. A Failure Mode and Effects Analysis (FMEA) identifies potential quality degradation in incoming ceramic substrates, which form the base for integrated electronic circuits. Historical data from 25 separate incoming lots are analyzed, where each sample consists of a varying batch size ranging from 5 to 9 boxes. Because the lot sizes and corresponding numbers of substrates fluctuate across sampling periods, a **u-chart** is selected.
 * **Data Summary:** The historical audit covers a total of 25 intervals, yielding an aggregate count of 237 nonconformities distributed across a cumulative sample size of 169 boxes.
 * **Centerline Computation:**
+
 $$
 \begin{alignat*}{4}
 && CL_u &= \overline{u} = \frac{237}{169} \approx 1.40 && \text{Global process mean rate per box} \\
 \end{alignat*}
 $$
+
 * **Exact Point 1 Limit Isolation:**
   * For the first production point, the sample size is exactly $n_1 = 6$ boxes, and the recorded defect rate is $u_1 = 0.5$.
   * The local Poisson mean parameter is derived as:
   $$\lambda_1 = \overline{u} \times n_1 = 1.4 \times 6 = 8.4$$
   * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table for $\lambda = 8.4$ shows that at an integer count of 19, the cumulative upper tail probability ($P(X \ge 19)$) falls below the alpha threshold of 0.00135. Applying the continuity correction and normalizing yields:
+
   $$UCL_{\text{exact}, 1} = \frac{19 - 0.5}{6} = \frac{18.5}{6} \approx 3.083$$
+
   * **Lower Limit Isolation:** Scanning the cumulative lower tail column for $\lambda = 8.4$ shows that at an integer count of 0, the cumulative lower tail probability ($P(X \le 0)$) drops below the 0.00135 threshold. Applying the continuity correction and normalizing yields:
+
   $$LCL_{\text{exact}, 1} = \frac{0 + 0.5}{6} = \frac{0.5}{6} \approx 0.083$$
 
 ### 3.3.2 Evaluating Variable Control Limit Charts Visually
