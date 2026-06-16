@@ -147,21 +147,23 @@ $$
 && LCL_{approx} &= 21.36 - 3\sqrt{21.36} \approx 7.49 && \\
 \end{alignat*}
 $$
-* Utilizing the exact Poisson probability criteria within `LOLcat` via `spc.chart.attributes.counts.c.poissondistribution.simple`, the exact parameters diverge significantly:
-  * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table at $\lambda = 21.36$ shows that at an integer count of 37, the cumulative upper tail probability ($P(X \ge 37)$) drops below the alpha threshold of 0.00135. Applying the continuity adjustment yields:
 
-  $$
-  \begin{alignat*}{4}
-  && UCL_{exact} &= 37 - 0.5 = 36.5 && \\
-  \end{alignat*}
-  $$
+* Utilizing the exact Poisson probability criteria within `LOLcat` via `spc.chart.attributes.counts.c.poissondistribution.simple`, the exact parameters diverge significantly:
+  * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table at $\lambda = 21.36$ shows that at an integer count of 37, the cumulative upper tail probability ($P(X \ge 37) $) drops below the alpha threshold of 0.00135. Applying the continuity adjustment yields:
+
+$$
+\begin{alignat*}{4}
+&& UCL_{exact} &= 37 - 0.5 = 36.5 && \\
+\end{alignat*}
+$$
+
   * **Lower Limit Isolation:** Scanning the cumulative lower tail column shows that at an integer count of 8, the cumulative lower tail probability ($P(X \le 8)$) falls below the 0.00135 alpha threshold. Applying the continuity adjustment yields:
 
-  $$
-  \begin{alignat*}{4}
-  && LCL_{exact} &= 8 + 0.5 = 8.5 && \\
-  \end{alignat*}
-  $$
+$$
+\begin{alignat*}{4}
+&& LCL_{exact} &= 8 + 0.5 = 8.5 && \\
+\end{alignat*}
+$$
 
 ### 2.3.2 Process Instability Analysis (Identifying Shifts, Trends, and Runs)
 * Evaluation of the plotted exact c-chart exhibits severe, undeniable indicators of process instability and special-cause variation:
