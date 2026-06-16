@@ -348,3 +348,94 @@ ppois(q = 27.5, lambda = 21.36, lower.tail = F)
 # Convert Z to Cpk_eq
 (Cpk.eq<-Z/3)
 ```
+
+# 3. The u-Chart: Varying Inspection Unit Sizes
+
+## 3.1 Foundations of the u-Chart
+
+### 3.1.1 Normalizing Counts per Unit Size ($u = c / n$)
+* The u-chart is an attribute control chart deployed to monitor a process for the number of occurrences or nonconformities per inspection unit.
+* Unlike the c-chart, which strictly requires uniform sample dimensions , the u-chart is mathematically designed for environments where it is impossible or operationally undesirable to maintain a constant inspection unit size from one sampling interval to another.
+* To achieve a standardized metric across varying sample sizes, the raw discrete defect count ($c$) obtained during a given period must be normalized by dividing it by the exact physical size or quantity of the inspection units ($n$) evaluated during that specific interval:
+$$u = \frac{c}{n}$$
+* The calculated statistic $u$ represents the exact average rate of occurrences per unit space or interval, enabling a statistically valid direct comparison between intervals with different exposure metrics. Like the c-chart, the underlying probability distribution for these normalized rates remains anchored to the Poisson distribution.
+
+### 3.1.2 Centerline ($CL_u$) Derivation across Varying Sample Sizes
+* Because the sample size fluctuates across intervals, a simple arithmetic average of individual $u$ values would induce mathematical bias by over-weighting smaller samples and under-weighting larger ones.
+* To establish an unbiased process baseline, the global centerline ($CL_u$) must be derived as a weighted average ($\overline{u}$), calculated as the total sum of all nonconformities observed across all historical intervals divided by the cumulative sum of all inspection unit sizes examined:
+
+$$
+\begin{alignat*}{4}
+&& CL_u &= \overline{u} && \\
+&& &= \frac{\sum_{i=1}^{k} c_i}{\sum_{i=1}^{k} n_i} && \text{Total observed counts divided by total units inspected} \\
+\end{alignat*}
+$$
+
+## 3.2 Control Limit Framework for u-Charts
+
+### 3.2.1 Normal Approximation for u-Charts
+* Historically, the three-sigma control limits for a u-chart under the normal approximation framework were modeled symmetrically around the process mean $\overline{u}$.
+* Because the sample size $n_i$ varies dynamically for each unique interval , the standard error of the estimate ($SE = \sqrt{\overline{u}/n_i}$) changes proportionally, resulting in distinct, step-varying control limits tailored to each individual data point:
+
+$$
+\begin{alignat*}{4}
+&& UCL_{\text{approx}, i} &= \overline{u} + 3\sqrt{\frac{\overline{u}}{n_i}} && \text{Three-sigma upper boundary for interval } i \\
+&& LCL_{\text{approx}, i} &= \overline{u} - 3\sqrt{\frac{\overline{u}}{n_i}} && \text{Three-sigma lower boundary for interval } i \\
+\end{alignat*}
+$$
+
+* Larger individual sample sizes ($n_i$) compress the standard error, leading to narrower control limits, while smaller sample sizes widen the boundaries. If an individual calculation yields an $LCL \le 0$, the lower control limit is operationally defined as non-existent or "none".
+
+### 3.2.2 Exact Poisson Variable Control Limits per Data Point
+* Modern precision quality engineering platforms circumvent normal approximation errors by calculating exact variable control limits using the discrete Poisson distribution for each unique point.
+* For each specific interval $t$, a dynamic expected mean parameter ($\lambda_t$) is calculated by multiplying the global process mean rate ($\overline{u}$) by the exact sample size ($n_t$) active during that precise window:
+$$\lambda_t = \overline{u} \times n_t$$
+* The system evaluates this exact $\lambda_t$ to locate the discrete upper and lower critical integer boundaries ($X_{UCL, t}$ and $X_{LCL, t}$) where the cumulative tail area risk is bounded by $\alpha/2 = 0.00135$.
+* To translate these discrete integer counts back into continuous rate limits on the u-chart, the system applies the $\pm 0.5$ continuity correction factor and scales the values by the interval sample size ($n_t$):
+
+$$
+\begin{alignat*}{4}
+&& UCL_{\text{exact}, t} &= \frac{X_{UCL, t} - 0.5}{n_t} && \text{Apply continuity correction and normalize to rate} \\
+&& LCL_{\text{exact}, t} &= \frac{X_{LCL, t} + 0.5}{n_t} && \text{Apply continuity correction and normalize to rate} \\
+\end{alignat*}
+$$
+
+## 3.3 Case Study: Incoming Ceramic Substrates
+
+### 3.3.1 Step-by-Step R Analysis (`spc.chart.attributes.counts.u`)
+* **Context:** An automotive electronics division investigates an increase in engine control module malfunctions. A Failure Mode and Effects Analysis (FMEA) identifies potential quality degradation in incoming ceramic substrates, which form the base for integrated electronic circuits. Historical data from 25 separate incoming lots are analyzed, where each sample consists of a varying batch size ranging from 5 to 9 boxes. Because the lot sizes and corresponding numbers of substrates fluctuate across sampling periods, a **u-chart** is selected.
+* **Data Summary:** The historical audit covers a total of 25 intervals, yielding an aggregate count of 237 nonconformities distributed across a cumulative sample size of 169 boxes.
+* **Centerline Computation:**
+$$
+\begin{alignat*}{4}
+&& CL_u &= \overline{u} = \frac{237}{169} \approx 1.40 && \text{Global process mean rate per box} \\
+\end{alignat*}
+$$
+* **Exact Point 1 Limit Isolation:**
+  * For the first production point, the sample size is exactly $n_1 = 6$ boxes, and the recorded defect rate is $u_1 = 0.5$.
+  * The local Poisson mean parameter is derived as:
+  $$\lambda_1 = \overline{u} \times n_1 = 1.4 \times 6 = 8.4$$
+  * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table for $\lambda = 8.4$ shows that at an integer count of 19, the cumulative upper tail probability ($P(X \ge 19)$) falls below the alpha threshold of 0.00135. Applying the continuity correction and normalizing yields:
+  $$UCL_{\text{exact}, 1} = \frac{19 - 0.5}{6} = \frac{18.5}{6} \approx 3.083$$
+  * **Lower Limit Isolation:** Scanning the cumulative lower tail column for $\lambda = 8.4$ shows that at an integer count of 0, the cumulative lower tail probability ($P(X \le 0)$) drops below the 0.00135 threshold. Applying the continuity correction and normalizing yields:
+  $$LCL_{\text{exact}, 1} = \frac{0 + 0.5}{6} = \frac{0.5}{6} \approx 0.083$$
+
+### 3.3.2 Evaluating Variable Control Limit Charts Visually
+* Unlike c-charts, which present flat, uniform control limit boundaries , the exact u-chart features a stepped vector of limits that dynamically expand and contract at each data point in response to variations in the sample size $n_t$.
+* While the interpretation rules for out-of-control conditions remain identical to standard charts, identifying visual breaches requires careful evaluation since the threshold line itself shifts from point to point.
+
+### 3.3.3 Automated Out-of-Control Diagnostic Commands in R
+* To ensure robust quality auditing, the `LOLcat` package provides automated diagnostic routines to evaluate process stability:
+  * `any(spc.chart.attributes.counts.u.poissondistribution.simple(...))` returns a logical scalar (`TRUE` or `FALSE`) indicating whether *any* out-of-control rules have been violated. For this dataset, the function returns `TRUE`.
+  * An `lapply` diagnostic wrapper is executed to pinpoint the exact rules and points responsible for the process instability.
+* **Diagnostic Results:**
+  * **Boundary Violations:** Multiple individual points escape the control limits, specifically highlighting points 3, 22, 23, and 25 as out of control.
+  * **Non-Random Runs:** Two distinct long-run violations are detected. The first run manifests below the mean between points 1 and 12. The second run shifts heavily above the mean between points 17 and 25.
+* **Root Cause & Action Items:** The statistical diagnostic confirms severe process instability, proving the rate of substrate nonconformities increased dramatically over the latter months. Because the process is fundamentally unstable, computing a valid process capability index is mathematically impossible.
+* An operational audit reveals the supplier's contract was set to expire, and five months prior, the supplier learned it would not be renewed. Consequently, they lost operational incentive to maintain strict quality standards. The definitive technical recommendation is to halt automated assembly line integration and execute a mandatory 100% sorting inspection on the latest delivery to protect the assembly process from downstream module failures.
+
+> **Tutor Insight: Variable Limits and the FMEA Feedback Loop**
+> 
+> On graduate-level examinations, a favorite practical question revolves around interpreting "step-like" control limits on a u-chart. Remember: a widening of the limits does *not* mean the process became more volatile; it simply indicates that the sample size for that specific lot was smaller ($n_i \downarrow$), which increases the sampling error variance. 
+> 
+> From an industrial operations perspective, notice how the data from the dock audits served as an unutilized goldmine until the failure in the engine control modules triggered an FMEA review. When a supplier checks out due to a non-renewed contract, the control chart acts as an early-warning system. Identifying these runs and shifts allows the quality engineer to enforce immediate 100% containment inspections, saving the factory floor from producing catastrophic levels of scraping assemblies.
