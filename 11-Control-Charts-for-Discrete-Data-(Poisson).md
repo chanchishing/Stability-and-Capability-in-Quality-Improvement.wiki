@@ -64,20 +64,25 @@ graph TD
 * The centerline ($CL_c$) for a c-chart establishes the baseline expected value of the process, specifically tracking the average number of nonconformities or count events per constant inspection unit.
 * It is mathematically computed as the total number of observed nonconformities divided by the total number of constant inspection units evaluated across the monitoring period.
 * For a historical baseline dataset consisting of $k$ constant inspection units where $c_i$ represents the individual defect count observed in the $i$-th unit, the parameter is derived as:
+
 $$
 \begin{alignat*}{4}
 && CL_c &= \overline{c} && \\
 && &= \frac{\sum_{i=1}^{k} c_i}{k} && \text{Arithmetic mean of count data} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
 
 ### 2.1.2 Normal Approximation Limits vs. The $\lambda \ge 9$ Rule
 * Historically, when computational constraints prevented direct distribution calculations, control limits were generated using a symmetric normal distribution approximation centered on the process mean $\overline{c}$.
 * Under this standard three-sigma normal approximation framework, the upper and lower boundaries are structured as follows:
+
 $$
 \begin{alignat*}{4}
 && UCL_{approx} &= \overline{c} + 3\sqrt{\overline{c}} && \text{Three-sigma distance above the mean} \\
 && LCL_{approx} &= \overline{c} - 3\sqrt{\overline{c}} && \text{Three-sigma distance below the mean} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * The operational validity of this approximation depends entirely on the $\lambda \ge 9$ threshold rule. When the true underlying process mean rate parameter ($\lambda$, estimated via $\overline{c}$) is equal to or greater than 9, the lower control limit yields a valid positive real number, and the Poisson distribution expands sufficiently to be approximated by a symmetric normal curve.
 
 ### 2.1.3 Asymmetry and Positive Skewness in Low-Yield Processes ($\lambda < 9$)
@@ -95,28 +100,38 @@ $$
 * To achieve rigorous statistical error control, modern platforms evaluate the exact discrete Poisson distribution to identify critical boundary values.
 * The cumulative alpha risk ($\alpha$) is targeted at a total of 0.0027 to perfectly mirror the classical normal three-sigma tail areas, allocating exactly $\alpha/2 = 0.00135$ probability to each independent tail.
 * For the upper boundary, the system identifies the exact critical discrete count variable $X_{UCL}$ where the cumulative upper tail probability of obtaining that count or higher is less than or equal to the target threshold:
+
 $$
 \begin{alignat*}{4}
 && P(X \ge X_{UCL} \mid \lambda = \overline{c}) &\le 0.00135 && \text{Isolate upper tail critical integer count} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * For the lower boundary, the system identifies the exact critical discrete count variable $X_{LCL}$ where the cumulative lower tail probability of obtaining that count or lower is less than or equal to the target threshold:
+
 $$
 \begin{alignat*}{4}
 && P(X \le X_{LCL} \mid \lambda = \overline{c}) &\le 0.00135 && \text{Isolate lower tail critical integer count} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
 
 ### 2.2.2 The 0.5 Continuity Adjustment Rule for Exact c-Chart Limits
 * Because the underlying Poisson distribution operates strictly on discrete integer step changes, plotting integer limits directly onto a continuous control chart space creates operational ambiguity. A continuity correction factor of $\pm 0.5$ is introduced to form the continuous control limits.
 * For the exact Upper Control Limit ($UCL_{exact}$), the continuity correction factor is subtracted from the isolated upper integer critical count to set the continuous decision threshold:
+
 $$
 \begin{alignat*}{4}
 && UCL_{exact} &= X_{UCL} - 0.5 && \text{Subtract adjustment to smooth continuous limit line} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * For the exact Lower Control Limit ($LCL_{exact}$), the continuity correction factor is added to the isolated lower integer critical count to set the continuous decision threshold:
+
 $$
 \begin{alignat*}{4}
 && LCL_{exact} &= X_{LCL} + 0.5 && \text{Add adjustment to smooth continuous limit line} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
 
 ## 2.3 Case Study: Insulated Wire Quality Assessment
 
@@ -125,22 +140,28 @@ $$
 * The sampling plan draws a 200 linear yard section from 25 separate production coils, making the inspection unit size perfectly constant ($n = 200$ yards) across all evaluation points. This uniform inspection metric mandates the application of a c-chart.
 * Upon analyzing the 25 sample points, the composite baseline process centerline is calculated as $\overline{c} = 21.36$ nonconformities per unit.
 * If an analyst erroneously applied the legacy normal approximation equations, the parameters would calculate out symmetrically to:
+
 $$
 \begin{alignat*}{4}
 && UCL_{approx} &= 21.36 + 3\sqrt{21.36} \approx 35.23 && \\
 && LCL_{approx} &= 21.36 - 3\sqrt{21.36} \approx 7.49 && \\
-\end{alignat*}$$
+\end{alignat*}
+$$
 * Utilizing the exact Poisson probability criteria within `LOLcat` via `spc.chart.attributes.counts.c.poissondistribution.simple`, the exact parameters diverge significantly:
   * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table at $\lambda = 21.36$ shows that at an integer count of 37, the cumulative upper tail probability ($P(X \ge 37)$) drops below the alpha threshold of 0.00135. Applying the continuity adjustment yields:
+
   $$
   \begin{alignat*}{4}
   && UCL_{exact} &= 37 - 0.5 = 36.5 && \\
-  \end{alignat*}$$
+  \end{alignat*}
+  $$
   * **Lower Limit Isolation:** Scanning the cumulative lower tail column shows that at an integer count of 8, the cumulative lower tail probability ($P(X \le 8)$) falls below the 0.00135 alpha threshold. Applying the continuity adjustment yields:
+
   $$
   \begin{alignat*}{4}
   && LCL_{exact} &= 8 + 0.5 = 8.5 && \\
-  \end{alignat*}$$
+  \end{alignat*}
+  $$
 
 ### 2.3.2 Process Instability Analysis (Identifying Shifts, Trends, and Runs)
 * Evaluation of the plotted exact c-chart exhibits severe, undeniable indicators of process instability and special-cause variation:
