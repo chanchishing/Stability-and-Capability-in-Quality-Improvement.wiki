@@ -64,20 +64,25 @@ graph TD
 * The centerline ($CL_c$) for a c-chart establishes the baseline expected value of the process, specifically tracking the average number of nonconformities or count events per constant inspection unit.
 * It is mathematically computed as the total number of observed nonconformities divided by the total number of constant inspection units evaluated across the monitoring period.
 * For a historical baseline dataset consisting of $k$ constant inspection units where $c_i$ represents the individual defect count observed in the $i$-th unit, the parameter is derived as:
+
 $$
 \begin{alignat*}{4}
 && CL_c &= \bar{c} && \\
 && &= \frac{\sum_{i=1}^{k} c_i}{k} && \text{Arithmetic mean of count data} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
 
 ### 2.1.2 Normal Approximation Limits vs. The $\lambda \ge 9$ Rule
 * Historically, when computational constraints prevented direct distribution calculations, control limits were generated using a symmetric normal distribution approximation centered on the process mean $\bar{c}$.
 * Under this standard three-sigma normal approximation framework, the upper and lower boundaries are structured as follows:
+
 $$
 \begin{alignat*}{4}
 && UCL_{approx} &= \bar{c} + 3\sqrt{\bar{c}} && \text{Three-sigma distance above the mean} \\
 && LCL_{approx} &= \bar{c} - 3\sqrt{\bar{c}} && \text{Three-sigma distance below the mean} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * The operational validity of this approximation depends entirely on the $\lambda \ge 9$ threshold rule. When the true underlying process mean rate parameter ($\lambda$, estimated via $\bar{c}$) is equal to or greater than 9, the lower control limit yields a valid positive real number, and the Poisson distribution expands sufficiently to be approximated by a symmetric normal curve.
 
 ### 2.1.3 Asymmetry and Positive Skewness in Low-Yield Processes ($\lambda < 9$)
