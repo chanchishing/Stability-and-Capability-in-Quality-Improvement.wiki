@@ -36,3 +36,21 @@
   * **Constant Unit Size (c-Chart):** When the size, area, length, or time window of the inspection unit is held perfectly constant across all sampling periods, a **c-chart** must be selected.
   * **Variable Unit Size (u-Chart):** When the operational context prevents or discourages drawing samples of equal size from one interval to another (e.g., varying batch sizes, changing lot surface areas, or shifting time horizons), a **u-chart** must be deployed.
   * **Example Comparison:** Counting surface defects on a standardized metal disk of fixed dimensions dictates the use of a c-chart. However, if the manufacturing line introduces disks of different sizes representing varying surface areas within or across lots, a u-chart must be implemented to normalize the count data relative to the area inspected.
+
+```mermaid
+graph TD
+    A[Attribute Data Control Charts] --> B(Defective Units Tracking)
+    A --> C(Defect Counts Tracking)
+    
+    B --> B1[Binomial Distribution]
+    B1 --> B2[p-Chart: Variable Sample Size]
+    B1 --> B3[np-Chart: Constant Sample Size]
+    
+    C --> C1[Poisson Distribution]
+    C1 --> C2{Inspection Unit Size}
+    C2 -->|Strictly Constant| C3[c-Chart]
+    C2 -->|Variable / Changing| C4[u-Chart]
+
+    style C3 fill:#f9f,stroke:#333,stroke-width:2px
+    style C4 fill:#ccf,stroke:#333,stroke-width:2px
+```
