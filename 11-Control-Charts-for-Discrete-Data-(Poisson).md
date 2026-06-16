@@ -402,7 +402,7 @@ $$
 
 ## 3.3 Case Study: Incoming Ceramic Substrates
 
-### 3.3.1 Step-by-Step R Analysis (`spc.chart.attributes.counts.u`)
+### 3.3.1 Step-by-Step R Analysis
 * **Context:** An automotive electronics division investigates an increase in engine control module malfunctions. A Failure Mode and Effects Analysis (FMEA) identifies potential quality degradation in incoming ceramic substrates, which form the base for integrated electronic circuits. Historical data from 25 separate incoming lots are analyzed, where each sample consists of a varying batch size ranging from 5 to 9 boxes. Because the lot sizes and corresponding numbers of substrates fluctuate across sampling periods, a **u-chart** is selected.
 * **Data Summary:** The historical audit covers a total of 25 intervals, yielding an aggregate count of 237 nonconformities distributed across a cumulative sample size of 169 boxes.
 * **Centerline Computation:**
