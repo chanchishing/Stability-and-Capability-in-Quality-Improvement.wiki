@@ -592,3 +592,35 @@ lapply(spc.u.chart$chart1.is.control.violation$rule.results
   * The search seeks a row where the cumulative lower tail probability is less than or equal to 0.00135.
   * Because the table does not contain any valid discrete probability value below the initial baseline row entry (noted at 0.018), the mathematical criteria cannot be satisfied.
   * Consequently, the lower control limit is formally declared as non-existent or "none".
+
+
+```mermaid
+graph TD
+    A[Start: Proportional Attribute Data] --> B{Check Distribution Type}
+    B -->|Defects per Unit Space| C[Poisson Distribution: c or u Chart]
+    B -->|Defective Units / Binary| D[Binomial Distribution: p Chart]
+    
+    D --> E{Evaluate Sample Size Multiplier: n * p_bar < 5?}
+    E -->|Yes| F[Symmetric Normal Approximation Broken: Force Exact Binomial]
+    E -->|No| G[Normal Approximation Permitted but Discouraged]
+    
+    F --> H[Execute Exact Binomial Protocol via table.dist.binomial]
+    G --> H
+    
+    H --> I[Scan Tail Probabilities with Target Alpha = 0.00135]
+    I --> J[Upper Tail: Find Success Count r where P X >= r <= 0.00135]
+    I --> K[Lower Tail: Find Success Count r where P X <= r <= 0.00135]
+    
+    J --> L[Apply Continuity Correction: Subtract 0.5]
+    K --> M[Apply Continuity Correction: Add 0.5]
+    
+    L --> N[Normalize by Sample Size: UCL = r - 0.5 / n]
+    M --> O[Normalize by Sample Size: LCL = r + 0.5 / n]
+    
+    N --> P[Case Study Result: UCL = 0.0775 vs Normal Approx 0.0678]
+    O --> Q[Case Study Result: No Lower Tail Breach -> LCL = None]
+    
+    style F fill:#ffcccc,stroke:#333,stroke-width:2px
+    style P fill:#ccffcc,stroke:#333,stroke-width:2px
+    style Q fill:#ccffcc,stroke:#333,stroke-width:2px
+```
