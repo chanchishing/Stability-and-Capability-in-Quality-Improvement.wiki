@@ -54,3 +54,135 @@ graph TD
     style C3 fill:#f9f,stroke:#333,stroke-width:2px
     style C4 fill:#ccf,stroke:#333,stroke-width:2px
 ```
+
+
+# 2. The c-Chart: Constant Inspection Unit Size
+
+## 2.1 Mathematical Formulation & Parameters
+
+### 2.1.1 Centerline ($CL_c$) Derivation
+* The centerline ($CL_c$) for a c-chart establishes the baseline expected value of the process, specifically tracking the average number of nonconformities or count events per constant inspection unit.
+* It is mathematically computed as the total number of observed nonconformities divided by the total number of constant inspection units evaluated across the monitoring period.
+* For a historical baseline dataset consisting of $k$ constant inspection units where $c_i$ represents the individual defect count observed in the $i$-th unit, the parameter is derived as:
+$$
+\begin{alignat*}{4}
+&& CL_c &= \bar{c} && \\
+&& &= \frac{\sum_{i=1}^{k} c_i}{k} && \text{Arithmetic mean of count data} \\
+\end{alignat*}$$
+
+### 2.1.2 Normal Approximation Limits vs. The $\lambda \ge 9$ Rule
+* Historically, when computational constraints prevented direct distribution calculations, control limits were generated using a symmetric normal distribution approximation centered on the process mean $\bar{c}$.
+* Under this standard three-sigma normal approximation framework, the upper and lower boundaries are structured as follows:
+$$
+\begin{alignat*}{4}
+&& UCL_{approx} &= \bar{c} + 3\sqrt{\bar{c}} && \text{Three-sigma distance above the mean} \\
+&& LCL_{approx} &= \bar{c} - 3\sqrt{\bar{c}} && \text{Three-sigma distance below the mean} \\
+\end{alignat*}$$
+* The operational validity of this approximation depends entirely on the $\lambda \ge 9$ threshold rule. When the true underlying process mean rate parameter ($\lambda$, estimated via $\bar{c}$) is equal to or greater than 9, the lower control limit yields a valid positive real number, and the Poisson distribution expands sufficiently to be approximated by a symmetric normal curve.
+
+### 2.1.3 Asymmetry and Positive Skewness in Low-Yield Processes ($\lambda < 9$)
+* In modern high-precision or low-yield manufacturing environments, the baseline occurrence rate of defects is intentionally suppressed, often resulting in an average count parameter where $\bar{c} < 9$.
+* When the process mean drops below 9 ($\lambda < 9$), a bar plot of the exact Poisson probability mass function demonstrates heavy positive (right-tailed) skewness.
+* As the parameter value falls even lower (e.g., $\lambda = 2$), the distribution becomes severely skewed and compressed against the structural physical boundary of zero defects. Under these conditions, the symmetric normal approximation breaks down entirely, frequently calculating a negative lower control limit that is physically impossible for count-based data and misrepresenting the true risk of type I errors.
+
+> **Tutor Insight: The Death of the Normal Approximation**
+> 
+> Students often wonder why industry legacy manuals still print the $3\sqrt{\bar{c}}$ formula if it fails for clean, low-defect processes ($\bar{c} < 9$). The normal approximation was a manual compromise designed for 20th-century factory floors where workers calculated limits by hand using paper logs. In modern automated data pipelines, using the symmetric normal approximation for asymmetric Poisson count data is considered an obsolete engineering practice. You must always compute exact Poisson boundaries when evaluating low-yield industrial lines to prevent false-alarm out-of-control signals.
+
+## 2.2 Exact Poisson Control Limits
+
+### 2.2.1 Probability Tail Calculations ($\alpha = 0.00135$ per tail)
+* To achieve rigorous statistical error control, modern platforms evaluate the exact discrete Poisson distribution to identify critical boundary values.
+* The cumulative alpha risk ($\alpha$) is targeted at a total of 0.0027 to perfectly mirror the classical normal three-sigma tail areas, allocating exactly $\alpha/2 = 0.00135$ probability to each independent tail.
+* For the upper boundary, the system identifies the exact critical discrete count variable $X_{UCL}$ where the cumulative upper tail probability of obtaining that count or higher is less than or equal to the target threshold:
+$$
+\begin{alignat*}{4}
+&& P(X \ge X_{UCL} \mid \lambda = \bar{c}) &\le 0.00135 && \text{Isolate upper tail critical integer count} \\
+\end{alignat*}$$
+* For the lower boundary, the system identifies the exact critical discrete count variable $X_{LCL}$ where the cumulative lower tail probability of obtaining that count or lower is less than or equal to the target threshold:
+$$
+\begin{alignat*}{4}
+&& P(X \le X_{LCL} \mid \lambda = \bar{c}) &\le 0.00135 && \text{Isolate lower tail critical integer count} \\
+\end{alignat*}$$
+
+### 2.2.2 The 0.5 Continuity Adjustment Rule for Exact c-Chart Limits
+* Because the underlying Poisson distribution operates strictly on discrete integer step changes, plotting integer limits directly onto a continuous control chart space creates operational ambiguity. A continuity correction factor of $\pm 0.5$ is introduced to form the continuous control limits.
+* For the exact Upper Control Limit ($UCL_{exact}$), the continuity correction factor is subtracted from the isolated upper integer critical count to set the continuous decision threshold:
+$$
+\begin{alignat*}{4}
+&& UCL_{exact} &= X_{UCL} - 0.5 && \text{Subtract adjustment to smooth continuous limit line} \\
+\end{alignat*}$$
+* For the exact Lower Control Limit ($LCL_{exact}$), the continuity correction factor is added to the isolated lower integer critical count to set the continuous decision threshold:
+$$
+\begin{alignat*}{4}
+&& LCL_{exact} &= X_{LCL} + 0.5 && \text{Add adjustment to smooth continuous limit line} \\
+\end{alignat*}$$
+
+## 2.3 Case Study: Insulated Wire Quality Assessment
+
+### 2.3.1 Step-by-Step Data Implementation in R (`LOLcat` / `spc.chart.attributes.counts.c`)
+* An industrial procurement evaluation is executed on a candidate supplier providing Number 12 insulated wire. The standard industry benchmark for acceptable quality specifies a baseline average of 27.5 insulation defects per 200 linear yards.
+* The sampling plan draws a 200 linear yard section from 25 separate production coils, making the inspection unit size perfectly constant ($n = 200$ yards) across all evaluation points. This uniform inspection metric mandates the application of a c-chart.
+* Upon analyzing the 25 sample points, the composite baseline process centerline is calculated as $\bar{c} = 21.36$ nonconformities per unit.
+* If an analyst erroneously applied the legacy normal approximation equations, the parameters would calculate out symmetrically to:
+$$
+\begin{alignat*}{4}
+&& UCL_{approx} &= 21.36 + 3\sqrt{21.36} \approx 35.23 && \\
+&& LCL_{approx} &= 21.36 - 3\sqrt{21.36} \approx 7.49 && \\
+\end{alignat*}$$
+* Utilizing the exact Poisson probability criteria within `LOLcat` via `spc.chart.attributes.counts.c.poissondistribution.simple`, the exact parameters diverge significantly:
+  * **Upper Limit Isolation:** Scanning the discrete Poisson cumulative distribution table at $\lambda = 21.36$ shows that at an integer count of 37, the cumulative upper tail probability ($P(X \ge 37)$) drops below the alpha threshold of 0.00135. Applying the continuity adjustment yields:
+  $$
+  \begin{alignat*}{4}
+  && UCL_{exact} &= 37 - 0.5 = 36.5 && \\
+  \end{alignat*}$$
+  * **Lower Limit Isolation:** Scanning the cumulative lower tail column shows that at an integer count of 8, the cumulative lower tail probability ($P(X \le 8)$) falls below the 0.00135 alpha threshold. Applying the continuity adjustment yields:
+  $$
+  \begin{alignat*}{4}
+  && LCL_{exact} &= 8 + 0.5 = 8.5 && \\
+  \end{alignat*}$$
+
+### 2.3.2 Process Instability Analysis (Identifying Shifts, Trends, and Runs)
+* Evaluation of the plotted exact c-chart exhibits severe, undeniable indicators of process instability and special-cause variation:
+  * **Boundary Breaches:** Two data points escape completely above the exact upper control limit ($UCL = 36.5$), and one data point breaches below the exact lower control limit ($LCL = 8.5$).
+  * **Run Violations:** A prolonged, non-random run of consecutive data points sits entirely locked above the global centerline mean.
+  * **Trend Violations:** A persistent downward trend consisting of six sequentially dropping points manifests within the timeline.
+* The simultaneous presence of these violations formally confirms that the underlying process is fundamentally unstable and lacks statistical control.
+
+### 2.3.3 Data Subsetting Strategies for Multi-State Processes
+* To isolate the root causes of the severe special-cause variation, the master sequence is partitioned into separate operational subsets based on production chronology.
+* The data architecture reveals the process was shifting back and forth between two entirely separate performance states across the 25 sample intervals:
+  * **Operational Set 1:** Comprises initial points 1 through 8, and returns for points 19 through 25.
+  * **Operational Set 2:** Comprises the middle production block from points 9 through 18.
+* Plotting these states side-by-side using common, standardized control limits reveals that while Set 1 and Set 2 are internally stable on their own, a massive step change occurs between them : Set 1 exhibits a stable baseline mean of $\bar{c}_1 = 14.73$, whereas Set 2 shifts upward by more than double to a mean of $\bar{c}_2 = 31.3$. This confirms a profound structural shift in the supplier's process during that middle production window.
+
+## 2.4 Process Capability ($C_{pk}$ Equivalent) for Count Data
+
+### 2.4.1 Prerequisites for Capability Assessments
+* It is a strict prerequisite of statistical quality control that process capability indices cannot be formally calculated or verified unless the process is first proven to be in a state of statistical control.
+* Because the candidate wire supplier's process exhibits massive, multi-state run and boundary violations, calculating a final process capability score for standard production qualification is invalid.
+
+### 2.4.2 Computing Z-scores via Poisson Tail Probabilities against Industry Standards
+* For exploratory or baselining purposes, an equivalent capability index ($C_{pk\text{ equivalent}}$) can be modeled by analyzing the exact Poisson tail risk against the formal engineering upper specification limit ($USL$).
+* Given the industry standard benchmark of an average of 27.5 defects per unit, any inspection unit exhibiting a discrete count of 28 or more defects constitutes a non-compliant event exceeding standard expectations.
+* Utilizing the total process baseline mean ($\lambda = \bar{c} = 21.36$), the exact probability ($p$) of producing a unit that hits or breaches this non-compliant threshold ($X \ge 28$) is derived via the upper tail cumulative Poisson function:
+$$
+\begin{alignat*}{4}
+&& p &= P(X \ge 28 \mid \lambda = 21.36) && \\
+&& &= 0.0958 && \text{Exact Poisson cumulative upper tail area} \\
+\end{alignat*}$$
+* This derived non-compliance probability ($p = 0.0958$) is mapped back into the standard normal inverse cumulative distribution function ($\Phi^{-1}$) to isolate an equivalent Z-score, tracking the number of standard deviations separating the process mean from the specification threshold:
+$$
+\begin{alignat*}{4}
+&& Z_{equivalent} &= \Phi^{-1}(1 - p) && \text{Inverse normal transformation of survival probability} \\
+&& &= \Phi^{-1}(1 - 0.0958) && \\
+&& &\approx 1.306 && \text{Distance in standard normal coordinate space} \\
+\end{alignat*}$$
+* The final step scales this equivalent Z-score into a standard three-sigma capability metric ($C_{pk\text{ equivalent}}$) via division:
+$$
+\begin{alignat*}{4}
+&& C_{pk\text{ equivalent}} &= \frac{Z_{equivalent}}{3} && \text{Scale Z-score to three-sigma capability metric} \\
+&& &= \frac{1.306}{3} && \\
+&& &\approx 0.435 && \text{Process capability equivalent index} \\
+\end{alignat*}$$
+* Because an acceptable industrial production capability threshold requires a $C_{pk} \ge 1.33$, this equivalent score ($\approx 0.435$) proves mathematically that the supplier lacks potential capability and cannot meet quality guarantees until special causes are identified and removed.
