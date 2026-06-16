@@ -189,23 +189,32 @@ $$
 * For exploratory or baselining purposes, an equivalent capability index ($C_{pk\text{ equivalent}}$) can be modeled by analyzing the exact Poisson tail risk against the formal engineering upper specification limit ($USL$).
 * Given the industry standard benchmark of an average of 27.5 defects per unit, any inspection unit exhibiting a discrete count of 28 or more defects constitutes a non-compliant event exceeding standard expectations.
 * Utilizing the total process baseline mean ($\lambda = \overline{c} = 21.36$), the exact probability ($p$) of producing a unit that hits or breaches this non-compliant threshold ($X \ge 28$) is derived via the upper tail cumulative Poisson function:
+
 $$
 \begin{alignat*}{4}
 && p &= P(X \ge 28 \mid \lambda = 21.36) && \\
 && &= 0.0958 && \text{Exact Poisson cumulative upper tail area} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * This derived non-compliance probability ($p = 0.0958$) is mapped back into the standard normal inverse cumulative distribution function ($\Phi^{-1}$) to isolate an equivalent Z-score, tracking the number of standard deviations separating the process mean from the specification threshold:
+
 $$
 \begin{alignat*}{4}
 && Z_{equivalent} &= \Phi^{-1}(1 - p) && \text{Inverse normal transformation of survival probability} \\
 && &= \Phi^{-1}(1 - 0.0958) && \\
 && &\approx 1.306 && \text{Distance in standard normal coordinate space} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * The final step scales this equivalent Z-score into a standard three-sigma capability metric ($C_{pk\text{ equivalent}}$) via division:
+
 $$
 \begin{alignat*}{4}
 && C_{pk\text{ equivalent}} &= \frac{Z_{equivalent}}{3} && \text{Scale Z-score to three-sigma capability metric} \\
 && &= \frac{1.306}{3} && \\
 && &\approx 0.435 && \text{Process capability equivalent index} \\
-\end{alignat*}$$
+\end{alignat*}
+$$
+
 * Because an acceptable industrial production capability threshold requires a $C_{pk} \ge 1.33$, this equivalent score ($\approx 0.435$) proves mathematically that the supplier lacks potential capability and cannot meet quality guarantees until special causes are identified and removed.
