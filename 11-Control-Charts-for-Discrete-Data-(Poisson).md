@@ -135,7 +135,7 @@ $$
 
 ## 2.3 Case Study: Insulated Wire Quality Assessment
 
-### 2.3.1 Step-by-Step Data Implementation in R (`LOLcat` / `spc.chart.attributes.counts.c`)
+### 2.3.1 Step-by-Step Data Implementation in R (`LOLcat`)
 * An industrial procurement evaluation is executed on a candidate supplier providing Number 12 insulated wire. The standard industry benchmark for acceptable quality specifies a baseline average of 27.5 insulation defects per 200 linear yards.
 * The sampling plan draws a 200 linear yard section from 25 separate production coils, making the inspection unit size perfectly constant ($n = 200$ yards) across all evaluation points. This uniform inspection metric mandates the application of a c-chart.
 * Upon analyzing the 25 sample points, the composite baseline process centerline is calculated as $\overline{c} = 21.36$ nonconformities per unit.
