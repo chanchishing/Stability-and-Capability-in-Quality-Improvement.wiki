@@ -363,7 +363,7 @@ set2.center
 (Z<-qnorm(p = 0.0171875, lower.tail = F))
 
 # Convert Z to Cpk_eq
-(Cpk.eq<-Z/3)
+(Cpk.eq<-abs(Z)/3)
 
 ```
 
