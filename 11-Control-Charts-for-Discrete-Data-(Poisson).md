@@ -444,3 +444,36 @@ $$
 > On graduate-level examinations, a favorite practical question revolves around interpreting "step-like" control limits on a u-chart. Remember: a widening of the limits does *not* mean the process became more volatile; it simply indicates that the sample size for that specific lot was smaller ($n_i \downarrow$), which increases the sampling error variance. 
 > 
 > From an industrial operations perspective, notice how the data from the dock audits served as an unutilized goldmine until the failure in the engine control modules triggered an FMEA review. When a supplier checks out due to a non-renewed contract, the control chart acts as an early-warning system. Identifying these runs and shifts allows the quality engineer to enforce immediate 100% containment inspections, saving the factory floor from producing catastrophic levels of scraping assemblies.
+
+```mermaid
+graph TD
+    A[Start: Input Lot Data with Varying Boxes n_t] --> B[Sum Counts: 237 / Sum Boxes: 169]
+    B --> C[Establish Global Centerline CL_u = 1.40]
+    
+    C --> D[Identify Point Specific Parameter: Example Point 1 where n_1 = 6]
+    D --> E[Compute Local Lambda: lambda_1 = 1.40 * 6 = 8.4]
+    
+    E --> F[Isolate Discrete Poisson Critical Integers for lambda = 8.4]
+    F --> G[Upper Tail: Find X_UCL = 19 where P X >= 19 <= 0.00135]
+    F --> H[Lower Tail: Find X_LCL = 0 where P X <= 0 <= 0.00135]
+    
+    G --> I[Apply Continuity Adjustment and Normalize: UCL_1 = 19 - 0.5 / 6 = 3.083]
+    H --> J[Apply Continuity Adjustment and Normalize: LCL_1 = 0 + 0.5 / 6 = 0.083]
+    
+    I --> K[Construct Vector of Stepped Control Limits across All 25 Points]
+    J --> K
+    
+    K --> L[Execute LOLcat Automated Diagnostics: any and lapply]
+    L --> M{Are Stability Criteria Met?}
+    
+    M -->|No: Points 3, 22, 23, 25 Breach Limits & Two Long Runs Present| N[Process Declared Unstable]
+    M -->|Yes| O[Process Stable: Proceed to Capability Comparison]
+    
+    N --> P[Block Capability Assessment: C_pk Computation Blocked by Instability]
+    P --> Q[Perform Root Cause Analysis: Discover Expired Supplier Contract Motivation Drop]
+    Q --> R[Enforce Operational Containment: Deploy 100% Inspection on Latest Shipments]
+
+    style N fill:#ffcccc,stroke:#333,stroke-width:2px
+    style R fill:#ffb3b3,stroke:#333,stroke-width:2px
+    style K fill:#ccffcc,stroke:#333,stroke-width:2px
+```
