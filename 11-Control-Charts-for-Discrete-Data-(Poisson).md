@@ -218,3 +218,36 @@ $$
 $$
 
 * Because an acceptable industrial production capability threshold requires a $C_{pk} \ge 1.33$, this equivalent score ($\approx 0.435$) proves mathematically that the supplier lacks potential capability and cannot meet quality guarantees until special causes are identified and removed.
+
+```mermaid
+graph TD
+    A[Start: Input Count Data c_i] --> B[Calculate Process Centerline: c_bar = 21.36]
+    B --> C{Evaluate Lambda Rule: Is c_bar >= 9?}
+    
+    C -->|No: c_bar < 9| D[Normal Approximation Invalid due to Positive Skewness]
+    C -->|Yes: c_bar >= 9| E[Normal Approximation Permissible but Sub-optimal]
+    
+    D --> F[Initiate Exact Poisson Protocol]
+    E --> F
+    
+    F --> G[Find Integer X_UCL where P X >= X_UCL <= 0.00135]
+    F --> H[Find Integer X_LCL where P X <= X_LCL <= 0.00135]
+    
+    G --> I[Apply Upper Correction: UCL = X_UCL - 0.5]
+    H --> J[Apply Lower Correction: LCL = X_LCL + 0.5]
+    
+    I --> K[Final Plotted Limits: UCL = 36.5, LCL = 8.5]
+    J --> K
+    
+    K --> L[Run Process Instability Analysis]
+    L --> M{Are Rules Violated: Breaks, Runs, Trends?}
+    
+    M -->|Yes| N[Process Unstable: Halt Capability Assessment]
+    M -->|No| O[Process Stable: Proceed with Standard Capability Calculation]
+    
+    N --> P[Exploratory Analysis: Calculate Z-Score Equivalent via Poisson Tail Area]
+    P --> Q[Scale to C_pk Equivalent = Z_equivalent / 3]
+
+    style N fill:#ffcccc,stroke:#333,stroke-width:2px
+    style K fill:#ccffcc,stroke:#333,stroke-width:2px
+```
