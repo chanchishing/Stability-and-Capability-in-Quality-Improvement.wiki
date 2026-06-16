@@ -64,35 +64,30 @@ graph TD
 * The centerline ($CL_c$) for a c-chart establishes the baseline expected value of the process, specifically tracking the average number of nonconformities or count events per constant inspection unit.
 * It is mathematically computed as the total number of observed nonconformities divided by the total number of constant inspection units evaluated across the monitoring period.
 * For a historical baseline dataset consisting of $k$ constant inspection units where $c_i$ represents the individual defect count observed in the $i$-th unit, the parameter is derived as:
-
 $$
 \begin{alignat*}{4}
-&& CL_c &= \bar{c} && \\
+&& CL_c &= \overline{c} && \\
 && &= \frac{\sum_{i=1}^{k} c_i}{k} && \text{Arithmetic mean of count data} \\
-\end{alignat*}
-$$
+\end{alignat*}$$
 
 ### 2.1.2 Normal Approximation Limits vs. The $\lambda \ge 9$ Rule
-* Historically, when computational constraints prevented direct distribution calculations, control limits were generated using a symmetric normal distribution approximation centered on the process mean $\bar{c}$.
+* Historically, when computational constraints prevented direct distribution calculations, control limits were generated using a symmetric normal distribution approximation centered on the process mean $\overline{c}$.
 * Under this standard three-sigma normal approximation framework, the upper and lower boundaries are structured as follows:
-
 $$
 \begin{alignat*}{4}
-&& UCL_{approx} &= \bar{c} + 3\sqrt{\bar{c}} && \text{Three-sigma distance above the mean} \\
-&& LCL_{approx} &= \bar{c} - 3\sqrt{\bar{c}} && \text{Three-sigma distance below the mean} \\
-\end{alignat*}
-$$
-
-* The operational validity of this approximation depends entirely on the $\lambda \ge 9$ threshold rule. When the true underlying process mean rate parameter ($\lambda$, estimated via $\bar{c}$) is equal to or greater than 9, the lower control limit yields a valid positive real number, and the Poisson distribution expands sufficiently to be approximated by a symmetric normal curve.
+&& UCL_{approx} &= \overline{c} + 3\sqrt{\overline{c}} && \text{Three-sigma distance above the mean} \\
+&& LCL_{approx} &= \overline{c} - 3\sqrt{\overline{c}} && \text{Three-sigma distance below the mean} \\
+\end{alignat*}$$
+* The operational validity of this approximation depends entirely on the $\lambda \ge 9$ threshold rule. When the true underlying process mean rate parameter ($\lambda$, estimated via $\overline{c}$) is equal to or greater than 9, the lower control limit yields a valid positive real number, and the Poisson distribution expands sufficiently to be approximated by a symmetric normal curve.
 
 ### 2.1.3 Asymmetry and Positive Skewness in Low-Yield Processes ($\lambda < 9$)
-* In modern high-precision or low-yield manufacturing environments, the baseline occurrence rate of defects is intentionally suppressed, often resulting in an average count parameter where $\bar{c} < 9$.
+* In modern high-precision or low-yield manufacturing environments, the baseline occurrence rate of defects is intentionally suppressed, often resulting in an average count parameter where $\overline{c} < 9$.
 * When the process mean drops below 9 ($\lambda < 9$), a bar plot of the exact Poisson probability mass function demonstrates heavy positive (right-tailed) skewness.
 * As the parameter value falls even lower (e.g., $\lambda = 2$), the distribution becomes severely skewed and compressed against the structural physical boundary of zero defects. Under these conditions, the symmetric normal approximation breaks down entirely, frequently calculating a negative lower control limit that is physically impossible for count-based data and misrepresenting the true risk of type I errors.
 
 > **Tutor Insight: The Death of the Normal Approximation**
 > 
-> Students often wonder why industry legacy manuals still print the $3\sqrt{\bar{c}}$ formula if it fails for clean, low-defect processes ($\bar{c} < 9$). The normal approximation was a manual compromise designed for 20th-century factory floors where workers calculated limits by hand using paper logs. In modern automated data pipelines, using the symmetric normal approximation for asymmetric Poisson count data is considered an obsolete engineering practice. You must always compute exact Poisson boundaries when evaluating low-yield industrial lines to prevent false-alarm out-of-control signals.
+> Students often wonder why industry legacy manuals still print the $3\sqrt{\overline{c}}$ formula if it fails for clean, low-defect processes ($\overline{c} < 9$). The normal approximation was a manual compromise designed for 20th-century factory floors where workers calculated limits by hand using paper logs. In modern automated data pipelines, using the symmetric normal approximation for asymmetric Poisson count data is considered an obsolete engineering practice. You must always compute exact Poisson boundaries when evaluating low-yield industrial lines to prevent false-alarm out-of-control signals.
 
 ## 2.2 Exact Poisson Control Limits
 
@@ -102,12 +97,12 @@ $$
 * For the upper boundary, the system identifies the exact critical discrete count variable $X_{UCL}$ where the cumulative upper tail probability of obtaining that count or higher is less than or equal to the target threshold:
 $$
 \begin{alignat*}{4}
-&& P(X \ge X_{UCL} \mid \lambda = \bar{c}) &\le 0.00135 && \text{Isolate upper tail critical integer count} \\
+&& P(X \ge X_{UCL} \mid \lambda = \overline{c}) &\le 0.00135 && \text{Isolate upper tail critical integer count} \\
 \end{alignat*}$$
 * For the lower boundary, the system identifies the exact critical discrete count variable $X_{LCL}$ where the cumulative lower tail probability of obtaining that count or lower is less than or equal to the target threshold:
 $$
 \begin{alignat*}{4}
-&& P(X \le X_{LCL} \mid \lambda = \bar{c}) &\le 0.00135 && \text{Isolate lower tail critical integer count} \\
+&& P(X \le X_{LCL} \mid \lambda = \overline{c}) &\le 0.00135 && \text{Isolate lower tail critical integer count} \\
 \end{alignat*}$$
 
 ### 2.2.2 The 0.5 Continuity Adjustment Rule for Exact c-Chart Limits
@@ -128,7 +123,7 @@ $$
 ### 2.3.1 Step-by-Step Data Implementation in R (`LOLcat` / `spc.chart.attributes.counts.c`)
 * An industrial procurement evaluation is executed on a candidate supplier providing Number 12 insulated wire. The standard industry benchmark for acceptable quality specifies a baseline average of 27.5 insulation defects per 200 linear yards.
 * The sampling plan draws a 200 linear yard section from 25 separate production coils, making the inspection unit size perfectly constant ($n = 200$ yards) across all evaluation points. This uniform inspection metric mandates the application of a c-chart.
-* Upon analyzing the 25 sample points, the composite baseline process centerline is calculated as $\bar{c} = 21.36$ nonconformities per unit.
+* Upon analyzing the 25 sample points, the composite baseline process centerline is calculated as $\overline{c} = 21.36$ nonconformities per unit.
 * If an analyst erroneously applied the legacy normal approximation equations, the parameters would calculate out symmetrically to:
 $$
 \begin{alignat*}{4}
@@ -159,7 +154,7 @@ $$
 * The data architecture reveals the process was shifting back and forth between two entirely separate performance states across the 25 sample intervals:
   * **Operational Set 1:** Comprises initial points 1 through 8, and returns for points 19 through 25.
   * **Operational Set 2:** Comprises the middle production block from points 9 through 18.
-* Plotting these states side-by-side using common, standardized control limits reveals that while Set 1 and Set 2 are internally stable on their own, a massive step change occurs between them : Set 1 exhibits a stable baseline mean of $\bar{c}_1 = 14.73$, whereas Set 2 shifts upward by more than double to a mean of $\bar{c}_2 = 31.3$. This confirms a profound structural shift in the supplier's process during that middle production window.
+* Plotting these states side-by-side using common, standardized control limits reveals that while Set 1 and Set 2 are internally stable on their own, a massive step change occurs between them : Set 1 exhibits a stable baseline mean of $\overline{c}_1 = 14.73$, whereas Set 2 shifts upward by more than double to a mean of $\overline{c}_2 = 31.3$. This confirms a profound structural shift in the supplier's process during that middle production window.
 
 ## 2.4 Process Capability ($C_{pk}$ Equivalent) for Count Data
 
@@ -170,7 +165,7 @@ $$
 ### 2.4.2 Computing Z-scores via Poisson Tail Probabilities against Industry Standards
 * For exploratory or baselining purposes, an equivalent capability index ($C_{pk\text{ equivalent}}$) can be modeled by analyzing the exact Poisson tail risk against the formal engineering upper specification limit ($USL$).
 * Given the industry standard benchmark of an average of 27.5 defects per unit, any inspection unit exhibiting a discrete count of 28 or more defects constitutes a non-compliant event exceeding standard expectations.
-* Utilizing the total process baseline mean ($\lambda = \bar{c} = 21.36$), the exact probability ($p$) of producing a unit that hits or breaches this non-compliant threshold ($X \ge 28$) is derived via the upper tail cumulative Poisson function:
+* Utilizing the total process baseline mean ($\lambda = \overline{c} = 21.36$), the exact probability ($p$) of producing a unit that hits or breaches this non-compliant threshold ($X \ge 28$) is derived via the upper tail cumulative Poisson function:
 $$
 \begin{alignat*}{4}
 && p &= P(X \ge 28 \mid \lambda = 21.36) && \\
