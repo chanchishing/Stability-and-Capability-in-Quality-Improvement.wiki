@@ -486,6 +486,7 @@ spc.chart.variables.individual.and.movingrange.generic.simple(individuals = Deli
 
 ```
 
+### (Exponential Distribution) Sample Code from Lecture
 
 ```R
 # Startup Code
