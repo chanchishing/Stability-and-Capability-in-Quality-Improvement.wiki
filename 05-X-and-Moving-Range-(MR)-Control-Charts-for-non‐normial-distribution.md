@@ -356,7 +356,7 @@ graph TD
     O --> P[Output: Fully Calibrated X and MR Control Chart Object]
 ```
 
-***
+
 
 ```R
 # Lecture 5: Section 5 - Advanced Moving Range Modeling & Run Rule Calibration
@@ -423,6 +423,8 @@ chart_object_median <- spc.chart.variables.individual.and.movingrange.generic.si
 # 6. Audit Phase I Chart Object for Real-Time Rule Violations
 print(chart_object_median)
 ```
+
+***
 
 ### Sample Code from Lecture
 
