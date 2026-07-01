@@ -975,6 +975,7 @@ runs.overall <- xmr$chart1.is.control.violation$rule.results$runs.above | xmr$ch
 runs.overall
 ```
 
+### Johonson Function
 
 ```R
 djohn<-function(x,
