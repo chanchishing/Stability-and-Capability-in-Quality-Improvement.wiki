@@ -426,6 +426,9 @@ print(chart_object_median)
 
 ***
 
+**The above code are AI generated may not be accurate, always  make reference to Lecture Sample Code** 
+
+
 ### Sample Code from Lecture
 
 ```R
