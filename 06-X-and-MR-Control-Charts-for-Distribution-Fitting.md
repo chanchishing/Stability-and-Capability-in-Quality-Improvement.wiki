@@ -703,7 +703,7 @@ ppcomp(fit.exp, legendtext = "Exponential")
 (fit.w<-fitdist(data = mapsensor$z_axis, distr = "weibull"))
 # Goodness of fit for the Gamma
 gamma_mme_fit<-mmedist(data = mapsensor$z_axis, distr = "gamma")
-(fit.g<-fitdist(data = mapsensor$z_axis, distr = "gamma",start=as.list(gamma_mme_fit)))
+(fit.g<-fitdist(data = mapsensor$z_axis, distr = "gamma",start=as.list(gamma_mme_fit$estimate)))
 
 # Goodness of fit for the Log-Normal
 (fit.ln<-fitdist(data = mapsensor$z_axis, distr = "lnorm"))
