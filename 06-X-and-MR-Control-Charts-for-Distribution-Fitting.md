@@ -629,6 +629,14 @@ abline(v = c(lcl_X, ucl_X), col = "blue", lty = 2, lwd = 2)
 curve(dgamma(x, shape = gamma_shape, rate = gamma_rate), col = "darkblue", lwd = 2, add = TRUE)
 ```
 
+***
+
+**The above code are AI generated may not be accurate, always  make reference to Lecture Sample Code below ** 
+
+
+### (Distribution Fitting) Sample Code from Lecture
+
+
 
 ```R
 # Startup Code
